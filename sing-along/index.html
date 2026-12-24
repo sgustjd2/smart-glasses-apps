@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>따라 부르기</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <p id="loading">불러오는 중입니다. Even 앱에서 열어야 합니다.</p>
+    <main id="app" hidden>
+      <div id="home">
+        <h1>따라 부르기</h1>
+        <p id="save-status" class="error" role="status"></p>
+
+        <h2>부를 순서</h2>
+        <p id="no-song" class="note">아직 노래가 없습니다. 공연에서 부를 노래의 가사를 미리 넣어 두세요.</p>
+        <ul id="songs"></ul>
+        <button id="new" class="primary" type="button">노래 넣기</button>
+
+        <h2>안경 조작</h2>
+        <dl>
+          <dt>누르기</dt><dd>곡 제목에서는 가사 시작, 가사에서는 다음 소절. 박자를 맞춘 곡은 시작하거나 멈춤</dd>
+          <dt>아래로 밀기</dt><dd>다음 소절. 곡 제목에서는 다음 곡</dd>
+          <dt>위로 밀기</dt><dd>앞 소절. 곡 제목에서는 앞 곡</dd>
+          <dt>두 번 누르기</dt><dd>곡 제목으로. 곡 제목에서는 종료</dd>
+        </dl>
+        <p class="note">안경 다리와 R1 반지의 조작이 같습니다. 빨리 따라잡을 때는 두 번 누르지 말고 미세요. 순서가 바뀌면 위에서 곡 이름을 누르면 안경에 바로 나옵니다.</p>
+      </div>
+
+      <div id="editor" hidden>
+        <h1 id="editor-title"></h1>
+        <label for="title">노래 제목</label>
+        <input id="title" maxlength="60" autocomplete="off" />
+        <label for="text">가사</label>
+        <p class="note">가사를 붙여넣으세요. 한 줄이 한 소절입니다. [후렴]처럼 이름만 적으면 앞에서 부른 후렴을 다시 넣습니다. 가사는 이 폰에만 저장합니다.</p>
+        <textarea id="text" rows="14" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+        <p id="editor-status" class="note" role="status"></p>
+        <p id="editor-warning" class="error" role="status"></p>
+        <p id="editor-error" class="error" role="status"></p>
+        <button id="save" class="primary" type="button" disabled>저장</button>
+        <button id="cancel" class="wide" type="button">취소</button>
+      </div>
+
+      <div id="timer" hidden>
+        <h1>박자 맞추기</h1>
+        <p id="timer-title"></p>
+        <p class="note">노래를 틀고, 소절이 시작될 때마다 아래 버튼을 누르세요. 공연에서는 첫 소절에 안경을 한 번 누르면 이 박자로 넘어갑니다.</p>
+        <p id="timer-count" class="note"></p>
+        <p id="timer-now"></p>
+        <p id="timer-next"></p>
+        <button id="beat" class="primary" type="button"></button>
+        <div class="tools">
+          <button id="undo" type="button">한 소절 되돌리기</button>
+          <button id="clear-times" type="button">맞춘 박자 지우기</button>
+        </div>
+        <p id="timer-error" class="error" role="status"></p>
+        <button id="keep" class="wide" type="button">저장</button>
+        <button id="timer-cancel" class="wide" type="button">취소</button>
+      </div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
