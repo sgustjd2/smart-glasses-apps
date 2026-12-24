@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>챙길 것 확인</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <p id="loading">불러오는 중입니다. Even 앱에서 열어야 합니다.</p>
+    <main id="app" hidden>
+      <div id="home">
+        <h1>챙길 것 확인</h1>
+        <p id="save-status" class="error" role="status"></p>
+
+        <section id="current" hidden>
+          <h2 id="current-name"></h2>
+          <p id="count" class="note"></p>
+          <form id="add-form">
+            <label for="more">더 담기</label>
+            <div class="row">
+              <input id="more" autocomplete="off" placeholder="우유, 계란" enterkeyhint="done" />
+              <button type="submit">담기</button>
+            </div>
+          </form>
+          <div id="items"></div>
+          <button id="restart" type="button"></button>
+        </section>
+
+        <h2>내 목록</h2>
+        <p id="no-list" class="note">아직 목록이 없습니다.</p>
+        <ul id="lists"></ul>
+        <button id="new" class="primary" type="button">새 목록 만들기</button>
+
+        <h2>안경 조작</h2>
+        <dl>
+          <dt>누르기</dt><dd>챙김으로 표시하고 다음으로</dd>
+          <dt>아래로 밀기</dt><dd>건너뛰고 다음 것 보기</dd>
+          <dt>위로 밀기</dt><dd>앞의 것 보기. 챙긴 것은 누르면 되돌리기</dd>
+          <dt>두 번 누르기</dt><dd>종료</dd>
+        </dl>
+        <p class="note">안경 다리와 R1 반지의 조작이 같습니다. 건너뛴 것은 마지막에 다시 나옵니다.</p>
+      </div>
+
+      <div id="editor" hidden>
+        <h1 id="editor-title"></h1>
+        <div id="template-box">
+          <p>기본 목록에서 시작하기</p>
+          <div id="templates"></div>
+        </div>
+        <label for="name">목록 이름</label>
+        <input id="name" maxlength="40" autocomplete="off" />
+        <label for="text">챙길 것</label>
+        <p class="note">한 줄에 하나씩 적거나 쉼표로 나눕니다. 메모나 카톡의 목록을 붙여넣어도 됩니다. [옷]처럼 적으면 묶음 이름이 됩니다.</p>
+        <textarea id="text" rows="12" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+        <p id="editor-status" class="note" role="status"></p>
+        <button id="save" class="primary" type="button" disabled>저장</button>
+        <button id="cancel" type="button">취소</button>
+      </div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

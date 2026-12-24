@@ -15,6 +15,7 @@ Even Realities 스마트 안경에서 쓰는 앱을 한곳에서 관리합니다
 | [요리 도우미](cooking-guide/) | 붙여넣은 한국어 레시피를 한 단계씩 보고, 적힌 시간을 눌러서 타이머로 켬 | G2 | 시뮬레이터 확인 완료 |
 | [장보기 계산](shopping-list/) | 상품과 가격을 폰에 적거나 안경에 말하면(시험 기능) 합계를 보여 줌 | G2 | 시뮬레이터 확인 완료, 음성은 합성 음성으로만 확인 |
 | [여행 일정](trip-plan/) | 붙여넣은 한국어 여행 일정에서 지금 할 일과 다음 일정을 시간에 맞춰 보여 줌 | G2 | 시뮬레이터 확인 완료 |
+| [챙길 것 확인](checklist/) | 장볼 것이나 출장 짐을 폰에 정리해 두고 하나씩 보며 챙김으로 표시 | G2 | 시뮬레이터 확인 완료 |
 | [가전 리모컨](home-appliances/) | LG 가전의 상태를 보고 일부를 켜고 끔. 직접 서버를 운영하는 개발자용이며 개인 용도로만 사용 | G2 | 가상 데이터로만 확인 |
 
 실제 안경에서는 아직 확인하지 않았습니다.
@@ -36,7 +37,7 @@ Even Realities 스마트 안경에서 쓰는 앱을 한곳에서 관리합니다
 
 ### 개발자
 
-강의 프롬프터, 강의 타이머, 내 말 통역, 요리 도우미, 장보기 계산, 여행 일정의 `.ehpk` 파일은 [Releases](https://github.com/sgustjd2/smart-glasses-apps/releases)에 있습니다. Even Hub 개발자 계정으로 올려 자기 안경에서 시험할 때 씁니다. 폰에 바로 설치하는 파일이 아닙니다.
+강의 프롬프터, 강의 타이머, 내 말 통역, 요리 도우미, 장보기 계산, 여행 일정, 챙길 것 확인의 `.ehpk` 파일은 [Releases](https://github.com/sgustjd2/smart-glasses-apps/releases)에 있습니다. Even Hub 개발자 계정으로 올려 자기 안경에서 시험할 때 씁니다. 폰에 바로 설치하는 파일이 아닙니다.
 
 - [강의 프롬프터 0.2.0 시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/lecture-prompter-v0.2.0): 실제 안경과 반지에서는 확인하지 않았습니다.
 - [내 말 통역 0.1.0 시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/speak-abroad-v0.1.0): 실제 안경, 반지, 아이폰에서는 확인하지 않았습니다.
@@ -44,6 +45,7 @@ Even Realities 스마트 안경에서 쓰는 앱을 한곳에서 관리합니다
 - [요리 도우미 0.1.0 시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/cooking-guide-v0.1.0): 실제 안경, 반지, 아이폰에서는 확인하지 않았습니다. 폰이 잠기면 타이머 알림이 안 뜰 수 있으니 다른 타이머를 함께 쓰세요.
 - [장보기 계산 0.1.0 시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/shopping-list-v0.1.0): 실제 안경, 반지, 아이폰에서는 확인하지 않았습니다. 말한 금액을 잘못 알아들을 수 있으니 확인하고 담으세요.
 - [여행 일정 0.1.0 시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/trip-plan-v0.1.0): 실제 안경, 반지, 아이폰에서는 확인하지 않았습니다. 출발 알림이 없으니 비행기와 기차 시간은 폰 알람을 함께 쓰세요.
+- [챙길 것 확인 0.1.0 시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/checklist-v0.1.0): 실제 안경, 반지, 아이폰에서는 확인하지 않았습니다.
 
 ## 직접 실행하기
 
