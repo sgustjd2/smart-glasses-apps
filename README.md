@@ -26,7 +26,7 @@ Even Realities 스마트 안경에서 쓰는 앱을 한곳에서 관리합니다
 ### 개발자가 아닌 분
 
 지금은 초대받은 분만 설치할 수 있는 비공개 베타입니다. 컴퓨터 없이 폰의 Even 앱에서 설치합니다.
-설치 순서와 사용법은 [강의 프롬프터](lecture-prompter/store/guide.md), [강의 타이머](lecture-timer/store/guide.md), [내 말 통역](speak-abroad/store/guide.md) 사용법에 있습니다.
+설치 순서와 사용법은 [강의 프롬프터](lecture-prompter/store/guide.md), [강의 타이머](lecture-timer/store/guide.md), [내 말 통역](speak-abroad/store/guide.md), [요리 도우미](cooking-guide/store/guide.md) 사용법에 있습니다.
 
 강의 반응판은 설치하지 않고 노트북에서 켭니다. [강의 반응판 시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/lecture-feedback-v0.1.0)을 받아 [강의 당일 순서](lecture-feedback/README.md#강의-당일-순서)를 따라 하세요. 노트북에 Node.js가 필요합니다.
 
