@@ -6,28 +6,31 @@ import {
 import { BOX_PADDING, boxHeight, BRIGHT, DIM, BODY_LINES, SCREEN_HEIGHT, SCREEN_WIDTH } from './device.ts'
 import type { GlassesView } from './view.ts'
 
-type Box = { containerID: number; containerName: string; key: keyof GlassesView; y: number; lines: number; color: number }
+type Box = { containerID: number; containerName: string; key: Exclude<keyof GlassesView, 'hintBright'>; y: number; lines: number }
 const GAP = 4
 const boxes: Box[] = []
 /** 아래에서부터 쌓는다 */
 let bottom = SCREEN_HEIGHT - 4
 for (const [key, lines] of [['hint', 1], ['next', BODY_LINES], ['body', BODY_LINES], ['before', 1], ['status', 1]] as const) {
   bottom -= boxHeight(lines)
-  boxes.push({ containerID: boxes.length + 1, containerName: key, key, y: bottom, lines, color: key === 'body' ? BRIGHT : DIM })
+  boxes.push({ containerID: boxes.length + 1, containerName: key, key, y: bottom, lines })
   bottom -= GAP
 }
+
+const colorOf = (key: Box['key'], v: GlassesView) => (key === 'body' || (key === 'hint' && v.hintBright) ? BRIGHT : DIM)
+const sameBox = (key: Box['key'], a: GlassesView, b: GlassesView) => a[key] === b[key] && colorOf(key, a) === colorOf(key, b)
 
 function pageOf(v: GlassesView) {
   return {
     containerTotalNum: boxes.length,
-    textObject: boxes.map(({ containerID, containerName, key, y, lines, color }) => new TextContainerProperty({
+    textObject: boxes.map(({ containerID, containerName, key, y, lines }) => new TextContainerProperty({
       containerID, containerName, xPosition: 0, yPosition: y, width: SCREEN_WIDTH, height: boxHeight(lines), paddingLength: BOX_PADDING,
-      content: v[key], textColor: color, isEventCapture: key === 'body' ? 1 : 0,
+      content: v[key], textColor: colorOf(key, v), isEventCapture: key === 'body' ? 1 : 0,
     })),
   }
 }
 
-const same = (a: GlassesView, b: GlassesView) => boxes.every(({ key }) => a[key] === b[key])
+const same = (a: GlassesView, b: GlassesView) => boxes.every(({ key }) => sameBox(key, a, b))
 
 export async function createGlasses(bridge: EvenAppBridge, first: GlassesView) {
   let shown: GlassesView | null = first
@@ -41,8 +44,8 @@ export async function createGlasses(bridge: EvenAppBridge, first: GlassesView) {
   if (result !== StartUpPageCreateResult.success) shown = null
   else body = first.body
 
-  const write = ({ containerID, containerName, key, color }: Box, v: GlassesView) =>
-    bridge.textContainerUpgrade(new TextContainerUpgrade({ containerID, containerName, content: v[key], textColor: color }))
+  const write = ({ containerID, containerName, key }: Box, v: GlassesView) =>
+    bridge.textContainerUpgrade(new TextContainerUpgrade({ containerID, containerName, content: v[key], textColor: colorOf(key, v) }))
 
   async function flush() {
     if (sending) return
@@ -55,7 +58,7 @@ export async function createGlasses(bridge: EvenAppBridge, first: GlassesView) {
           body = v.body
         } else {
           // 눌러서 바뀐 것이 먼저 보이게 밝은 글부터 보낸다.
-          const changed = boxes.filter(({ key }) => shown![key] !== v[key]).sort((x, y) => y.color - x.color)
+          const changed = boxes.filter(({ key }) => !sameBox(key, shown!, v)).sort((x, y) => colorOf(y.key, v) - colorOf(x.key, v) || (x.key === 'body' ? -1 : 0))
           let ok = true
           for (const box of changed) {
             if (!(ok = !!(await write(box, v)))) break

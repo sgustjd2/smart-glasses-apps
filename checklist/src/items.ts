@@ -1,4 +1,5 @@
 // 붙여넣은 글을 챙길 것으로 나눈다.
+import { priceOf } from './price.ts'
 import { circledNumber } from './text.ts'
 
 export type Item = { group: string; text: string }
@@ -51,7 +52,7 @@ function linesOf(raw: string): Line[] {
 
 /** 바로 아래에 딸린 줄이 있으면 묶음 이름으로 본다 */
 function leads(line: Line, before: Line | undefined, after: Line | undefined): boolean {
-  if (!after || after.gap || /[,，]/.test(line.text)) return false
+  if (!after || after.gap || /[,，]/.test(line.text) || priceOf(line.text)) return false
   if (after.indent > line.indent + 1) return true
   if (after.indent !== line.indent || after.kind === line.kind) return false
   // 같은 표시가 바로 위에 있으면 묶음 이름이 아니라 나란한 줄이다.

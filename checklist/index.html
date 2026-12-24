@@ -16,10 +16,15 @@
         <section id="current" hidden>
           <h2 id="current-name"></h2>
           <p id="count" class="note"></p>
+          <div id="money" hidden>
+            <p id="total"></p>
+            <p id="budget-left"></p>
+            <p id="missing" class="note"></p>
+          </div>
           <form id="add-form">
             <label for="more">더 담기</label>
             <div class="row">
-              <input id="more" autocomplete="off" placeholder="우유, 계란" enterkeyhint="done" />
+              <input id="more" autocomplete="off" placeholder="우유 3200원, 계란" enterkeyhint="done" />
               <button type="submit">담기</button>
             </div>
           </form>
@@ -51,8 +56,10 @@
         <label for="name">목록 이름</label>
         <input id="name" maxlength="40" autocomplete="off" />
         <label for="text">챙길 것</label>
-        <p class="note">한 줄에 하나씩 적거나 쉼표로 나눕니다. 메모나 카톡의 목록을 붙여넣어도 됩니다. [옷]처럼 적으면 묶음 이름이 됩니다.</p>
+        <p class="note">한 줄에 하나씩 적거나 쉼표로 나눕니다. 메모나 카톡의 목록을 붙여넣어도 됩니다. [옷]처럼 적으면 묶음 이름이 됩니다. '우유 3200원', '라면 900원 5개'처럼 가격을 적으면 합계를 냅니다.</p>
         <textarea id="text" rows="12" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+        <label for="budget">예산 (없으면 비워 두세요)</label>
+        <input id="budget" inputmode="numeric" autocomplete="off" placeholder="50000" />
         <p id="editor-status" class="note" role="status"></p>
         <button id="save" class="primary" type="button" disabled>저장</button>
         <button id="cancel" type="button">취소</button>
