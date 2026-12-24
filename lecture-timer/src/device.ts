@@ -12,3 +12,8 @@ export const LINE_WIDTH = 560
 /** 글자 밝기(0~4) */
 export const BRIGHT = 4
 export const DIM = 2
+
+/** 한 번 민 것이 여러 번 들어올 때, 이 간격 안의 반복은 버린다 */
+export const SWIPE_GAP_MS = 500
+/** 밀기를 누르기로 잘못 보고할 때가 있다고 해서, 마지막 밀기 뒤 이 시간 안의 누르기는 버린다 */
+export const TAP_GUARD_MS = 1500

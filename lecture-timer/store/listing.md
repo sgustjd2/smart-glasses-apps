@@ -54,4 +54,4 @@ Check the time left, the current section and your pace on the glasses during a l
 강의 중 남은 시간, 현재 구간, 진도를 안경으로 확인합니다.
 
 ## changelog
-Input from the glasses and the R1 ring is handled the same way and covered by tests.
+Taps within 1.5 seconds after a swipe are now ignored, so a swipe misread as a tap cannot pause the timer. Double-tap to exit still works at any time.

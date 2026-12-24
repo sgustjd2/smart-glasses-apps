@@ -1,12 +1,11 @@
 import { waitForEvenAppBridge } from '@evenrealities/even_hub_sdk'
 import { createGlasses } from './glasses.ts'
-import { actionOf } from './input.ts'
+import { actionOf, createInputFilter } from './input.ts'
 import { createPhone } from './phone.ts'
 import { type AppState, nextSection, parseState, prevSection, serializeState, togglePlay } from './timer.ts'
 import { glassesView } from './view.ts'
 
 const STORAGE_KEY = 'lectureTimer.v1'
-const SWIPE_GAP_MS = 500
 
 async function start() {
   const bridge = await waitForEvenAppBridge()
@@ -34,27 +33,23 @@ async function start() {
     render()
   }
 
-  let lastSwipe = 0
-  function swipe(move: () => AppState) {
-    const now = Date.now()
-    const repeated = Math.abs(now - lastSwipe) < SWIPE_GAP_MS
-    lastSwipe = now
-    if (!repeated) commit(move())
-  }
-
+  const accept = createInputFilter()
   bridge.onEvenHubEvent((event) => {
-    switch (actionOf(event)) {
+    const now = Date.now()
+    const action = actionOf(event)
+    if (!action || !accept(action, now)) return
+    switch (action) {
       case 'exit':
         void bridge.shutDownPageContainer(1)
         break
       case 'toggle':
-        commit(togglePlay(state, Date.now()))
+        commit(togglePlay(state, now))
         break
       case 'next':
-        swipe(() => nextSection(state, Date.now()))
+        commit(nextSection(state, now))
         break
       case 'prev':
-        swipe(() => prevSection(state))
+        commit(prevSection(state))
         break
       case 'refresh':
         glasses?.invalidate()
