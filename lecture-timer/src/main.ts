@@ -1,5 +1,6 @@
-import { type EvenHubEvent, OsEventTypeList, waitForEvenAppBridge } from '@evenrealities/even_hub_sdk'
+import { waitForEvenAppBridge } from '@evenrealities/even_hub_sdk'
 import { createGlasses } from './glasses.ts'
+import { actionOf } from './input.ts'
 import { createPhone } from './phone.ts'
 import { type AppState, nextSection, parseState, prevSection, serializeState, togglePlay } from './timer.ts'
 import { glassesView } from './view.ts'
@@ -41,24 +42,21 @@ async function start() {
     if (!repeated) commit(move())
   }
 
-  bridge.onEvenHubEvent((event: EvenHubEvent) => {
-    const envelope = event.sysEvent ?? event.textEvent
-    if (!envelope) return
-    // 누르기(0)는 값이 비어서 온다.
-    switch (envelope.eventType ?? OsEventTypeList.CLICK_EVENT) {
-      case OsEventTypeList.DOUBLE_CLICK_EVENT:
+  bridge.onEvenHubEvent((event) => {
+    switch (actionOf(event)) {
+      case 'exit':
         void bridge.shutDownPageContainer(1)
         break
-      case OsEventTypeList.CLICK_EVENT:
+      case 'toggle':
         commit(togglePlay(state, Date.now()))
         break
-      case OsEventTypeList.SCROLL_BOTTOM_EVENT:
+      case 'next':
         swipe(() => nextSection(state, Date.now()))
         break
-      case OsEventTypeList.SCROLL_TOP_EVENT:
+      case 'prev':
         swipe(() => prevSection(state))
         break
-      case OsEventTypeList.FOREGROUND_ENTER_EVENT:
+      case 'refresh':
         glasses?.invalidate()
         render()
         break

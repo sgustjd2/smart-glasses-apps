@@ -12,14 +12,18 @@ Even Realities 스마트 안경에서 쓰는 앱을 한곳에서 관리합니다
 
 실제 안경에서는 아직 확인하지 않았습니다.
 
-## 내려받기
+## 설치
 
-앱별 `.ehpk` 파일은 [Releases](https://github.com/sgustjd2/smart-glasses-apps/releases)에 올립니다.
+### 개발자가 아닌 분
 
-- [강의 타이머 0.1.0 시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/lecture-timer-v0.1.0): 실제 안경에서는 확인하지 않았습니다.
+컴퓨터 없이 폰의 Even 앱에서 설치하는 방법을 준비하고 있습니다. 아직 설치할 수는 없습니다.
+설치 순서와 사용법은 [강의 타이머 사용법](lecture-timer/store/guide.md)에 있습니다.
 
-`.ehpk`는 폰에 바로 설치하는 파일이 아닙니다. Even Hub 개발자 계정으로 올려 자기 안경에서 시험할 때 씁니다.
-개발자가 아닌 분은 앱이 Even Hub에 공개된 뒤 Even 앱에서 설치하면 됩니다.
+### 개발자
+
+앱별 `.ehpk` 파일은 [Releases](https://github.com/sgustjd2/smart-glasses-apps/releases)에 있습니다. Even Hub 개발자 계정으로 올려 자기 안경에서 시험할 때 씁니다. 폰에 바로 설치하는 파일이 아닙니다.
+
+- [강의 타이머 0.1.1 시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/lecture-timer-v0.1.1): 실제 안경과 반지에서는 확인하지 않았습니다.
 
 ## 직접 실행하기
 
@@ -36,6 +40,7 @@ npm run dev
 - 앱 하나에 폴더 하나를 씁니다. 폴더와 앱 이름에 기종 이름을 넣지 않습니다.
 - 앱마다 `README.md`에 사용법과 지원 기종을 적습니다.
 - 화면 크기처럼 기종에 따라 달라지는 값은 앱 안의 한 파일에 모읍니다.
+- 모든 앱은 안경 터치와 R1 반지로 똑같이 조작할 수 있게 만듭니다. 반지가 없어도 모든 기능을 쓸 수 있어야 합니다.
 - 릴리스 태그는 `앱폴더-v버전`으로 붙입니다. 예: `lecture-timer-v0.1.0`
 
 ## 라이선스
