@@ -1,0 +1,68 @@
+:root {
+  color-scheme: dark;
+  --surface: #232323;
+  --field: #323232;
+  --line: #6b6b6b;
+  --text: #e5e5e5;
+  --muted: #b0b0b0;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0 auto;
+  max-width: 560px;
+  padding: 20px 16px 40px;
+  background: var(--surface);
+  color: var(--text);
+  font: 16px/1.5 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+  word-break: keep-all;
+}
+body:has(#app:not([hidden])) #loading { display: none; }
+h1 { margin: 0 0 12px; font-size: 22px; }
+h2 { margin: 28px 0 8px; font-size: 17px; }
+p { margin: 0; }
+.note, label { color: var(--muted); font-size: 14px; }
+label { display: block; margin-bottom: 4px; }
+#now { min-height: 120px; padding: 12px; border: 1px solid var(--line); border-radius: 6px; white-space: pre-line; overflow-wrap: anywhere; }
+button, input, select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--field);
+  color: inherit;
+  font: inherit;
+}
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; }
+dt { font-weight: 600; }
+dd { margin: 0; }
+button, select { cursor: pointer; }
+.primary { background: var(--text); color: var(--surface); font-weight: 600; }
+label { margin-top: 12px; }
+form button, #restore { margin-top: 12px; }
+#sound-status { min-height: 24px; margin-top: 8px; }
+input[type='radio'] { width: 20px; min-height: 20px; margin: 0; accent-color: var(--text); }
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.choices label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0;
+  color: var(--text);
+  font-size: 16px;
+}
+.choices label { padding: 0 12px; border: 1px solid var(--line); border-radius: 6px; }
+details { border-bottom: 1px solid var(--line); }
+summary { padding: 12px 0; cursor: pointer; }
+ul { margin: 0; padding: 0 0 8px; list-style: none; }
+li { display: grid; grid-template-columns: 1fr 64px 64px; gap: 8px; align-items: center; padding: 8px 0; }
+li button { padding: 8px 4px; }
+.note + .note, dl + .note { margin-top: 12px; }
+/* 띄어쓰기 없는 긴 일본어가 화면 밖으로 나가지 않게 한다 */
+li, #add-preview { overflow-wrap: anywhere; }
+[lang='ja'] { word-break: normal; }

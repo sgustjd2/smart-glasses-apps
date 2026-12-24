@@ -9,6 +9,7 @@ Even Realities 스마트 안경에서 쓰는 앱을 한곳에서 관리합니다
 |---|---|---|---|
 | [강의 프롬프터](lecture-prompter/) | 말하는 속도에 맞춰 강의 대본을 넘김 | G2 | 시뮬레이터 확인 완료 |
 | [강의 타이머](lecture-timer/) | 남은 시간과 강의 진도를 표시 | G2 | 시뮬레이터 확인 완료 |
+| [내 말 통역](speak-abroad/) | 저장된 일본어·영어 문장을 한글 발음으로 보거나 폰이 읽어 줌 | G2 | 시뮬레이터 확인 완료 |
 
 실제 안경에서는 아직 확인하지 않았습니다.
 
@@ -16,14 +17,15 @@ Even Realities 스마트 안경에서 쓰는 앱을 한곳에서 관리합니다
 
 ### 개발자가 아닌 분
 
-컴퓨터 없이 폰의 Even 앱에서 설치하는 방법을 준비하고 있습니다. 아직 설치할 수는 없습니다.
-설치 순서와 사용법은 [강의 프롬프터 사용법](lecture-prompter/store/guide.md)과 [강의 타이머 사용법](lecture-timer/store/guide.md)에 있습니다.
+지금은 초대받은 분만 설치할 수 있는 비공개 베타입니다. 컴퓨터 없이 폰의 Even 앱에서 설치합니다.
+설치 순서와 사용법은 [강의 프롬프터](lecture-prompter/store/guide.md), [강의 타이머](lecture-timer/store/guide.md), [내 말 통역](speak-abroad/store/guide.md) 사용법에 있습니다.
 
 ### 개발자
 
 앱별 `.ehpk` 파일은 [Releases](https://github.com/sgustjd2/smart-glasses-apps/releases)에 있습니다. Even Hub 개발자 계정으로 올려 자기 안경에서 시험할 때 씁니다. 폰에 바로 설치하는 파일이 아닙니다.
 
 - [강의 프롬프터 0.1.0 시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/lecture-prompter-v0.1.0): 실제 안경과 반지에서는 확인하지 않았습니다.
+- [내 말 통역 0.1.0 시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/speak-abroad-v0.1.0): 실제 안경, 반지, 아이폰에서는 확인하지 않았습니다.
 - [강의 타이머 0.1.2 시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/lecture-timer-v0.1.2): 실제 안경과 반지에서는 확인하지 않았습니다.
 
 ## 직접 실행하기

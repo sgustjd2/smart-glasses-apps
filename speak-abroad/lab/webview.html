@@ -1,0 +1,43 @@
+<!doctype html><meta charset="utf-8"><title>wait</title>
+<script type="module">
+// WKWebView에서 켜는 시간, 문장당 시간을 잰다. 주소 뒤 ?mt, ?asr, ?both. lab/webview.swift가 연다.
+import { createTranslator } from '/lab/bergamot.js'
+import { createSense } from '/lab/sense.js'
+const mode = location.search.slice(1)
+const get = async (p) => { const r = await fetch(p); if (!r.ok) throw new Error(p); return new Uint8Array(await r.arrayBuffer()) }
+const str = async (p) => (await fetch(p)).text()
+const mid = (a) => Math.round(a.sort((x, y) => x - y)[a.length >> 1]), top = (a) => Math.round(Math.max(...a))
+const out = { mode }
+try {
+  const sentences = await (await fetch('/lab/sentences.json')).json()
+  let translate, asr
+  if (mode !== 'mt') {
+    const ort = await import('/ort/ort.wasm.min.mjs')
+    ort.env.wasm.numThreads = 1; ort.env.wasm.wasmPaths = '/ort/'
+    const t = performance.now()
+    asr = await createSense(ort, await get('/m/sensevoice/model.int8.onnx'), await str('/m/sensevoice/tokens.txt'))
+    out.asrLoad = Math.round(performance.now() - t)
+  }
+  if (mode !== 'asr') {
+    const t = performance.now()
+    translate = await createTranslator(await str('/m/bergamot/bergamot-translator.js'), (await get('/m/bergamot/bergamot-translator.wasm')).buffer, (f) => get('/m/bergamot/' + f))
+    out.mtLoad = Math.round(performance.now() - t)
+    const s = performance.now(); translate('안녕하세요', 'ja'); out.mtFirst = Math.round(performance.now() - s)
+  }
+  if (asr) {
+    const times = [], secs = []
+    for (let i = 0; i < 12; i++) {
+      const pcm = new Int16Array((await get(`/m/audio/${i}.pcm`)).buffer)
+      const x = new Float32Array(8000 + pcm.length + 12800); for (let k = 0; k < pcm.length; k++) x[8000 + k] = pcm[k] / 32768
+      const t = performance.now(); const { text } = await asr.recognize(x, true); times.push(performance.now() - t); secs.push(x.length / 16000)
+      if (i === 0) out.asrText = text
+    }
+    out.asrMid = mid(times); out.asrMax = top(times); out.audioSec = +(secs.reduce((a, b) => a + b) / 12).toFixed(1)
+  }
+  if (translate) for (const to of ['en', 'ja']) {
+    const times = sentences.map(({ ko }) => { const t = performance.now(); out[to + 'Text'] = translate(ko, to); return performance.now() - t })
+    out[to + 'Mid'] = mid(times); out[to + 'Max'] = top(times)
+  }
+} catch (e) { out.error = String(e?.stack ?? e) }
+document.title = 'done ' + JSON.stringify(out)
+</script>
