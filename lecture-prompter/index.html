@@ -1,22 +1,44 @@
 <!doctype html>
-<html lang="en">
+<html lang="ko">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no" />
-    <title>Even Hub ASR</title>
-    <style>
-      html, body {
-        margin: 0;
-        height: 100%;
-        /* Kill WebView zoom + iOS auto-sizing + rubber-band scroll. */
-        touch-action: manipulation;
-        -webkit-text-size-adjust: 100%;
-        overscroll-behavior: none;
-      }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>강의 프롬프터</title>
+    <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <div id="app"></div>
+    <main>
+      <h1>강의 프롬프터</h1>
+      <p id="status" role="status">안경에 연결하는 중</p>
+
+      <section>
+        <div class="row">
+          <label for="script">대본</label>
+          <label class="button" for="file">파일 열기</label>
+          <input id="file" class="hidden" type="file" accept=".txt,.md,.pptx,.pdf" aria-describedby="file-help" />
+        </div>
+        <textarea id="script" rows="12" placeholder="대본을 붙여넣으세요"></textarea>
+        <p id="file-help" class="help">txt, PowerPoint 발표자 노트, PDF, Notion에서 내보낸 md를 열 수 있습니다. 대본은 이 폰에만 저장됩니다.</p>
+        <button id="apply" class="primary">안경에 보내기</button>
+        <p id="message" role="alert"></p>
+      </section>
+
+      <section>
+        <h2>넘기는 방법</h2>
+        <label class="choice"><input type="radio" name="mode" value="follow" /> 말 따라가기</label>
+        <label class="choice"><input type="radio" name="mode" value="timed" /> 고정 속도</label>
+        <label class="row" for="speed">고정 속도 <span><input id="speed" type="number" inputmode="numeric" min="100" max="600" step="10" /> 글자/분</span></label>
+        <div id="model">
+          <p id="model-text" class="help"></p>
+          <button id="download">음성 모델 받기 (132MB)</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>안경이나 반지에서</h2>
+        <p class="help">누르면 시작하거나 멈춥니다. 밀면 세 줄씩 넘어갑니다. 두 번 누르면 종료 창이 뜹니다.</p>
+      </section>
+    </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

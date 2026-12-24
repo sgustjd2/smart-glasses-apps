@@ -1,13 +1,17 @@
 {
-  "package_id": "com.example.evenhubasr",
+  "package_id": "com.hsmin.lectureprompter",
   "edition": "202601",
-  "name": "Even Hub ASR",
+  "name": "강의 프롬프터",
   "version": "0.1.0",
-  "min_app_version": "2.0.0",
-  "min_sdk_version": "0.0.10",
+  "min_sdk_version": "0.0.16",
   "entrypoint": "index.html",
   "permissions": [
-    { "name": "g2-microphone", "desc": "Capture audio from the glasses mic for live transcription." }
+    { "name": "g2-microphone", "desc": "말하는 위치를 찾아 대본을 넘깁니다. 소리는 폰 안에서만 처리합니다." },
+    {
+      "name": "network",
+      "desc": "한국어 음성 인식 모델을 처음 한 번 받습니다.",
+      "whitelist": ["https://huggingface.co", "https://us.aws.cdn.hf.co"]
+    }
   ],
-  "supported_languages": ["en"]
+  "supported_languages": ["ko"]
 }

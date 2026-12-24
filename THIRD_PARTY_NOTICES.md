@@ -1,5 +1,7 @@
 # 외부 코드 고지
 
+강의 프롬프터에 들어 있는 라이브러리는 [lecture-prompter/THIRD_PARTY_NOTICES.md](lecture-prompter/THIRD_PARTY_NOTICES.md)에 따로 적었습니다.
+
 앱의 시작 코드는 [evenhub-templates](https://github.com/even-realities/evenhub-templates)에서 가져왔습니다. 원본 라이선스는 다음과 같습니다.
 
 ```

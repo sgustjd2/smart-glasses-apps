@@ -3,6 +3,10 @@ import { loadModel } from './model-store'
 import { ZipformerRecognizer } from './zipformer'
 
 export type ToWorker = { type: 'init' } | { type: 'audio'; samples: Float32Array } | { type: 'reset' }
+
+// 글이 길어지면 말이 없는 틈에 새로 시작한다. 긴 강의에서 글이 끝없이 쌓이지 않게 한다.
+const RESET_CHARS = 300
+const RESET_QUIET_SAMPLES = 24000
 export type FromWorker =
   | { type: 'progress'; ratio: number }
   | { type: 'ready' }
@@ -12,6 +16,14 @@ export type FromWorker =
 const send = (m: FromWorker) => self.postMessage(m)
 let recognizer: ZipformerRecognizer | null = null
 let last = ''
+let quiet = 0 // 마지막으로 글이 늘어난 뒤 지나간 소리 길이
+
+async function reset() {
+  await recognizer?.reset()
+  last = ''
+  quiet = 0
+  send({ type: 'text', text: '' })
+}
 
 async function handle(m: ToWorker) {
   if (m.type === 'init') {
@@ -19,11 +31,12 @@ async function handle(m: ToWorker) {
     recognizer = await ZipformerRecognizer.create(ort, await loadModel(ratio => send({ type: 'progress', ratio })))
     send({ type: 'ready' })
   } else if (m.type === 'reset') {
-    await recognizer?.reset()
-    last = ''
+    await reset()
   } else if (recognizer) {
     const text = await recognizer.accept(m.samples)
+    quiet = text === last ? quiet + m.samples.length : 0
     if (text !== last) send({ type: 'text', text: (last = text) })
+    else if (text.length > RESET_CHARS && quiet > RESET_QUIET_SAMPLES) await reset()
   }
 }
 

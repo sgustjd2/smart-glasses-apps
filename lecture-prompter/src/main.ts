@@ -1,161 +1,221 @@
-import {
-  waitForEvenAppBridge,
-  TextContainerProperty,
-  CreateStartUpPageContainer,
-  TextContainerUpgrade,
-  OsEventTypeList,
-} from '@evenrealities/even_hub_sdk'
-import { startSttStream } from './asr/stt'
-import { mountUi, setStatus, setTranscript } from './ui'
+import { AudioInputSource, waitForEvenAppBridge } from '@evenrealities/even_hub_sdk'
+import { isModelStored } from './asr/model-store'
+import { Voice } from './asr/voice'
+import { createGlasses } from './glasses'
+import { readScriptFile } from './import-script'
+import { actionOf } from './input'
+import { Prompter, type Settings } from './prompter'
 
-mountUi()
+const TICK_MS = 500
+const MIC_RETRY_MS = 3000
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
 
-const API_KEY = import.meta.env.VITE_STT_API_KEY as string
-if (!API_KEY) {
-  setStatus('error', 'VITE_STT_API_KEY not set — copy .env.example to .env.local')
-  console.warn('VITE_STT_API_KEY is not set.')
+const statusEl = $('status')
+const messageEl = $('message')
+const scriptEl = $<HTMLTextAreaElement>('script')
+const speedEl = $<HTMLInputElement>('speed')
+const downloadEl = $<HTMLButtonElement>('download')
+const modeEls = document.querySelectorAll<HTMLInputElement>('input[name=mode]')
+
+function message(text: string, error = false) {
+  messageEl.textContent = text
+  messageEl.classList.toggle('error', error)
 }
 
 const bridge = await waitForEvenAppBridge()
 
-const transcript = new TextContainerProperty({
-  xPosition: 0,
-  yPosition: 0,
-  width: 576,
-  height: 288,
-  borderWidth: 0,
-  borderColor: 5,
-  paddingLength: 4,
-  containerID: 1,
-  containerName: 'transcript',
-  content: 'Listening…',
-  isEventCapture: 1,
-})
-
-const created = await bridge.createStartUpPageContainer(
-  new CreateStartUpPageContainer({ containerTotalNum: 1, textObject: [transcript] }),
-)
-if (created !== 0) {
-  setStatus('error', `createStartUpPageContainer failed: ${created}`)
-  console.error('Failed to create startup page')
-}
-
-let lastRender = ''
-let renderTimer: number | null = null
-let currentContent = 'Listening…'
-
-function scheduleGlassesRender() {
-  if (renderTimer !== null) return
-  renderTimer = window.setTimeout(async () => {
-    renderTimer = null
-    if (currentContent === lastRender) return
-    lastRender = currentContent
-    await bridge.textContainerUpgrade(
-      new TextContainerUpgrade({
-        containerID: 1,
-        containerName: 'transcript',
-        content: currentContent,
-      }),
-    )
-  }, 120) // debounce display writes — BLE render queue is slow
-}
-
-// The default stt.ts is a blank stub that throws. Catch the throw so the UI
-// surfaces the "configure stt.ts" error chip instead of hanging on "Connecting…".
-let stt: ReturnType<typeof startSttStream> | null = null
+// 저장된 값 복원
+const settings: Settings = { follow: true, charsPerMinute: 300 }
 try {
-  stt = startSttStream(
-    API_KEY,
-    ({ finalText, interimText }) => {
-      const combined = (finalText + interimText).trim()
-      // 240 chars is a rough fit for the 576x288 text container at default font.
-      currentContent = combined ? combined.slice(-240) : 'Listening…'
-      setTranscript(finalText, interimText)
-      scheduleGlassesRender()
-    },
-    err => {
-      setStatus('error', `STT error: ${(err as Error)?.message ?? err}`)
-      console.error('STT error:', err)
-    },
-  )
-} catch (err) {
-  setStatus('error', (err as Error)?.message ?? 'STT startup failed')
-  console.error('STT startup failed:', err)
+  Object.assign(settings, JSON.parse((await bridge.getLocalStorage('settings')) || '{}'))
+} catch {
+  // 저장된 설정이 깨졌으면 기본값을 쓴다
+}
+const savedScript = (await bridge.getLocalStorage('script')) || ''
+let prompter = new Prompter(savedScript, Number(await bridge.getLocalStorage('position')) || 0, settings)
+scriptEl.value = savedScript
+speedEl.value = String(settings.charsPerMinute)
+modeEls.forEach(el => (el.checked = (el.value === 'follow') === settings.follow))
+
+const show = await createGlasses(bridge, prompter.view(Date.now()))
+
+let savedPosition = prompter.position
+function render() {
+  const view = prompter.view(Date.now())
+  show(view).catch(err => console.error('화면 갱신 실패', err))
+  if (statusEl.textContent !== view.status) statusEl.textContent = view.status
+  // 폰이 잠겨 앱이 꺼져도 이어 갈 수 있게 움직일 때마다 저장한다.
+  if (Math.abs(prompter.position - savedPosition) >= 5) savePosition()
+}
+function savePosition() {
+  savedPosition = prompter.position
+  void bridge.setLocalStorage('position', String(Math.floor(savedPosition)))
 }
 
+// 마이크와 음성 인식
+let voice: Voice | null = null
 let micOn = false
-if (stt) {
-  await bridge.audioControl(true)
-  micOn = true
-  setStatus('listening', 'Microphone live · tap to pause · double-tap to exit')
+let lastSound = 0
+let lastMicTry = 0
+
+async function setMic(on: boolean) {
+  micOn = on
+  lastMicTry = Date.now()
+  try {
+    if (!(await bridge.audioControl(on, AudioInputSource.Glasses)) && on) message('안경 마이크를 켜지 못해 고정 속도로 넘깁니다. 마이크 권한을 확인해 주세요.', true)
+  } catch (err) {
+    console.error('마이크 제어 실패', err)
+  }
 }
 
-// Tap toggles capture. `audioControl(false)` stops the host pushing PCM, so no
-// further frames reach `sendPcm`; the STT client itself is left open. If your
-// provider closes an idle stream, tear it down here and reopen it on resume.
-// No-ops until stt.ts is wired up — there is no capture to pause.
-function toggleMic() {
-  if (!stt) return
-  micOn = !micOn
-  bridge.audioControl(micOn)
-  currentContent = micOn ? 'Listening…' : 'Paused'
-  scheduleGlassesRender()
-  setStatus(
-    micOn ? 'listening' : 'paused',
-    micOn ? 'Microphone live · tap to pause · double-tap to exit' : 'Paused · tap to resume · double-tap to exit',
-  )
+/** 재생 상태와 설정에 맞춰 마이크를 켜거나 끈다. */
+function syncMic() {
+  const want = prompter.running && settings.follow && prompter.voiceReady
+  if (want === micOn) return
+  if (want) voice?.reset()
+  void setMic(want)
 }
 
-let cleanedUp = false
-function cleanup() {
-  if (cleanedUp) return
-  cleanedUp = true
-  bridge.audioControl(false)
-  stt?.close()
-  unsubscribe()
+function modelText(text: string, canDownload: boolean) {
+  $('model-text').textContent = text
+  downloadEl.hidden = !canDownload
 }
 
-// Reads the event type out of one envelope.
-//
-// CLICK_EVENT is 0, and protobuf omits zero-value fields on the wire, so a
-// single tap arrives as an envelope whose `eventType` is `undefined`. The
-// default has to be resolved INSIDE the envelope check. Writing
-// `event.sysEvent?.eventType ?? OsEventTypeList.CLICK_EVENT` instead would
-// read CLICK on events that carry no `sysEvent` at all — and in this template
-// that means every incoming audio frame would fire the tap handler.
-function eventTypeOf(envelope?: { eventType?: OsEventTypeList }): OsEventTypeList | null {
-  if (!envelope) return null
-  return envelope.eventType ?? OsEventTypeList.CLICK_EVENT
+async function startVoice() {
+  if (voice || downloadEl.disabled) return
+  downloadEl.disabled = true
+  modelText('음성 인식을 준비하는 중입니다.', false)
+  await bridge.setLocalStorage('voiceLoading', '1')
+  voice = new Voice(m => {
+    if (m.type === 'text') {
+      prompter.heard(m.text, Date.now())
+      render()
+    } else if (m.type === 'progress') {
+      modelText(`음성 모델을 받는 중입니다. ${Math.floor(m.ratio * 100)}%`, false)
+    } else if (m.type === 'ready') {
+      void bridge.setLocalStorage('voiceLoading', '')
+      prompter.voiceReady = true
+      modelText('음성 인식 준비가 끝났습니다. 소리는 폰 안에서만 처리합니다.', false)
+      syncMic()
+      render()
+    } else {
+      console.error('음성 인식 오류', m.message)
+      void bridge.setLocalStorage('voiceLoading', '')
+      voice?.close()
+      voice = null
+      prompter.voiceReady = false
+      syncMic()
+      downloadEl.disabled = false
+      modelText(`음성 인식을 켜지 못했습니다. 고정 속도로 넘깁니다. (${m.message})`, true)
+      render()
+    }
+  })
 }
 
-// Event routing, critical details:
-//   • Taps/double-taps/lifecycle come through `event.sysEvent`.
-//     Audio PCM frames come through `event.audioEvent` — separate branch.
-//   • Double-tap → `shutDownPageContainer(1)` is a root-level check: it
-//     must fire no matter which envelope the event arrives in, so users
-//     can always exit the app. System exit confirmation dialog appears;
-//     SYSTEM_EXIT_EVENT fires on confirm and we clean up there.
-//   • Check DOUBLE_CLICK_EVENT before CLICK_EVENT.
+const NEED_MODEL = '말 따라가기를 쓰려면 음성 모델을 한 번 받아야 합니다. 받기 전에는 고정 속도로 넘깁니다. Wi-Fi에서 받고, 끝날 때까지 화면을 켜 두세요.'
+// 지난번에 준비하다 앱이 꺼졌으면(메모리 부족 등) 자동으로 다시 켜지 않는다. 켤 때마다 꺼지는 것을 막는다.
+const crashed = (await bridge.getLocalStorage('voiceLoading')) === '1'
+isModelStored().then(
+  stored => {
+    if (stored && settings.follow && !crashed) void startVoice()
+    else if (crashed) modelText('지난번에 음성 인식을 준비하다 앱이 꺼졌습니다. 고정 속도로 넘깁니다. 다시 시도하려면 아래를 누르세요.', true)
+    else modelText(stored ? '음성 모델이 저장돼 있습니다.' : NEED_MODEL, !stored)
+  },
+  () => modelText('이 폰에서는 음성 모델을 저장할 수 없어 고정 속도로 넘깁니다.', false),
+)
+downloadEl.onclick = () => void startVoice()
+
+// 안경 터치와 반지 입력
 const unsubscribe = bridge.onEvenHubEvent(event => {
-  const pcm = event.audioEvent?.audioPcm
-  if (pcm) stt?.sendPcm(pcm)
-
-  const sysType = eventTypeOf(event.sysEvent)
-  const textType = eventTypeOf(event.textEvent)
-
-  if (sysType === OsEventTypeList.DOUBLE_CLICK_EVENT || textType === OsEventTypeList.DOUBLE_CLICK_EVENT) {
-    bridge.shutDownPageContainer(1)
+  const now = Date.now()
+  if (event.audioEvent) {
+    lastSound = now
+    prompter.sound(now, (micOn && voice?.pcm(event.audioEvent.audioPcm)) || 0)
     return
   }
-
-  if (sysType === OsEventTypeList.CLICK_EVENT || textType === OsEventTypeList.CLICK_EVENT) {
-    toggleMic()
-    return
+  switch (actionOf(event)) {
+    case 'exit':
+      void bridge.shutDownPageContainer(1)
+      return
+    case 'toggle':
+      prompter.toggle(now)
+      savePosition()
+      syncMic()
+      break
+    case 'next':
+      prompter.swipe(1, now)
+      break
+    case 'previous':
+      prompter.swipe(-1, now)
+      break
+    case 'resume':
+      // 잠금에서 돌아오면 마이크가 끊겨 있을 수 있다.
+      if (micOn) void setMic(true)
+      break
+    case 'closed':
+      savePosition()
+      void setMic(false)
+      voice?.close()
+      unsubscribe()
+      return
+    default:
+      return
   }
-
-  if (sysType === OsEventTypeList.SYSTEM_EXIT_EVENT || sysType === OsEventTypeList.ABNORMAL_EXIT_EVENT) {
-    cleanup()
-  }
+  render()
 })
 
-window.addEventListener('beforeunload', cleanup)
+// SDK 0.0.16은 전역 타이머를 바꾸며 clearTimeout이 남의 타이머를 지울 수 있다(everything-evenhub 이슈 47).
+// 타이머는 이것 하나만 쓰고 지우지 않는다. 시간은 Date.now()로 재므로 늦게 불려도 어긋나지 않는다.
+setInterval(() => {
+  const now = Date.now()
+  prompter.tick(now)
+  if (micOn && now - Math.max(lastSound, lastMicTry) > MIC_RETRY_MS) void setMic(true)
+  render()
+}, TICK_MS)
+
+// 폰 화면
+$('apply').onclick = async () => {
+  const script = scriptEl.value.trim()
+  const wasSame = script === (await bridge.getLocalStorage('script'))
+  if (!wasSame && !(await bridge.setLocalStorage('script', script))) {
+    message('대본을 저장하지 못했습니다. 앱을 다시 열면 사라질 수 있습니다.', true)
+  } else {
+    message(script ? '안경에 보냈습니다. 안경을 눌러 시작하세요.' : '대본을 비웠습니다.')
+  }
+  const { voiceReady } = prompter
+  prompter = new Prompter(script, 0, settings)
+  prompter.voiceReady = voiceReady
+  savePosition()
+  syncMic()
+  render()
+}
+
+$<HTMLInputElement>('file').onchange = async e => {
+  const input = e.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file) return
+  message('파일을 읽는 중입니다.')
+  try {
+    scriptEl.value = await readScriptFile(file)
+    message('파일을 읽었습니다. 내용을 확인하고 안경에 보내세요.')
+  } catch (err) {
+    message(err instanceof Error ? err.message : '파일을 읽지 못했습니다', true)
+  }
+  input.value = '' // 같은 파일을 다시 고를 수 있게 한다
+}
+
+const saveSettings = () => void bridge.setLocalStorage('settings', JSON.stringify(settings))
+modeEls.forEach(el => {
+  el.onchange = async () => {
+    settings.follow = el.value === 'follow'
+    saveSettings()
+    if (settings.follow && !voice && (await isModelStored().catch(() => false))) void startVoice()
+    syncMic()
+    render()
+  }
+})
+speedEl.onchange = () => {
+  settings.charsPerMinute = Math.min(600, Math.max(100, Number(speedEl.value) || 300))
+  speedEl.value = String(settings.charsPerMinute)
+  saveSettings()
+}

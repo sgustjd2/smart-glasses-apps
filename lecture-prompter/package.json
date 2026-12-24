@@ -1,23 +1,27 @@
 {
-  "name": "evenhub-asr",
+  "name": "lecture-prompter",
   "private": true,
   "version": "0.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "test": "vitest run --dir test",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview",
-    "pack": "npm run build && evenhub pack app.json dist",
-    "simulate": "evenhub-simulator http://localhost:5173"
+    "pack": "npm run build && evenhub pack app.json dist --sdk-ver 0.0.16 -o lecture-prompter.ehpk",
+    "simulate": "evenhub-simulator http://localhost:5193 --automation-port 9911",
+    "lab:fixtures": "vitest run --dir lab fixtures"
   },
   "dependencies": {
     "@evenrealities/even_hub_sdk": "^0.0.16",
     "@evenrealities/pretext": "^0.1.4",
-    "onnxruntime-web": "^1.31.1"
+    "fflate": "^0.8.4",
+    "onnxruntime-web": "^1.31.1",
+    "pdfjs-dist": "^6.5.438"
   },
   "devDependencies": {
     "@evenrealities/evenhub-cli": "^0.3.1",
     "@evenrealities/evenhub-simulator": "^0.9.5",
+    "jsdom": "^31.3.0",
     "typescript": "^5.9.3",
     "vite": "^8.4.6",
     "vitest": "^5.1.2",

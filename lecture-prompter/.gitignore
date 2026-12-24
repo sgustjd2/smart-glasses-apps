@@ -1,5 +1,16 @@
 node_modules
 dist
-.models
 *.ehpk
-.env.local
+
+# 음성 모델, 시험 음성, 측정 원자료
+.models
+lab/out
+*.pcm
+*.wav
+*.onnx
+
+# 키, 개인 강의 대본
+.env*
+scripts-private
+*.pptx
+*.pdf
