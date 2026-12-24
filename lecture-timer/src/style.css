@@ -29,7 +29,7 @@ p { margin: 0; }
 #save-status { min-height: 21px; margin-top: 8px; }
 ol { list-style: none; margin: 8px 0 0; padding: 0; }
 li { padding: 12px 0; border-top: 1px solid #444; }
-input, button {
+input, textarea, button {
   min-height: 44px;
   border: 1px solid var(--line);
   border-radius: 6px;
@@ -37,6 +37,7 @@ input, button {
   font: inherit;
 }
 input { width: 100%; padding: 0 12px; background: var(--field); }
+textarea { display: block; width: 100%; margin-top: 8px; padding: 10px 12px; background: var(--field); resize: vertical; }
 input::placeholder { color: var(--muted); }
 input[aria-invalid='true'] { border-color: #ff8a80; }
 input[type='number'] { width: 76px; }
@@ -45,8 +46,17 @@ button:disabled { opacity: 0.4; }
 :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 .tools { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
 .tools span { margin-right: auto; }
-#add { width: 100%; }
+#add, #paste-open, #paste-apply, #paste-cancel { width: 100%; }
+#paste-open, #paste-cancel { margin-top: 8px; }
 #reset { margin-top: 12px; }
 dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 8px 0 0; }
 dt { color: var(--muted); }
 dd { margin: 0; }
+h3 { margin: 20px 0 4px; font-size: 16px; }
+pre { margin: 8px 0 0; padding: 10px 12px; background: var(--field); font: inherit; white-space: pre-wrap; }
+#paste-help { margin-top: 12px; }
+#paste-notices { margin: 8px 0 0; padding-left: 20px; color: var(--muted); font-size: 14px; }
+#paste-notices li { padding: 2px 0; border: 0; overflow-wrap: anywhere; }
+#paste-status { min-height: 24px; margin: 8px 0; }
+.name { overflow-wrap: anywhere; }
+.note { margin-top: 4px; color: #ff8a80; font-size: 14px; }

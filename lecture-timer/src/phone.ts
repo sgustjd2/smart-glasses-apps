@@ -1,8 +1,13 @@
 // 폰 화면. 구간을 고치면 바로 저장한다.
+import { type ApplyResult, createPaste } from './paste.ts'
 import { type AppState, MAX_MINUTES, type Section, isMinutes, reset } from './timer.ts'
 import { type GlassesView, minutesText } from './view.ts'
 
-type Host = { getState(): AppState; commit(next: AppState): void }
+type Host = {
+  getState(): AppState
+  commit(next: AppState): void
+  replaceSections(sections: Section[]): Promise<ApplyResult>
+}
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
 
@@ -13,6 +18,8 @@ export function createPhone(host: Host) {
   const now = $('now')
   const saveStatus = $('save-status')
   const addButton = $<HTMLButtonElement>('add')
+  const pasteButton = $<HTMLButtonElement>('paste-open')
+  const editor = $('editor')
   const resetButton = $<HTMLButtonElement>('reset')
   let resetArmed = false
   let locked = false
@@ -96,6 +103,23 @@ export function createPhone(host: Host) {
     list.lastElementChild?.querySelector('input')?.focus()
   })
 
+  const paste = createPaste({
+    sectionCount: () => host.getState().sections.length,
+    apply: host.replaceSections,
+    onClose(savedCount) {
+      editor.hidden = false
+      if (savedCount !== null) {
+        drawList()
+        saveStatus.textContent = `구간 ${savedCount}개를 저장했습니다`
+      }
+      pasteButton.focus()
+    },
+  })
+  pasteButton.addEventListener('click', () => {
+    editor.hidden = true
+    paste.open()
+  })
+
   resetButton.addEventListener('click', () => {
     if (resetArmed) host.commit(reset(host.getState()))
     else {
@@ -132,6 +156,7 @@ export function createPhone(host: Host) {
         disarm()
       }
       addButton.disabled = locked
+      pasteButton.disabled = locked
       lockNote.hidden = !locked
       resetButton.hidden = !locked
       const sum = state.sections.reduce((n, s) => n + s.minutes, 0)

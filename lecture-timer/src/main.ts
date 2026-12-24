@@ -2,7 +2,10 @@ import { waitForEvenAppBridge } from '@evenrealities/even_hub_sdk'
 import { createGlasses } from './glasses.ts'
 import { actionOf, createInputFilter } from './input.ts'
 import { createPhone } from './phone.ts'
-import { type AppState, nextSection, parseState, prevSection, serializeState, togglePlay } from './timer.ts'
+import type { ApplyResult } from './paste.ts'
+import {
+  type AppState, type Section, emptyState, nextSection, parseState, prevSection, serializeState, togglePlay,
+} from './timer.ts'
 import { glassesView } from './view.ts'
 
 const STORAGE_KEY = 'lectureTimer.v1'
@@ -13,7 +16,17 @@ async function start() {
   let state = parseState((await bridge.getLocalStorage(STORAGE_KEY)) ?? '')
   let writes: Promise<unknown> = Promise.resolve()
 
-  const phone = createPhone({ getState: () => state, commit })
+  /** 앞선 저장이 끝난 뒤 저장하고, 성공했는지 알려 준다 */
+  function save(next: AppState): Promise<boolean> {
+    const json = serializeState(next)
+    const result = writes
+      .then(() => bridge.setLocalStorage(STORAGE_KEY, json))
+      .then((ok) => ok !== false, () => false)
+    writes = result
+    return result
+  }
+
+  const phone = createPhone({ getState: () => state, commit, replaceSections })
   // 안경 화면은 맨 끝에 만든다. 안경이 없거나 응답이 늦어도 폰에서 구간을 고칠 수 있어야 한다.
   let glasses: Awaited<ReturnType<typeof createGlasses>> | undefined
 
@@ -26,11 +39,21 @@ async function start() {
   function commit(next: AppState) {
     if (next === state) return
     state = next
-    const json = serializeState(next)
-    writes = writes
-      .then(() => bridge.setLocalStorage(STORAGE_KEY, json))
-      .then((ok) => phone.saved(ok !== false), () => phone.saved(false))
+    void save(next).then((ok) => phone.saved(ok))
     render()
+  }
+
+  /** 붙여넣은 구간으로 통째로 바꾼다. 저장에 성공한 뒤에만 화면을 바꾼다. */
+  async function replaceSections(sections: Section[]): Promise<ApplyResult> {
+    if (state.status !== 'idle') return 'locked'
+    const before = state
+    const next = { ...emptyState(), sections }
+    if (!(await save(next))) return 'failed'
+    // 저장하는 사이 안경에서 시작했으면 그 상태가 뒤이어 저장되므로 그대로 둔다.
+    if (state !== before) return 'locked'
+    state = next
+    render()
+    return 'saved'
   }
 
   const accept = createInputFilter()

@@ -12,6 +12,7 @@ See how much time is left in your lecture, which section you are in, and whether
 
 How to use
 - On your phone, add lecture sections with a name and planned minutes.
+- Or paste your lecture notes, for example from Notion. Headings such as "도입 (10분)" become sections. Times are read in Korean units (분, 시간).
 - Tap: start or pause
 - Swipe down: next section
 - Swipe up: previous section
@@ -32,6 +33,7 @@ Contact: https://github.com/sgustjd2/smart-glasses-apps/issues
 
 사용법
 - 폰에서 강의 구간의 이름과 예정 시간을 넣습니다.
+- 노션 강의안을 복사해 붙여넣어도 됩니다. "도입 (10분)" 같은 제목이 구간이 됩니다.
 - 누르기: 시작, 일시정지
 - 아래로 밀기: 다음 구간
 - 위로 밀기: 이전 구간
@@ -54,4 +56,4 @@ Check the time left, the current section and your pace on the glasses during a l
 강의 중 남은 시간, 현재 구간, 진도를 안경으로 확인합니다.
 
 ## changelog
-Taps within 1.5 seconds after a swipe are now ignored, so a swipe misread as a tap cannot pause the timer. Double-tap to exit still works at any time.
+You can now paste lecture notes, for example from Notion, to create all sections at once. Check the names and times before replacing your current sections. Pasted text stays on your phone and is not saved.
