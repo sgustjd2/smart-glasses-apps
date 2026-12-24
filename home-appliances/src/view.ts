@@ -1,0 +1,95 @@
+// 안경에 띄울 글을 만든다. 제목 한 줄, 본문 세 줄.
+import { getTextWidth } from '@evenrealities/pretext'
+import type { Problem } from './api.ts'
+import { BODY_LINES, LINE_WIDTH } from './device.ts'
+import type { Power } from './protocol.ts'
+import { type AppState, find, isOld, type Item, REFRESH } from './state.ts'
+
+export type GlassesView = { title: string; body: string }
+
+const WORDS: Record<Power, { state: string; act: string; ask: string; doing: string; failed: string; unknown: string }> = {
+  on: { state: '켜짐', act: '켜기', ask: '켤까요?', doing: '켜는 중입니다', failed: '켜지 못했습니다', unknown: '켜졌는지 모릅니다' },
+  off: { state: '꺼짐', act: '끄기', ask: '끌까요?', doing: '끄는 중입니다', failed: '끄지 못했습니다', unknown: '꺼졌는지 모릅니다' },
+}
+
+const PROBLEMS: Record<Problem, { short: string; long: string[] }> = {
+  unreachable: { short: '서버 연결 안 됨', long: ['서버에 연결할 수 없습니다', '서버가 켜져 있는지 확인하세요'] },
+  'app-key': { short: '비밀값 틀림', long: ['접속 비밀값이 맞지 않습니다', '폰에서 다시 넣어 주세요'] },
+  'lg-auth': { short: 'LG 토큰 확인', long: ['LG 토큰을 쓸 수 없습니다', '서버의 토큰을 확인하세요'] },
+  'lg-limit': { short: 'LG 호출 한도', long: ['LG 호출 한도를 넘었습니다', '10분쯤 뒤에 다시 시도하세요'] },
+  'lg-down': { short: 'LG 연결 안 됨', long: ['LG 서버에서 읽지 못했습니다', '잠시 뒤 다시 시도하세요'] },
+}
+
+function fit(text: string, width = LINE_WIDTH): string {
+  if (getTextWidth(text) <= width) return text
+  const chars = [...text]
+  while (chars.length && getTextWidth(chars.join('') + '…') > width) chars.pop()
+  return chars.join('') + '…'
+}
+
+const page = (title: string, ...lines: string[]): GlassesView =>
+  ({ title: fit(title), body: lines.map((l) => fit(l)).join('\n') })
+
+function ago(a: Item, now: number): string {
+  const minutes = Math.floor((now - (a.readAt ?? now)) / 60_000)
+  if (minutes < 1) return '방금 전'
+  return minutes < 60 ? `${minutes}분 전` : `${Math.floor(minutes / 60)}시간 전`
+}
+
+const statusOf = (a: Item) => [a.power && WORDS[a.power].state, a.summary].filter(Boolean).join(' · ') || '상태 모름'
+
+function rowText(s: AppState, a: Item, now: number): string {
+  if (a.link === 'offline') return '연결 끊김'
+  if (a.readAt === null) return '상태 모름'
+  if (!isOld(s, a, now)) return statusOf(a)
+  return `${a.power ? WORDS[a.power].state : statusOf(a)} · ${ago(a, now)} 값`
+}
+
+function row(s: AppState, a: Item, now: number): string {
+  const head = s.selected === a.id ? '> ' : '  '
+  const tail = ` · ${fit(rowText(s, a, now), LINE_WIDTH / 2)}`
+  return head + fit(a.name, LINE_WIDTH - getTextWidth(head + tail)) + tail
+}
+
+function listView(s: AppState, now: number): GlassesView {
+  if (!s.configured) return page('가전 리모컨', '폰에서 서버 주소와', '접속 비밀값을 넣어 주세요')
+  const { appliances } = s
+  if (!appliances) {
+    if (s.loading || !s.problem) return page('가전 리모컨', '가전 상태를 읽는 중입니다')
+    return page('가전 리모컨', ...PROBLEMS[s.problem].long, '누르면 다시 시도')
+  }
+  const at = appliances.findIndex((a) => a.id === s.selected)
+  const count = at < 0 ? `가전 ${appliances.length}개` : `가전 ${at + 1}/${appliances.length}`
+  const note = s.loading ? '읽는 중' : s.problem && PROBLEMS[s.problem].short
+  const title = note ? `${count} · ${note}` : count
+  if (!appliances.length) return page(title, '등록된 가전이 없습니다', 'LG ThinQ 앱에서 추가하세요', '누르면 다시 읽기')
+  const rows = [...appliances.map((a) => row(s, a, now)), `${s.selected === REFRESH ? '> ' : '  '}새로고침`]
+  const cursor = at < 0 ? rows.length - 1 : at
+  const top = Math.max(0, Math.min(cursor - 1, rows.length - BODY_LINES))
+  return page(title, ...rows.slice(top, top + BODY_LINES))
+}
+
+export function glassesView(s: AppState, now: number): GlassesView {
+  if (s.hidden) return { title: ' ', body: ' ' }
+  const { screen } = s
+  if (screen.name === 'list') return listView(s, now)
+  const a = find(s, screen.id)
+  if (!a) return page('가전 리모컨', '목록에서 사라진 가전입니다', '누르면 목록으로')
+  if (screen.name === 'detail') {
+    if (a.link === 'offline') return page(a.name, '연결 끊김', '가전의 전원과 와이파이를 확인하세요')
+    if (!isOld(s, a, now)) {
+      return page(a.name, statusOf(a), a.actions.length ? `${WORDS[a.actions[0]].act}는 목록에서 고르세요` : '상태만 볼 수 있습니다')
+    }
+    const status = a.readAt === null ? '상태 모름' : `${statusOf(a)} · ${ago(a, now)}`
+    return page(a.name, status, s.loading ? '새로 읽는 중입니다' : '새 값을 읽지 못해 제어할 수 없습니다')
+  }
+  const words = WORDS[screen.action]
+  if (screen.name === 'confirm') {
+    const tail = ` · ${words.ask}`
+    return page(`지금 ${statusOf(a)}`, fit(a.name, LINE_WIDTH - getTextWidth(tail)) + tail,
+      `${screen.yes ? '  ' : '> '}취소`, `${screen.yes ? '> ' : '  '}${words.act}`)
+  }
+  if (screen.name === 'pending') return page(a.name, words.doing, '확인될 때까지 기다려 주세요')
+  if (screen.result === 'confirmed') return page(a.name, screen.reason || `${words.state} 확인`)
+  return page(a.name, words[screen.result], ...(screen.reason ? [screen.reason] : []))
+}

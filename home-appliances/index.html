@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>가전 리모컨</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <p id="loading">불러오는 중입니다. Even 앱에서 열어야 합니다.</p>
+    <main id="app" hidden>
+      <h1>서버 접속 설정</h1>
+      <form id="settings" novalidate>
+        <label for="url">서버 주소</label>
+        <input id="url" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="url-note" />
+        <p id="url-note" class="note">앱을 포장할 때 허용한 주소에만 연결됩니다.</p>
+        <p id="http-note" class="note" hidden>http 주소는 비밀값이 암호화되지 않은 채 전송됩니다.</p>
+        <label for="key">접속 비밀값</label>
+        <input id="key" type="password" autocomplete="off" aria-describedby="key-note" />
+        <p id="key-note" class="note">서버의 APPLIANCE_APP_KEY와 같은 값입니다. LG 토큰은 넣지 마세요.</p>
+        <button type="submit">저장하고 연결 확인</button>
+        <p id="status" role="status"></p>
+      </form>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

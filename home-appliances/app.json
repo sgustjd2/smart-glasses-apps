@@ -1,0 +1,16 @@
+{
+  "package_id": "com.hsmin.homeappliances",
+  "edition": "202601",
+  "name": "가전 리모컨",
+  "version": "0.1.0",
+  "min_sdk_version": "0.0.16",
+  "entrypoint": "index.html",
+  "permissions": [
+    {
+      "name": "network",
+      "desc": "사용자가 직접 운영하는 서버에서 가전 상태를 읽고 켜기·끄기를 보냅니다.",
+      "whitelist": ["http://localhost:8791"]
+    }
+  ],
+  "supported_languages": ["ko"]
+}
