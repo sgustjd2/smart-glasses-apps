@@ -15,6 +15,8 @@
 
 ## 설치
 
+초대받은 분은 Even 앱에서 바로 설치합니다. [설치 안내](store/guide.md)를 따라 하세요.
+
 [시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/sing-along-v0.1.0)의 `sing-along.ehpk`는 개발자가 Even Hub에 올려 자기 안경에서 시험할 때 쓰는 파일입니다. 폰에 바로 설치하는 파일이 아닙니다.
 
 ## 공연 전에 할 일
