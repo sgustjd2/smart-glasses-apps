@@ -7,7 +7,9 @@
 
 ## 설치
 
-아직 폰에 바로 설치할 수 없습니다. [시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/checklist-v0.1.0)의 `checklist.ehpk`는 개발자가 Even Hub에 올려 자기 안경에서 시험할 때 쓰는 파일입니다.
+초대받은 분은 Even 앱에서 바로 설치합니다. [설치 안내](store/guide.md)를 따라 하세요.
+
+[시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/checklist-v0.1.0)의 `checklist.ehpk`는 개발자가 Even Hub에 올려 자기 안경에서 시험할 때 쓰는 파일입니다.
 
 ## 쓰는 방법
 
