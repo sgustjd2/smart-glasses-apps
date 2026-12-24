@@ -14,7 +14,9 @@ Even Realities 스마트 안경에서 쓰는 앱을 한곳에서 관리합니다
 
 ## 내려받기
 
-아직 배포한 버전이 없습니다. 완성된 앱은 이 저장소의 Releases에 앱별 `.ehpk` 파일로 올립니다.
+앱별 `.ehpk` 파일은 [Releases](https://github.com/sgustjd2/smart-glasses-apps/releases)에 올립니다.
+
+- [강의 타이머 0.1.0 시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/lecture-timer-v0.1.0): 실제 안경에서는 확인하지 않았습니다.
 
 `.ehpk`는 폰에 바로 설치하는 파일이 아닙니다. Even Hub 개발자 계정으로 올려 자기 안경에서 시험할 때 씁니다.
 개발자가 아닌 분은 앱이 Even Hub에 공개된 뒤 Even 앱에서 설치하면 됩니다.
