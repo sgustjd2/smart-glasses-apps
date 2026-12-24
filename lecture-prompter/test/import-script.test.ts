@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { strToU8, zipSync } from 'fflate'
 import { expect, test } from 'vitest'
-import { decodeText, readPptxNotes, stripMarkdown } from '../src/import-script'
+import { decodeText, readPptxNotes, readScriptFile } from '../src/import-script'
 
 const NS = 'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'
 const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
@@ -32,6 +32,9 @@ test('메모장의 옛 한글 형식도 읽는다', () => {
   expect(decodeText(new Uint8Array([0xb0, 0xa1, 0xb3, 0xaa]))).toBe('가나')
   expect(decodeText(strToU8('가나'))).toBe('가나')
 })
-test('Notion Markdown 기호를 지운다', () => {
-  expect(stripMarkdown('# 제목\n\n- **굵게** 쓴 [링크](https://a.b)\n- [ ] 할 일\n> 인용\n---\n3 * 4 = 12').replace(/\n+/g, '\n')).toBe('제목\n굵게 쓴 링크\n할 일\n인용\n3 * 4 = 12')
+test('Notion Markdown 기호를 지운다', async () => {
+  expect((await readScriptFile(new File(['# 제목\n\n- **굵게** 쓴 [링크](https://a.b)\n- [ ] 할 일\n> 인용\n---\n3 * 4 = 12'], 'a.md'))).replace(/\n+/g, '\n')).toBe('제목\n굵게 쓴 링크\n할 일\n인용\n3 * 4 = 12')
+})
+test('txt 파일은 정리하지 않는다', async () => {
+  expect(await readScriptFile(new File(['# 도입 (10분)'], 'a.txt'))).toBe('# 도입 (10분)')
 })

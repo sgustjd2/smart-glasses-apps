@@ -4,6 +4,7 @@ import { Voice } from './asr/voice'
 import { createGlasses } from './glasses'
 import { readScriptFile } from './import-script'
 import { actionOf } from './input'
+import { setupPaste } from './paste'
 import { Prompter, type Settings } from './prompter'
 
 const TICK_MS = 500
@@ -34,6 +35,7 @@ try {
 const savedScript = (await bridge.getLocalStorage('script')) || ''
 let prompter = new Prompter(savedScript, Number(await bridge.getLocalStorage('position')) || 0, settings)
 scriptEl.value = savedScript
+const forgetPaste = setupPaste(scriptEl, $('paste-note'), $('paste-text'), $('paste-undo'))
 speedEl.value = String(settings.charsPerMinute)
 modeEls.forEach(el => (el.checked = (el.value === 'follow') === settings.follow))
 
@@ -197,6 +199,7 @@ $<HTMLInputElement>('file').onchange = async e => {
   message('파일을 읽는 중입니다.')
   try {
     scriptEl.value = await readScriptFile(file)
+    forgetPaste()
     message('파일을 읽었습니다. 내용을 확인하고 안경에 보내세요.')
   } catch (err) {
     message(err instanceof Error ? err.message : '파일을 읽지 못했습니다', true)

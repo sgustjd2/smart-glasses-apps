@@ -1,5 +1,6 @@
 // 파일에서 대본 글을 꺼낸다. 파일은 폰 밖으로 나가지 않는다.
 import { strFromU8, unzipSync } from 'fflate'
+import { cleanScript } from './clean-script'
 
 export async function readScriptFile(file: File): Promise<string> {
   const ext = file.name.toLowerCase().split('.').pop()
@@ -7,7 +8,7 @@ export async function readScriptFile(file: File): Promise<string> {
   const text =
     ext === 'pptx' ? readPptxNotes(bytes)
     : ext === 'pdf' ? await (await import('./pdf')).readPdf(bytes)
-    : ext === 'md' ? stripMarkdown(decodeText(bytes))
+    : ext === 'md' ? cleanScript(decodeText(bytes)).text
     : ext === 'txt' ? decodeText(bytes)
     : null
   if (text === null) throw new Error('txt, md, pptx, pdf 파일만 읽을 수 있습니다')
@@ -22,16 +23,6 @@ export function decodeText(bytes: Uint8Array): string {
   } catch {
     return new TextDecoder('euc-kr').decode(bytes)
   }
-}
-
-/** Notion에서 내보낸 Markdown의 기호를 지운다. */
-export function stripMarkdown(text: string): string {
-  return text
-    .replace(/^\s*(```.*|---+|\*\*\*+)\s*$/gm, '')
-    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-    .replace(/^\s*(#{1,6}|>|[-*+]( \[[ xX]\])?)\s+/gm, '')
-    .replace(/(\*\*|__|~~|`)(.+?)\1/g, '$2')
 }
 
 const A = 'http://schemas.openxmlformats.org/drawingml/2006/main'

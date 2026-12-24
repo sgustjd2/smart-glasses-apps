@@ -24,6 +24,7 @@ p { margin: 8px 0; word-break: keep-all; }
 section { margin-top: 28px; }
 .row { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
 .help { color: var(--muted); font-size: 14px; }
+#paste-note { margin: 8px 0 16px; }
 #message:empty { display: none; }
 #message.error { color: var(--error); }
 textarea, input[type='number'] {

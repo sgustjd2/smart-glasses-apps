@@ -18,7 +18,11 @@
           <input id="file" class="hidden" type="file" accept=".txt,.md,.pptx,.pdf" aria-describedby="file-help" />
         </div>
         <textarea id="script" rows="12" placeholder="대본을 붙여넣으세요"></textarea>
-        <p id="file-help" class="help">txt, PowerPoint 발표자 노트, PDF, Notion에서 내보낸 md를 열 수 있습니다. 대본은 이 폰에만 저장됩니다.</p>
+        <div id="paste-note" hidden>
+          <p id="paste-text" role="status"></p>
+          <button id="paste-undo">원래대로</button>
+        </div>
+        <p id="file-help" class="help">노션 강의안을 붙여넣으면 기호와 제목의 시간을 빼고 정리합니다. txt, PowerPoint 발표자 노트, PDF, 노션에서 내보낸 md도 열 수 있습니다. 대본은 이 폰에만 저장됩니다.</p>
         <button id="apply" class="primary">안경에 보내기</button>
         <p id="message" role="alert"></p>
       </section>
