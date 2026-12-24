@@ -1,0 +1,76 @@
+/* 색과 크기는 강의 타이머, 강의 프롬프터의 폰 화면과 같은 값이다. */
+:root {
+  color-scheme: dark;
+  --bg: #232323;
+  --surface: #2e2e2e;
+  --line: #7b7b7b;
+  --text: #e5e5e5;
+  --muted: #b5b5b5;
+  --accent: #3cfa44;
+  --error: #ff8a80;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.5 -apple-system, system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+main { max-width: 640px; margin: 0 auto; padding: 20px 16px calc(32px + env(safe-area-inset-bottom)); }
+h1 { font-size: 20px; margin: 0; }
+h2 { font-size: 20px; margin: 0 0 8px; }
+#home h2 { font-size: 16px; margin-top: 28px; }
+h3 { font-size: 16px; margin: 0 0 4px; }
+h2:focus { outline: none; }
+p { margin: 8px 0; }
+ul, ol { list-style: none; margin: 12px 0; padding: 0; }
+fieldset { margin: 20px 0; padding: 0; border: 0; }
+legend { padding: 0; }
+.help { color: var(--muted); font-size: 14px; }
+.error { color: var(--error); }
+.error:empty { display: none; }
+.script { white-space: pre-line; }
+.choice { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.choice input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+.sections li { padding: 14px 0; border-top: 1px solid #444; }
+.sections li > p { margin: 4px 0; }
+.minutes { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.notice { margin: 16px 0; padding: 12px; border: 1px solid var(--line); border-radius: 6px; }
+.notice ul { margin: 0; padding-left: 18px; list-style: disc; font-size: 14px; }
+.notice li + li { margin-top: 6px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+input[type='number'], input[type='password'] {
+  height: 44px;
+  padding: 0 12px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: inherit;
+}
+input[type='number'] { width: 84px; text-align: right; }
+input[type='password'] { width: 100%; margin-top: 4px; }
+input:not([aria-invalid='true']) ~ .error { display: none; }
+input[aria-invalid='true'] { border-color: var(--error); }
+button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+button.primary { background: var(--accent); border-color: var(--accent); color: #101010; font-weight: 600; }
+#open { width: 100%; }
+button.item { display: flex; flex-direction: column; width: 100%; padding: 12px; margin-bottom: 8px; text-align: left; }
+button:disabled { opacity: 0.5; cursor: default; }
+summary { min-height: 44px; display: flex; align-items: center; color: var(--muted); cursor: pointer; }
+summary::before { content: '▸'; margin-right: 6px; }
+details[open] summary::before { content: '▾'; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }

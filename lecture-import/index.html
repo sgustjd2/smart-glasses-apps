@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>강의안 불러오기 견본</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <main>
+      <div id="home">
+        <h1>강의안 불러오기 견본</h1>
+        <p class="help">두 앱의 폰 화면에 들어갈 기능을 미리 보는 화면입니다.</p>
+        <fieldset>
+          <legend>어느 앱에서 여나요</legend>
+          <label class="choice"><input type="radio" name="target" value="timer" checked /> 강의 타이머</label>
+          <label class="choice"><input type="radio" name="target" value="prompter" /> 강의 프롬프터</label>
+          <label class="choice"><input type="checkbox" id="teaching" /> 강의가 진행 중인 상태로 시험</label>
+        </fieldset>
+        <button id="open" type="button" class="primary">노션에서 불러오기</button>
+        <h2>이 폰에 저장된 내용</h2>
+        <p id="saved" class="script"></p>
+      </div>
+      <div id="import"></div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
