@@ -12,6 +12,7 @@ Even Realities 스마트 안경에서 쓰는 앱을 한곳에서 관리합니다
 | [강의 반응판](lecture-feedback/) | 수강생이 폰으로 보낸 반응과 질문을 안경으로 봄. 강의 노트북에서 켜고 같은 와이파이로 접속 | G2 | 맥과 시뮬레이터에서 확인, 윈도우 미확인 |
 | [발표 리모컨](slide-remote/) | 안경을 밀어 PDF나 윈도우 파워포인트 슬라이드를 넘기고 노트와 남은 시간을 봄. 노트북에서 켜고 같은 와이파이로 접속 | G2 | PDF는 맥과 시뮬레이터에서 확인, 윈도우와 실제 파워포인트 미확인 |
 | [내 말 통역](speak-abroad/) | 저장된 일본어·영어 문장을 한글 발음으로 보거나 폰이 읽어 줌 | G2 | 시뮬레이터 확인 완료 |
+| [요리 도우미](cooking-guide/) | 붙여넣은 한국어 레시피를 한 단계씩 보고, 적힌 시간을 눌러서 타이머로 켬 | G2 | 시뮬레이터 확인 완료 |
 | [가전 리모컨](home-appliances/) | LG 가전의 상태를 보고 일부를 켜고 끔. 직접 서버를 운영하는 개발자용이며 개인 용도로만 사용 | G2 | 가상 데이터로만 확인 |
 
 실제 안경에서는 아직 확인하지 않았습니다.
@@ -33,11 +34,12 @@ Even Realities 스마트 안경에서 쓰는 앱을 한곳에서 관리합니다
 
 ### 개발자
 
-강의 프롬프터, 강의 타이머, 내 말 통역의 `.ehpk` 파일은 [Releases](https://github.com/sgustjd2/smart-glasses-apps/releases)에 있습니다. Even Hub 개발자 계정으로 올려 자기 안경에서 시험할 때 씁니다. 폰에 바로 설치하는 파일이 아닙니다.
+강의 프롬프터, 강의 타이머, 내 말 통역, 요리 도우미의 `.ehpk` 파일은 [Releases](https://github.com/sgustjd2/smart-glasses-apps/releases)에 있습니다. Even Hub 개발자 계정으로 올려 자기 안경에서 시험할 때 씁니다. 폰에 바로 설치하는 파일이 아닙니다.
 
 - [강의 프롬프터 0.2.0 시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/lecture-prompter-v0.2.0): 실제 안경과 반지에서는 확인하지 않았습니다.
 - [내 말 통역 0.1.0 시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/speak-abroad-v0.1.0): 실제 안경, 반지, 아이폰에서는 확인하지 않았습니다.
 - [강의 타이머 0.2.0 시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/lecture-timer-v0.2.0): 실제 안경과 반지에서는 확인하지 않았습니다.
+- [요리 도우미 0.1.0 시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/cooking-guide-v0.1.0): 실제 안경, 반지, 아이폰에서는 확인하지 않았습니다. 폰이 잠기면 타이머 알림이 안 뜰 수 있으니 다른 타이머를 함께 쓰세요.
 
 ## 직접 실행하기
 
