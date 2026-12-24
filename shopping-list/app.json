@@ -1,0 +1,18 @@
+{
+  "package_id": "com.hsmin.shoppinglist",
+  "edition": "202601",
+  "name": "장보기 계산",
+  "version": "0.1.0",
+  "min_sdk_version": "0.0.16",
+  "entrypoint": "index.html",
+  "permissions": [
+    { "name": "g2-microphone", "desc": "말한 상품과 가격을 알아듣습니다. 소리는 폰 안에서만 처리합니다." },
+    { "name": "phone-microphone", "desc": "안경 마이크가 잘 안 들릴 때 폰 마이크로 바꿔 씁니다." },
+    {
+      "name": "network",
+      "desc": "한국어 음성 인식 모델을 처음 한 번 받습니다.",
+      "whitelist": ["https://huggingface.co", "https://us.aws.cdn.hf.co"]
+    }
+  ],
+  "supported_languages": ["ko"]
+}
