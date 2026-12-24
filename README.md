@@ -43,9 +43,9 @@ Even Realities 스마트 안경에서 쓰는 앱을 한곳에서 관리합니다
 - [강의 프롬프터 0.2.0 시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/lecture-prompter-v0.2.0): 실제 안경과 반지에서는 확인하지 않았습니다.
 - [내 말 통역 0.1.0 시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/speak-abroad-v0.1.0): 실제 안경, 반지, 아이폰에서는 확인하지 않았습니다.
 - [강의 타이머 0.2.0 시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/lecture-timer-v0.2.0): 실제 안경과 반지에서는 확인하지 않았습니다.
-- [요리 도우미 0.1.0 시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/cooking-guide-v0.1.0): 실제 안경, 반지, 아이폰에서는 확인하지 않았습니다. 폰이 잠기면 타이머 알림이 안 뜰 수 있으니 다른 타이머를 함께 쓰세요.
+- [요리 도우미 0.1.1 시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/cooking-guide-v0.1.1): 실제 안경, 반지, 아이폰에서는 확인하지 않았습니다. 폰이 잠기면 타이머 알림이 안 뜰 수 있으니 다른 타이머를 함께 쓰세요.
 - [장보기 계산 0.1.0 시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/shopping-list-v0.1.0): 실제 안경, 반지, 아이폰에서는 확인하지 않았습니다. 말한 금액을 잘못 알아들을 수 있으니 확인하고 담으세요.
-- [여행 일정 0.1.0 시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/trip-plan-v0.1.0): 실제 안경, 반지, 아이폰에서는 확인하지 않았습니다. 출발 알림이 없으니 비행기와 기차 시간은 폰 알람을 함께 쓰세요.
+- [여행 일정 0.1.1 시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/trip-plan-v0.1.1): 실제 안경, 반지, 아이폰에서는 확인하지 않았습니다. 출발 알림이 없으니 비행기와 기차 시간은 폰 알람을 함께 쓰세요.
 - [챙길 것 확인 0.2.0 시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/checklist-v0.2.0): 실제 안경, 반지, 아이폰에서는 확인하지 않았습니다.
 - [따라 부르기 0.1.0 시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/sing-along-v0.1.0): 실제 안경, 반지, 아이폰에서는 확인하지 않았습니다. 폰이 잠기면 저절로 넘기기가 멈출 수 있습니다. 가사는 들어 있지 않습니다.
 

@@ -50,7 +50,7 @@ Contact: https://github.com/sgustjd2/smart-glasses-apps/issues
 문의: https://github.com/sgustjd2/smart-glasses-apps/issues
 
 ## release notes (en)
-First beta. Paste a recipe, follow it step by step, and start timers with a tap.
+Fixed a case on the phone screen where another button did not respond after you pressed Delete once. Your saved recipes are kept.
 
 ## release notes (ko)
-첫 베타입니다. 레시피를 붙여넣어 한 단계씩 보고, 눌러서 타이머를 켭니다.
+폰 화면에서 삭제를 한 번 누른 뒤 다른 버튼이 눌리지 않을 수 있던 문제를 고쳤습니다. 저장한 레시피는 그대로 남습니다.

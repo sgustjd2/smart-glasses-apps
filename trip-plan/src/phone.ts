@@ -160,11 +160,16 @@ export function createPhone(host: Host) {
     setText('editor-status', '폰에 저장하지 못했습니다. 다시 눌러 주세요.')
   })
   // iOS는 버튼에 포커스를 주지 않으므로 blur 대신 다른 곳을 누르는지 본다.
-  document.addEventListener('pointerdown', (e) => {
-    if (armed === null || (e.target as HTMLElement).dataset.remove !== undefined) return
+  const disarm = (e: Event) => {
+    const target = e.target as HTMLElement
+    if (armed === null || target.dataset.remove !== undefined) return
+    // 버튼에 닿자마자 다시 그리면 그 버튼이 사라져 click이 오지 않는다. 버튼은 click이 끝난 뒤에 취소한다.
+    if (e.type === 'pointerdown' && target.closest('button')) return
     armed = null
     drawTrips(host.getState())
-  })
+  }
+  document.addEventListener('pointerdown', disarm)
+  document.addEventListener('click', disarm)
   $('app').hidden = false
 
   return {

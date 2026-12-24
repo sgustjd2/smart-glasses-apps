@@ -49,7 +49,7 @@ Contact: https://github.com/sgustjd2/smart-glasses-apps/issues
 문의: https://github.com/sgustjd2/smart-glasses-apps/issues
 
 ## release notes (en)
-First beta. Paste a Korean itinerary and see the current and next items on your glasses.
+Fixed a case on the phone screen where another button did not respond after you pressed Delete once. Your saved trips are kept.
 
 ## release notes (ko)
-첫 베타입니다. 한국어 여행 일정을 붙여넣으면 지금 일정과 다음 일정을 보여 줍니다.
+폰 화면에서 삭제를 한 번 누른 뒤 다른 버튼이 눌리지 않을 수 있던 문제를 고쳤습니다. 저장한 여행은 그대로 남습니다.
