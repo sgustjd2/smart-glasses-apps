@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>강의 타이머</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <p id="loading">불러오는 중입니다. Even 앱에서 열어야 합니다.</p>
+    <main id="app" hidden>
+      <h1>강의 타이머</h1>
+      <h2>안경 화면</h2>
+      <p id="now"></p>
+      <button id="reset" type="button" hidden>처음부터 다시</button>
+
+      <h2>강의 구간</h2>
+      <p id="total"></p>
+      <p id="lock-note" hidden>강의 중에는 이름과 시간만 고칠 수 있습니다.</p>
+      <ol id="sections"></ol>
+      <button id="add" type="button">구간 추가</button>
+      <p id="save-status" role="status"></p>
+
+      <h2>안경 조작</h2>
+      <dl>
+        <dt>누르기</dt><dd>시작, 일시정지</dd>
+        <dt>아래로 밀기</dt><dd>다음 구간</dd>
+        <dt>위로 밀기</dt><dd>이전 구간</dd>
+        <dt>두 번 누르기</dt><dd>종료</dd>
+      </dl>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
