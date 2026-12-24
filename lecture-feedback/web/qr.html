@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>강의방 QR</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./qr-page.ts"></script>
+  </head>
+  <body class="wide">
+    <main id="enter" class="message">
+      <h1>강의실 화면에 QR 띄우기</h1>
+      <p>강사 폰에 보이는 코드를 넣으세요.</p>
+      <form id="code-form" class="code-form">
+        <label for="code">강의방 코드 6자</label>
+        <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" />
+        <p id="code-error" class="error" role="alert"></p>
+        <button class="primary" type="submit">QR 띄우기</button>
+      </form>
+    </main>
+    <main id="show" class="show" hidden>
+      <div id="qr"></div>
+      <div>
+        <h1>폰으로 QR을 찍어 주세요</h1>
+        <p>강의가 어떤지 알려 주고 질문을 보낼 수 있습니다. 가입하지 않아도 되고 이름은 묻지 않습니다.</p>
+        <p class="note">QR이 안 되면 이 주소에서 코드를 넣으세요</p>
+        <p id="address" class="address"></p>
+        <p id="big-code" class="big-code"></p>
+      </div>
+    </main>
+  </body>
+</html>

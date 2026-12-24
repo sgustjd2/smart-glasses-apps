@@ -1,0 +1,60 @@
+:root {
+  color-scheme: dark;
+  --surface: #232323;
+  --line: #6b6b6b;
+  --text: #e5e5e5;
+  --muted: #b0b0b0;
+  --danger: #ff9a90;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0 auto;
+  max-width: 560px;
+  padding: 20px 16px 40px;
+  background: var(--surface);
+  color: var(--text);
+  font: 16px/1.5 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+body:has(#app:not([hidden])) #loading { display: none; }
+h1 { margin: 0 0 8px; font-size: 22px; }
+h2 { margin: 32px 0 4px; font-size: 17px; }
+p { margin: 0; }
+.note { color: var(--muted); font-size: 14px; }
+#notice:not(:empty) { margin-bottom: 16px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; }
+
+button {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+button:disabled { opacity: 0.4; }
+.primary, #new-round, .danger { width: 100%; margin: 12px 0 6px; }
+.primary { min-height: 52px; border-color: transparent; background: var(--text); color: var(--surface); font-weight: 600; }
+.danger { border-color: var(--danger); color: var(--danger); }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+.counts { display: grid; grid-template-columns: 1fr 1fr; margin: 8px 0 4px; }
+.counts dt { color: var(--muted); }
+.counts dd { margin: 0; font-size: 40px; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
+
+ul { list-style: none; margin: 8px 0 0; padding: 0; }
+li { padding: 12px 0; border-top: 1px solid #444; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+details { margin-top: 28px; }
+summary { padding: 8px 0; font-size: 17px; font-weight: 600; }
+.qr { display: block; width: min(100%, 260px); margin: 8px 0; border-radius: 6px; }
+.code { margin-bottom: 12px; font-size: 32px; font-weight: 600; letter-spacing: 0.1em; }
+.address { margin-top: 4px; font-weight: 600; }
+
+.controls { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 8px 0 0; }
+.controls dt { color: var(--muted); }
+.controls dd { margin: 0; }

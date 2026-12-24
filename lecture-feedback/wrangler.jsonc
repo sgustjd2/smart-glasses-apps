@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "lecture-feedback",
+  "main": "server/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "send_metrics": false,
+  // 질문이 로그에 섞이지 않게 로그 저장을 끈다. 새 Worker는 기본이 켜짐이다.
+  "observability": { "enabled": false },
+  "assets": { "directory": "dist-web" },
+  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "RoomObject" }] },
+  // 무료 요금제는 SQLite 방식만 쓸 수 있다.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RoomObject"] }],
+  "ratelimits": [
+    { "name": "OPEN_LIMIT", "namespace_id": "41001", "simple": { "limit": 5, "period": 60 } },
+    // 한 교실이 같은 와이파이 주소를 쓴다. 100명이 한꺼번에 다시 들어와도 막히지 않게 넉넉히 둔다.
+    { "name": "JOIN_LIMIT", "namespace_id": "41002", "simple": { "limit": 300, "period": 60 } }
+  ],
+  // 12시간
+  "vars": { "ROOM_TTL_MS": "43200000" },
+  // 폰으로 시험할 때만 --ip 0.0.0.0을 붙인다. 개발용 저장소 열람 기능까지 같은 와이파이에 열리기 때문이다.
+  "dev": { "ip": "127.0.0.1", "port": 5224, "inspector_port": 5229 }
+}

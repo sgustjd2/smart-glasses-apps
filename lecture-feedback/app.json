@@ -1,0 +1,16 @@
+{
+  "package_id": "com.hsmin.lecturefeedback",
+  "edition": "202601",
+  "name": "강의 반응판",
+  "version": "0.1.0",
+  "min_sdk_version": "0.0.16",
+  "entrypoint": "index.html",
+  "permissions": [
+    {
+      "name": "network",
+      "desc": "수강생이 보낸 반응과 질문을 강의방 서버에서 받아 옵니다.",
+      "whitelist": ["https://lecture-feedback.example.com"]
+    }
+  ],
+  "supported_languages": ["ko"]
+}

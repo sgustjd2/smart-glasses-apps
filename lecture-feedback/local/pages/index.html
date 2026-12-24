@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>강의실 화면</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="../../web/style.css" />
+    <link rel="stylesheet" href="./pages.css" />
+    <script type="module" src="./class.ts"></script>
+  </head>
+  <body class="wide">
+    <main id="wait" class="message">
+      <h1 id="wait-title">강의를 준비하고 있습니다</h1>
+      <p id="wait-text">곧 이 화면에 QR이 나옵니다.</p>
+      <a class="teacher-link" href="/teacher" target="_blank" rel="noopener">강사 화면</a>
+    </main>
+    <main id="show" class="show" hidden>
+      <div id="qr"></div>
+      <div>
+        <h1>폰으로 QR을 찍어 주세요</h1>
+        <p>강의가 어떤지 알려 주고 질문을 보낼 수 있습니다. 가입하지 않아도 되고 이름은 묻지 않습니다.</p>
+        <p class="note">안 열리면 이 강의실의 와이파이에 연결한 뒤, 아래 주소에서 코드를 넣으세요</p>
+        <p id="address" class="address"></p>
+        <p id="big-code" class="big-code"></p>
+      </div>
+    </main>
+    <p id="offline" class="offline" role="alert" hidden>강의 반응판이 꺼졌습니다.</p>
+  </body>
+</html>
