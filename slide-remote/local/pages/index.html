@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>발표 화면</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./pages.css" />
+    <script type="module" src="./stage.ts"></script>
+  </head>
+  <body>
+    <main>
+      <h1>발표 화면</h1>
+      <p class="note">파일은 이 노트북 밖으로 보내지 않습니다. 안경에는 지금 슬라이드의 노트와 제목만 보냅니다.</p>
+      <div class="pick">
+        <label class="file">PDF 고르기<input id="pdf" type="file" accept=".pdf,application/pdf" /></label>
+        <span id="pdf-name"></span>
+      </div>
+      <div class="pick">
+        <label class="file">노트가 든 PPTX 고르기 (선택)<input id="pptx" type="file" accept=".pptx" /></label>
+        <span id="pptx-name"></span>
+      </div>
+      <p id="message" class="result" role="status"></p>
+      <div id="ready" hidden>
+        <button id="start" class="primary" type="button">발표 시작 (전체 화면)</button>
+        <div id="screen"></div>
+        <p class="note">키보드의 화살표와 스페이스로도 넘길 수 있습니다. Esc를 누르면 전체 화면이 끝납니다.</p>
+      </div>
+      <details>
+        <summary>파워포인트나 구글 슬라이드로 발표할 때</summary>
+        <ul>
+          <li><b>윈도우 파워포인트:</b> 이 화면은 쓰지 않습니다. 파워포인트에서 슬라이드 쇼를 시작하면 안경에 이어집니다.</li>
+          <li><b>구글 슬라이드:</b> 파일 → 다운로드에서 PDF와 PPTX를 받아 위에서 고릅니다. 애니메이션은 나오지 않습니다.</li>
+        </ul>
+      </details>
+    </main>
+    <p id="offline" class="offline" role="alert" hidden>발표 리모컨이 꺼졌습니다. 시작 파일을 다시 두 번 누르세요. 이 창은 닫지 마세요.</p>
+  </body>
+</html>

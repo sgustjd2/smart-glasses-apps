@@ -1,0 +1,4 @@
+node_modules
+dist
+slide-kit
+*.ehpk
