@@ -8,7 +8,7 @@ Time left and lecture pace at a glance
 남은 시간과 강의 진도를 한눈에
 
 ## description (en)
-See how much time is left in your lecture, which section you are in, and whether you are ahead of or behind your plan. The app interface is in Korean.
+See how much time is left in your lecture in large digits, which section you are in, and whether you are ahead of or behind your plan. The app interface is in Korean.
 
 How to use
 - On your phone, add lecture sections with a name and planned minutes.
@@ -29,7 +29,7 @@ Permissions
 Contact: https://github.com/sgustjd2/smart-glasses-apps/issues
 
 ## description (ko)
-강의에서 남은 시간, 현재 구간, 계획보다 빠르거나 늦은 정도를 안경으로 확인합니다.
+강의에서 남은 시간(큰 글자), 현재 구간, 계획보다 빠르거나 늦은 정도를 안경으로 확인합니다.
 
 사용법
 - 폰에서 강의 구간의 이름과 예정 시간을 넣습니다.
@@ -50,10 +50,10 @@ Contact: https://github.com/sgustjd2/smart-glasses-apps/issues
 문의: https://github.com/sgustjd2/smart-glasses-apps/issues
 
 ## release-notes (en)
-Check the time left, the current section and your pace on the glasses during a lecture.
+The time left is now shown in large digits.
 
 ## release-notes (ko)
-강의 중 남은 시간, 현재 구간, 진도를 안경으로 확인합니다.
+남은 시간이 큰 글자로 나옵니다.
 
 ## changelog
-You can now paste lecture notes, for example from Notion, to create all sections at once. Check the names and times before replacing your current sections. Pasted text stays on your phone and is not saved.
+The time left is now drawn in large digits. Large text is sent as a picture, so it may update a little later than other text.

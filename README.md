@@ -38,7 +38,7 @@ Even Realities 스마트 안경에서 쓰는 앱을 한곳에서 관리합니다
 ### 개발자가 아닌 분
 
 지금은 초대받은 분만 설치할 수 있는 비공개 베타입니다. 컴퓨터 없이 폰의 Even 앱에서 설치합니다.
-설치 순서와 사용법은 [강의 프롬프터](lecture-prompter/store/guide.md), [강의 타이머](lecture-timer/store/guide.md), [내 말 통역](speak-abroad/store/guide.md), [요리 도우미](cooking-guide/store/guide.md), [장보기 계산](shopping-list/store/guide.md), [여행 일정](trip-plan/store/guide.md), [챙길 것 확인](checklist/store/guide.md), [따라 부르기](sing-along/store/guide.md) 사용법에 있습니다.
+설치 순서와 사용법은 [강의 프롬프터](lecture-prompter/store/guide.md), [강의 타이머](lecture-timer/store/guide.md), [내 말 통역](speak-abroad/store/guide.md), [요리 도우미](cooking-guide/store/guide.md), [장보기 계산](shopping-list/store/guide.md), [여행 일정](trip-plan/store/guide.md), [챙길 것 확인](checklist/store/guide.md), [따라 부르기](sing-along/store/guide.md), [전시관 안내](exhibit-guide/store/guide.md), [말하기 코치](speaking-coach/store/guide.md) 사용법에 있습니다.
 
 강의 반응판은 설치하지 않고 노트북에서 켭니다. [강의 반응판 시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/lecture-feedback-v0.1.0)을 받아 [강의 당일 순서](lecture-feedback/README.md#강의-당일-순서)를 따라 하세요. 노트북에 Node.js가 필요합니다.
 
@@ -48,11 +48,13 @@ Even Realities 스마트 안경에서 쓰는 앱을 한곳에서 관리합니다
 
 ### 개발자
 
-강의 프롬프터, 강의 타이머, 내 말 통역, 요리 도우미, 장보기 계산, 여행 일정, 챙길 것 확인, 따라 부르기의 `.ehpk` 파일은 [Releases](https://github.com/sgustjd2/smart-glasses-apps/releases)에 있습니다. Even Hub 개발자 계정으로 올려 자기 안경에서 시험할 때 씁니다. 폰에 바로 설치하는 파일이 아닙니다.
+강의 프롬프터, 강의 타이머, 내 말 통역, 요리 도우미, 장보기 계산, 여행 일정, 챙길 것 확인, 따라 부르기, 전시관 안내, 말하기 코치의 `.ehpk` 파일은 [Releases](https://github.com/sgustjd2/smart-glasses-apps/releases)에 있습니다. Even Hub 개발자 계정으로 올려 자기 안경에서 시험할 때 씁니다. 폰에 바로 설치하는 파일이 아닙니다.
 
 - [강의 프롬프터 0.2.0 시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/lecture-prompter-v0.2.0): 실제 안경과 반지에서는 확인하지 않았습니다.
 - [내 말 통역 0.1.0 시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/speak-abroad-v0.1.0): 실제 안경, 반지, 아이폰에서는 확인하지 않았습니다.
-- [강의 타이머 0.2.0 시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/lecture-timer-v0.2.0): 실제 안경과 반지에서는 확인하지 않았습니다.
+- [강의 타이머 0.3.0 시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/lecture-timer-v0.3.0): 실제 안경과 반지에서는 확인하지 않았습니다.
+- [전시관 안내 0.1.0 시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/exhibit-guide-v0.1.0): 실제 안경, 반지, 아이폰에서는 확인하지 않았습니다.
+- [말하기 코치 0.1.0 시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/speaking-coach-v0.1.0): 실제 목소리, 안경, 반지, 아이폰에서는 확인하지 않았습니다. 합성 음성으로만 확인했습니다.
 - [요리 도우미 0.1.1 시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/cooking-guide-v0.1.1): 실제 안경, 반지, 아이폰에서는 확인하지 않았습니다. 폰이 잠기면 타이머 알림이 안 뜰 수 있으니 다른 타이머를 함께 쓰세요.
 - [장보기 계산 0.1.0 시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/shopping-list-v0.1.0): 실제 안경, 반지, 아이폰에서는 확인하지 않았습니다. 말한 금액을 잘못 알아들을 수 있으니 확인하고 담으세요.
 - [여행 일정 0.1.1 시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/trip-plan-v0.1.1): 실제 안경, 반지, 아이폰에서는 확인하지 않았습니다. 출발 알림이 없으니 비행기와 기차 시간은 폰 알람을 함께 쓰세요.
