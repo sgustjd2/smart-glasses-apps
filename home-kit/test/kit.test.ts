@@ -55,13 +55,15 @@ test('안내 화면: 준비된 앱만 QR이 나오고 글은 그대로 넣지 �
   assert.match(on, /그만 쓰기/)
   assert.doesNotMatch(page([row('checklist')], NET, {}), /<svg/)
   assert.match(page([row('split-bill')], { ...NET, web: { 8447: 'http://127.0.0.1:5345' } }, {}), /me\.example\.ts\.net:8447<\/code>|me&#46;|:8447\/api\/message/)
-  assert.match(page([row('bus-arrival')], NET, {}), /type="password"/)
+  assert.match(page([row('bus-arrival')], NET, {}), /공공데이터포털 인증키/)
+  assert.match(page([row('live-chat')], NET, {}), /type="password"[^>]*유튜브 API 키/)
+  assert.doesNotMatch(page([{ ...row('live-chat'), keyed: true }], NET, {}), /type="password"/)
   assert.match(page([row('daily-words')], NET, { ollama: 'Ollama를 켜세요' }), /Ollama를 켜세요/)
   assert.doesNotMatch(page([], NET, {}, '<script>'), /<script>/)
 })
 test('다른 웹사이트는 버튼을 대신 누를 수 없다', async () => {
   const done: string[] = []
-  const home = createHome({ rows: () => [row('checklist')], look: async () => NET, needs: async () => ({}), connect: async (a) => { done.push(a.id); return '' }, disconnect: async () => '', setKey: async (k) => { done.push(k) } })
+  const home = createHome({ rows: () => [row('checklist'), row('live-chat')], look: async () => NET, needs: async () => ({}), connect: async (a) => { done.push(a.id); return '' }, disconnect: async () => '', setKey: async (a, k) => { done.push(`${a.id}:${k}`) } })
   await new Promise<void>((ok) => home.listen(0, '127.0.0.1', ok))
   const { port } = home.address() as AddressInfo
   const ask = (method: string, path: string, headers = {}, body = '') => new Promise<number>((ok, no) => { request({ port, host: '127.0.0.1', path, method, headers }, (res) => { res.resume(); ok(res.statusCode!) }).on('error', no).end(body) })
@@ -73,7 +75,8 @@ test('다른 웹사이트는 버튼을 대신 누를 수 없다', async () => {
   assert.deepEqual(done, [])
   assert.equal(await ask('POST', '/connect', { origin }, 'id=checklist'), 303)
   assert.equal(await ask('POST', '/connect', { origin }, 'id=nope'), 404)
-  assert.equal(await ask('POST', '/key', { origin }, 'key=+abc+'), 303)
-  assert.deepEqual(done, ['checklist', 'abc'])
+  assert.equal(await ask('POST', '/key', { origin }, 'id=live-chat&key=+abc+'), 303)
+  assert.equal(await ask('POST', '/key', { origin }, 'key=abc'), 404)
+  assert.deepEqual(done, ['checklist', 'live-chat:abc'])
   home.close()
 })

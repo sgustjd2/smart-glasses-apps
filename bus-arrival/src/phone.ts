@@ -1,5 +1,5 @@
 // 폰 화면. 정류장을 찾아 저장하고, 안경에 볼 버스를 고른다.
-import type { Bus, Station } from './bus.ts'
+import type { Bus, NearStation, Station } from './bus.ts'
 import { findStations, getArrivals } from './relay.ts'
 import { type AppState, deleteStop, moveStop, type Route, saveStop, type Stop } from './stops.ts'
 import type { GlassesView } from './view.ts'
@@ -34,6 +34,7 @@ export function createPhone(host: Host) {
   const saveButton = $<HTMLButtonElement>('save')
   let shown = ''
   let onGlasses: number | null = null
+  let near: NearStation[] = []
   /** 한 번 더 누르면 지울 정류장 */
   let armed: number | null = null
   /** 고치거나 새로 넣는 중인 정류장. id가 null이면 새로 넣는다 */
@@ -150,14 +151,27 @@ export function createPhone(host: Host) {
       return item
     }))
   }
+  function drawNear(stations: NearStation[]) {
+    const { stops } = host.getState()
+    const rest = stations.filter((n) => !stops.some((x) => x.ars === n.ars))
+    $('near').hidden = !rest.length
+    $('near-stops').replaceChildren(...rest.map((n) => {
+      const pick = button(`${n.name} (${numberText(n.ars)}) · ${n.dist}m`, `${n.name} ${n.ars} 저장하기`, `near${n.ars}`, () => openEditor(null, n, []))
+      pick.className = 'choose'
+      const item = el('li', '')
+      item.append(pick)
+      return item
+    }))
+  }
   function drawList() {
-    const key = JSON.stringify([host.getState(), onGlasses, armed])
+    const key = JSON.stringify([host.getState(), near, onGlasses, armed])
     if (key === shown) return
     shown = key
     // 다시 그려도 누르던 자리를 잃지 않게 한다.
     const focused = (document.activeElement as HTMLElement | null)?.dataset.key
     drawStops(host.getState())
-    if (focused) document.querySelector<HTMLElement>(`#stops [data-key="${focused}"]`)?.focus({ preventScroll: true })
+    drawNear(near)
+    if (focused) document.querySelector<HTMLElement>(`#home [data-key="${focused}"]`)?.focus({ preventScroll: true })
   }
   function arm(id: number | null) {
     armed = id
@@ -188,9 +202,10 @@ export function createPhone(host: Host) {
   $('app').hidden = false
 
   return {
-    render(s: AppState, stop: number | null, view: GlassesView) {
+    render(s: AppState, stations: NearStation[], stop: number | null, view: GlassesView) {
       onGlasses = stop
-      $('now').hidden = !s.stops.length
+      near = stations
+      $('now').hidden = !s.stops.length && stop === null
       setText('now-status', view.status)
       setText('now-body', view.body)
       setText('now-hint', view.hintBright ? view.hint : '')

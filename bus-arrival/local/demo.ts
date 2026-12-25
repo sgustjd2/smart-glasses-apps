@@ -11,7 +11,9 @@ export async function demoFetch(url: string): Promise<Response> {
   const { pathname, searchParams } = new URL(url)
   const passed = Math.floor((Date.now() - start) / 1000)
   const left = (sec: number) => (sec < 0 ? sec : (((sec - passed) % 3000) + 3000) % 3000)
-  const itemList = pathname.endsWith('getStationByName')
+  const itemList = pathname.endsWith('getStationByPos')
+    ? STATIONS.slice(0, 3).map(([arsId, stationNm], i) => ({ arsId, stationNm, dist: String(40 + i * 60) }))
+    : pathname.endsWith('getStationByName')
     ? STATIONS.filter(([, name]) => name.includes(searchParams.get('stSrch') ?? '')).map(([arsId, stNm]) => ({ arsId, stNm, stId: `1${arsId}` }))
     : BUSES.map(([busRouteId, rtNm, adirection, a, b], i) => ({
       busRouteId, rtNm, adirection, stNm: '시험회사앞', nxtStn: searchParams.get('arsId') === '99002' ? '시험병원' : '시험시청',

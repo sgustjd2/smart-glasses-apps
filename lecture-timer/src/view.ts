@@ -1,11 +1,13 @@
 // 안경에 띄울 글을 만든다. 초 단위로 바뀌지 않게 모든 시간은 분으로 쓴다.
 import { getTextWidth } from '@evenrealities/pretext'
+import type { Big } from './big.ts'
 import { LINE_WIDTH } from './device.ts'
 import { type AppState, currentIndex, deltaMs, remainingMs } from './timer.ts'
 
 const MINUTE = 60_000
 
-export type GlassesView = { main: string; sub: string; subBright: boolean }
+/** big은 main 대신 크게 보여 줄 남은 시간 */
+export type GlassesView = { main: string; sub: string; subBright: boolean; big?: Big }
 
 export function minutesText(minutes: number): string {
   const h = Math.floor(minutes / 60)
@@ -49,5 +51,6 @@ export function glassesView(s: AppState, now: number): GlassesView {
     main: s.status === 'paused' ? `일시정지 · ${total}` : total,
     sub: head + fit(name, LINE_WIDTH - getTextWidth(head) - getTextWidth(tail)) + tail,
     subBright: pace !== '제시간',
+    big: { value: total, notes: s.status === 'paused' ? ['일시정지'] : [] },
   }
 }

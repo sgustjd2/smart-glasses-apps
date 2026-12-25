@@ -5,6 +5,8 @@ export type Arrival = { sec: number | null; left: number | null; note: string; l
 export type Bus = { id: string; name: string; toward: string; first: Arrival | null; second: Arrival | null }
 /** ars 정류소 번호 다섯 자리 */
 export type Station = { ars: string; name: string }
+/** dist 내 위치에서 떨어진 거리(m) */
+export type NearStation = Station & { dist: number }
 /** age 버스 서버에서 받은 지 지난 시간(ms) */
 export type Arrivals = { station: string; next: string[]; buses: Bus[]; age: number }
 /** key 인증키 문제, quota 하루 한도, upstream 버스 서버 문제, bad 잘못된 요청 */

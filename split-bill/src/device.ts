@@ -9,6 +9,9 @@ export const LINE_HEIGHT = 27
 export const LINE_WIDTH = 560
 /** 한 사람 몫과 낸 사람 몫 */
 export const BODY_LINES = 2
+/** 큰 글자의 높이와, 그 아래에 글로 보여 주는 줄 수 */
+export const BIG_HEIGHT = 104
+export const BIG_LINES = 1
 export const boxHeight = (lines: number) => lines * LINE_HEIGHT + BOX_PADDING * 2
 
 /** 글자 밝기(0~4) */

@@ -34,11 +34,12 @@ test('상태마다 화면에 글이 있다', () => {
   const idle = plan('도입', '실습')
   assert.deepEqual(glassesView(idle, at(0)), { main: '누르면 시작 · 20분', sub: '1/2 도입', subBright: false })
   const run = togglePlay(idle, at(0))
-  assert.deepEqual(glassesView(run, at(3)), { main: '17분 남음', sub: '1/2 도입 · 제시간', subBright: false })
+  assert.deepEqual(glassesView(run, at(3)), { main: '17분 남음', sub: '1/2 도입 · 제시간', subBright: false, big: { value: '17분 남음', notes: [] } })
   assert.deepEqual(glassesView(nextSection(run, at(14)), at(14)), {
-    main: '6분 남음', sub: '2/2 실습 · 4분 늦음', subBright: true,
+    main: '6분 남음', sub: '2/2 실습 · 4분 늦음', subBright: true, big: { value: '6분 남음', notes: [] },
   })
   assert.equal(glassesView(togglePlay(run, at(3)), at(9)).main, '일시정지 · 17분 남음')
+  assert.deepEqual(glassesView(togglePlay(run, at(3)), at(9)).big, { value: '17분 남음', notes: ['일시정지'] })
 })
 
 test('긴 이름은 …로 줄이고 늦음 표시는 남긴다', () => {

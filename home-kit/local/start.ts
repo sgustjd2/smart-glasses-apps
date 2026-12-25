@@ -11,6 +11,8 @@ import { makeWords } from '../../daily-words/local/make.ts'
 import { askOllama } from '../../daily-words/local/ollama.ts'
 import { createApp as wordsApp } from '../../daily-words/local/server.ts'
 import { createStore as wordsStore } from '../../daily-words/local/store.ts'
+import { createApp as chatApp } from '../../live-chat/local/server.ts'
+import { createYoutube } from '../../live-chat/local/youtube.ts'
 import { createApi as meetingApi } from '../../meeting-notes/local/api.ts'
 import { createApp as meetingApp } from '../../meeting-notes/local/server.ts'
 import { transcribe } from '../../meeting-notes/local/speech.ts'
@@ -21,7 +23,7 @@ import { createApp as parcelApp } from '../../parcel-track/local/server.ts'
 import { createStore as parcelStore } from '../../parcel-track/local/store.ts'
 import { createApi as billApi } from '../../split-bill/local/api.ts'
 import { createApp as billApp } from '../../split-bill/local/server.ts'
-import { APPS, HOME_PORT } from './apps.ts'
+import { type App, APPS, HOME_PORT, keyOf } from './apps.ts'
 import { createHome } from './home.ts'
 import { checkNeeds } from './needs.ts'
 import type { Row } from './page.ts'
@@ -61,11 +63,16 @@ const rows: Row[] = APPS.map((app) => ({ app: { ...app, port: app.port + SHIFT }
 async function open(row: Row, build: (dir: string) => Server) {
   try { row.broken = await listen(build(join(WEB, row.app.id)), row.app.port) } catch (error) { row.broken = `저장된 파일을 읽지 못했습니다. ${(error as Error).message.slice(0, 120)}` }
 }
-const bus = rows.find((r) => r.app.id === 'bus-arrival')!
-async function setKey(key: string) {
-  if (!key || bus.keyed) return
-  bus.keyed = true
-  await open(bus, (dir) => busApp(createRelay(), key, dir))
+/** 키를 넣어야 켜지는 앱. 키는 저장하지 않는다 */
+const makeWithKey: Record<string, (dir: string, key: string) => Server> = {
+  'bus-arrival': (dir, key) => busApp(createRelay(), key, dir),
+  'live-chat': (dir, key) => chatApp(createYoutube(key), dir),
+}
+async function setKey(app: App, key: string) {
+  const row = rows.find((r) => r.app.id === app.id)!
+  if (!key || row.keyed || !makeWithKey[app.id]) return
+  row.keyed = true
+  await open(row, (dir) => makeWithKey[app.id](dir, key))
 }
 
 const url = `http://localhost:${HOME_PORT + SHIFT}`
@@ -75,8 +82,8 @@ if (busy) {
   console.error(`${busy}\n이미 켜 두었다면 ${url} 을 여세요.`)
   process.exit(1)
 }
-await Promise.all(rows.filter((r) => r !== bus).map((r) => open(r, make[r.app.id] ?? plainApp)))
-if (process.env.SEOUL_BUS_KEY) await setKey(process.env.SEOUL_BUS_KEY)
+await Promise.all(rows.filter((r) => !keyOf(r.app)).map((r) => open(r, make[r.app.id] ?? plainApp)))
+for (const [id, key] of [['bus-arrival', process.env.SEOUL_BUS_KEY], ['live-chat', process.env.YOUTUBE_API_KEY]]) if (key) await setKey(rows.find((r) => r.app.id === id)!.app, key)
 console.log(`\n안경 앱을 켰습니다. 브라우저에서 ${url} 을 여세요.\n쓰는 동안 이 창을 닫지 마세요. 끄려면 이 창을 닫습니다.\n`)
 if (!process.env.NO_BROWSER) {
   const [bin, ...args] = process.platform === 'darwin' ? ['open', url] : process.platform === 'win32' ? ['rundll32.exe', 'url.dll,FileProtocolHandler', url] : ['xdg-open', url]

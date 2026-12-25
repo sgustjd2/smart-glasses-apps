@@ -6,12 +6,13 @@ import type { ApplyResult } from './paste.ts'
 import {
   type AppState, type Section, emptyState, nextSection, parseState, prevSection, serializeState, togglePlay,
 } from './timer.ts'
+import { inTurn } from './turn.ts'
 import { glassesView } from './view.ts'
 
 const STORAGE_KEY = 'lectureTimer.v1'
 
 async function start() {
-  const bridge = await waitForEvenAppBridge()
+  const bridge = inTurn(await waitForEvenAppBridge())
   // 읽기에 실패하면 여기서 멈춘다. 빈 상태로 열면 저장된 구간을 덮어쓸 수 있다.
   let state = parseState((await bridge.getLocalStorage(STORAGE_KEY)) ?? '')
   let writes: Promise<unknown> = Promise.resolve()

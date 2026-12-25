@@ -2,7 +2,7 @@
   "package_id": "com.hsmin.busarrival",
   "edition": "202601",
   "name": "버스 도착",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "min_sdk_version": "0.0.16",
   "entrypoint": "index.html",
   "permissions": [
@@ -10,6 +10,10 @@
       "name": "network",
       "desc": "서울 버스 정류장과 도착 정보를 받아 옵니다.",
       "whitelist": ["https://bus-arrival.example.com"]
+    },
+    {
+      "name": "location",
+      "desc": "가까운 버스 정류장을 찾습니다. 위치는 저장하지 않습니다."
     }
   ],
   "supported_languages": ["ko"]

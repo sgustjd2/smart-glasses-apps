@@ -4,6 +4,7 @@ import { createGlasses } from './glasses.ts'
 import { actionOf, createInputFilter } from './input.ts'
 import { createPhone } from './phone.ts'
 import { add, dayOf, lacking, parseState, plan, type State } from './study.ts'
+import { inTurn } from './turn.ts'
 import { glassesView } from './view.ts'
 
 const STORAGE_KEY = 'dailyWords.v1'
@@ -12,7 +13,7 @@ const SOON_MS = 5000
 const LATER_MS = 60_000
 
 async function start() {
-  const bridge = await waitForEvenAppBridge()
+  const bridge = inTurn(await waitForEvenAppBridge())
   // 읽기에 실패하면 여기서 멈춘다. 빈 상태로 열면 학습 기록을 덮어쓸 수 있다.
   let state = plan(parseState((await bridge.getLocalStorage(STORAGE_KEY)) ?? ''), dayOf(Date.now()))
   let making = false

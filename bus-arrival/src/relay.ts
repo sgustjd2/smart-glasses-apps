@@ -1,5 +1,5 @@
 // 내 컴퓨터의 서버에서 정류장과 도착 정보를 받는다.
-import type { Arrivals, RelayError, Station } from './bus.ts'
+import type { Arrivals, NearStation, RelayError, Station } from './bus.ts'
 
 /** 설치 파일에는 서버 주소를 넣는다. 서버가 화면까지 줄 때는 비워 둔다 */
 const BASE = `${import.meta.env.VITE_SERVER ?? ''}/relay`
@@ -26,4 +26,5 @@ async function get<T>(path: string): Promise<T> {
 }
 
 export const findStations = (q: string) => get<{ stations: Station[] }>(`/stations?q=${encodeURIComponent(q)}`).then((r) => r.stations)
+export const findNear = (latitude: number, longitude: number) => get<{ stations: NearStation[] }>(`/near?x=${longitude.toFixed(4)}&y=${latitude.toFixed(4)}`).then((r) => r.stations)
 export const getArrivals = (ars: string) => get<Arrivals>(`/arrivals?ars=${ars}`)

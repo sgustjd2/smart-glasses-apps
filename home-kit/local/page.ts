@@ -1,6 +1,6 @@
 // 이 컴퓨터의 브라우저에 보이는 안내 화면
 import qrcode from 'qrcode-generator'
-import type { App, Need } from './apps.ts'
+import { type App, keyOf, type Need } from './apps.ts'
 import { type Net, stateOf } from './tailscale.ts'
 
 /** broken 앱을 켜지 못한 까닭 */
@@ -28,11 +28,11 @@ function card({ app, broken, keyed }: Row, net: Net, needs: Partial<Record<Need,
   const state = stateOf(net, app.https, app.port)
   const lacks = app.needs.map((n) => needs[n]).filter((x): x is string => !!x)
   const url = `https://${net.host}:${app.https}`
-  const needKey = app.needs.includes('buskey') && !keyed
+  const needKey = !keyed && keyOf(app)
   const notes = [
     broken && `<p class="warn">${escape(broken)}</p>`,
     ...lacks.map((x) => `<p class="warn">${escape(x)}</p>`),
-    needKey && `<form class="key" method="post" action="/key"><input type="password" name="key" aria-label="공공데이터포털 인증키" placeholder="공공데이터포털 인증키" autocomplete="off" required><button>켜기</button></form><p class="muted">각자 받은 무료 키를 넣습니다. 저장하지 않으므로 켤 때마다 넣어야 합니다. 잘못 넣었으면 검은 창을 닫고 다시 켜세요.</p>`,
+    needKey && `<form class="key" method="post" action="/key"><input type="hidden" name="id" value="${app.id}"><input type="password" name="key" aria-label="${needKey}" placeholder="${needKey}" autocomplete="off" required><button>켜기</button></form><p class="muted">각자 받은 무료 키를 넣습니다. 저장하지 않으므로 켤 때마다 넣어야 합니다. 잘못 넣었으면 검은 창을 닫고 다시 켜세요.</p>`,
     state === 'other' && `<p class="warn">주소 ${app.https}번을 이미 다른 프로그램이 쓰고 있습니다.</p>`,
     state === 'public' && `<p class="warn">이 주소는 인터넷에 공개되어 있습니다. 개인 정보가 보일 수 있으니 Tailscale의 funnel을 끄세요.</p>`,
   ].filter(Boolean).join('')

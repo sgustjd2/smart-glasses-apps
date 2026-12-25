@@ -115,8 +115,11 @@ test('언어를 바꾸고, 뺀 단어는 다시 들어오지 않는다', () => {
 test('안경 글', () => {
   const w: Word = { id: 'ja:景色', lang: 'ja', word: '景色', reading: 'けしき', meaning: '경치', example: '景色が綺麗です。', translation: '경치가 예쁩니다.' }
   let s: State = plan(add(EMPTY, [w]), 5)
-  assert.deepEqual(glassesView(s, false, ''), { status: '일본어 · 새 단어 · 1개 남음', body: '景色', hint: '누르면 뜻', hintBright: false })
+  const { big, ...plain } = glassesView(s, false, '')
+  assert.deepEqual([big!.items[0].value, big!.items[0].font!.includes('Hiragino Sans')], ['景色', true])
+  assert.deepEqual(plain, { status: '일본어 · 새 단어 · 1개 남음', body: '景色', hint: '누르면 뜻', hintBright: false })
   s = reveal(s)
+  assert.equal(glassesView(s, false, '').big, undefined)
   assert.equal(glassesView(s, false, '').body, '景色 けしき · 케시키\n경치\n景色が綺麗です。\n경치가 예쁩니다.')
   assert.match(glassesView(grade(s, true, 5), false, '').body, /다 봤습니다\n외운 단어 1개/)
   assert.match(glassesView(EMPTY, true, '').body, /만드는 중/)

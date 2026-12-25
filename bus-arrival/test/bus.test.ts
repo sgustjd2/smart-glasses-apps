@@ -6,7 +6,9 @@ import { createApp } from '../local/server.ts'
 import { demoFetch } from '../local/demo.ts'
 import type { Bus } from '../src/bus.ts'
 import { IDLE_MS, POLL_MS, shouldAsk, TAP_GAP_MS } from '../src/polling.ts'
-import { deleteStop, EMPTY, moveStop, parseState, saveStop } from '../src/stops.ts'
+import { allStops, deleteStop, EMPTY, moveStop, parseState, pickNear, saveStop } from '../src/stops.ts'
+import { pieces } from '../src/big.ts'
+import { inTurn } from '../src/turn.ts'
 import { type Board, busLines, glassesView, OLD_MS } from '../src/view.ts'
 
 const KEY = 'a+b/c=='
@@ -37,7 +39,7 @@ test('같은 노선이 두 번 서면 방향으로 나눈다', () => {
 test('번호가 없는 정류장은 뺀다', () => {
   assert.deepEqual(readStations([{ arsId: '0', stNm: '가' }, { arsId: ' ', stNm: '나' }, { arsId: '2183', stNm: '다' }, { arsId: '12121', stNm: '라' }, { arsId: '12121', stNm: '라' }]), [{ ars: '02183', name: '다' }, { ars: '12121', name: '라' }])
 })
-test('서버는 두 가지 요청만 받고 인증키를 바르게 넣는다', async () => {
+test('서버는 정해 둔 요청만 받고 인증키를 바르게 넣는다', async () => {
   const urls: string[] = []
   const relay = createRelay(async (url) => { urls.push(url); return new Response(JSON.stringify(ok([{ arsId: '12121', stNm: '시험' }]))) })
   for (const path of ['/', '/arrivals?ars=1', '/arrivals?ars=12345%26x', '/stations?q=a', '/other?ars=12121']) assert.equal((await ask(relay, path)).status, 400, path)
@@ -122,4 +124,54 @@ test('정류장 저장', () => {
   assert.deepEqual(deleteStop(s, 1).stops.map((x) => x.id), [2])
   assert.deepEqual(parseState(JSON.stringify(s)), s)
   assert.throws(() => parseState('{}'))
+})
+test('가까운 정류장을 거리 차례로 주고, 엉뚱한 위치는 받지 않는다', async () => {
+  const urls: string[] = []
+  const items = [{ arsId: '12122', stationNm: '나', dist: '120.6' }, { arsId: '0', stationNm: '차고지', dist: '5' }, { arsId: '12121', stationNm: '가', dist: '40' }]
+  const relay = createRelay(async (url) => { urls.push(url); return new Response(JSON.stringify(ok(items))) })
+  for (const q of ['', '?x=0&y=0', '?x=127&y=35.1', '?x=a&y=37.5', '?x=127.0']) assert.equal((await ask(relay, `/near${q}`)).status, 400, q)
+  assert.equal(urls.length, 0)
+  assert.deepEqual(await (await ask(relay, '/near?x=126.977912&y=37.566345')).json(), { stations: [{ ars: '12121', name: '가', dist: 40 }, { ars: '12122', name: '나', dist: 121 }] })
+  const sent = new URL(urls[0]).searchParams
+  assert.deepEqual([sent.get('tmX'), sent.get('tmY')], ['126.9779', '37.5663'])
+})
+test('저장한 정류장이 가까우면 먼저, 아니면 가장 가까운 정류장을 모든 버스와 방향으로 보여 준다', () => {
+  const near = [{ ars: '99999', name: '새 정류장', dist: 30 }, { ars: '12121', name: '시험', dist: 80 }]
+  const s = { stops: [stop] }
+  assert.equal(pickNear(s, near), 1)
+  assert.equal(pickNear(EMPTY, near), -99999)
+  assert.equal(pickNear(s, []), null)
+  assert.deepEqual(allStops(s, near).map((x) => x.id), [1, -99999])
+  const v = glassesView(allStops(EMPTY, near), -99999, { ...board, next: ['시청'] }, T, '', false)
+  assert.equal(v.status, '1/2 · 새 정류장 · 다음 시청 · 14:32 기준')
+  assert.equal(v.body.split('\n').length, 4)
+  assert.match(glassesView([], null, null, T, '', false, true).body, /찾는 중/)
+})
+test('먼저 오는 두 대를 크게 보여 주고, 오래되면 글로만 보여 준다', () => {
+  const v = glassesView([stop], 1, board, T, '', false)
+  assert.deepEqual(v.big!.items, [
+    { title: '버스3', value: '3분', notes: ['2정거장 전', '다음 11분'] },
+    { title: '버스1', value: '9분', notes: ['6정거장 전', '다음 21분'] },
+  ])
+  assert.equal(v.big!.body, '버스2 · 운행종료\n버스4 · 정보 없음')
+  assert.equal(glassesView([stop], 1, board, T + OLD_MS, '', false).big, undefined)
+  const none: Board = { at: T, buses: [bus('1', a(null, null, '운행종료'))] }
+  assert.equal(glassesView([stop], 1, none, T, '', false).big, undefined)
+  assert.deepEqual(pieces('1시간 23분'), ['1', '시간 ', '23', '분'])
+})
+test('안경 호출은 한 번에 하나씩, 실패해도 이어진다', async () => {
+  let now = 0
+  let most = 0
+  const slow = async (value: unknown) => { most = Math.max(most, ++now); await new Promise((r) => setTimeout(r, 5)); now--; if (value === 'fail') throw new Error('실패'); return value }
+  const bridge = inTurn({ updateImageRawData: slow, setLocalStorage: slow, textContainerUpgrade: slow, getAppLocation: async () => 'here' } as never)
+  const calls = [bridge.updateImageRawData('fail' as never), bridge.setLocalStorage('a', 'b'), bridge.textContainerUpgrade('c' as never)]
+  assert.equal(await bridge.getAppLocation(), 'here')
+  assert.deepEqual((await Promise.allSettled(calls)).map((x) => x.status), ['rejected', 'fulfilled', 'fulfilled'])
+  assert.equal(most, 1)
+})
+test('지나갔을 수 있는 버스는 글로 남고, 크게 나온 버스는 두 번 나오지 않는다', () => {
+  const v = glassesView([stop], 1, { at: T, buses: [bus('1', a(0)), bus('3', a(300))] }, T + 80_000, '', false)
+  assert.deepEqual(v.big!.items.map((x) => x.title), ['버스3'])
+  assert.match(v.big!.body, /^버스1 · 지나갔을 수 있음/)
+  assert.doesNotMatch(v.big!.body, /버스3/)
 })

@@ -1,11 +1,15 @@
 // 안경에 띄울 글을 만든다.
+import type { Big } from './big.ts'
 import { kanaToHangul } from './kana.ts'
 import { current, type State } from './study.ts'
 import { oneLine } from './text.ts'
 import { hiragana, LANGS, type Word } from './words.ts'
 
-/** 위에서부터 남은 수, 단어, 안내. hintBright면 안내도 밝게 한다 */
-export type GlassesView = { status: string; body: string; hint: string; hintBright: boolean }
+/** 위에서부터 남은 수, 단어, 안내. hintBright면 안내도 밝게 한다.
+ *  big은 크게 보여 줄 때의 글이고, 큰 글자를 못 쓰면 위의 글을 그대로 쓴다. of가 바뀌면 화면을 다시 만든다 */
+export type GlassesView = { status: string; body: string; hint: string; hintBright: boolean; big?: { of: string; items: Big[]; body: string; hint?: string } }
+
+const JAPANESE = '"Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif'
 
 /** 이 가나만 남으면 조사로 읽히므로 낱말의 소리를 따로 적는다 */
 const NOT_PARTICLE: Record<string, string> = { は: '하', へ: '헤', では: '데하', には: '니하', とは: '토하' }
@@ -39,6 +43,7 @@ export function glassesView(s: State, making: boolean, trouble: string): Glasses
   }
   const w = card.word
   const status = oneLine(`${LANGS[w.lang]} · ${card.born === null ? '새 단어' : '복습'} · ${s.queue.length}개 남음`)
-  if (!s.open) return { status, body: oneLine(w.word), hint: '누르면 뜻', hintBright: false }
+  if (!s.open) return { status, body: oneLine(w.word), hint: '누르면 뜻', hintBright: false,
+    big: { of: w.word, items: [{ value: w.word, notes: [], ...(w.lang === 'ja' ? { font: JAPANESE } : null) }], body: ' ' } }
   return { status, body: [[w.word, soundOf(w)].filter(Boolean).join(' '), w.meaning, w.example, w.translation].map(oneLine).join('\n'), hint: '누르면 외움 · 아래로 밀면 다시', hintBright: false }
 }

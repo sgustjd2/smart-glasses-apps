@@ -18,8 +18,14 @@
           <p id="now-hint" class="error"></p>
         </section>
 
+        <section id="near" hidden>
+          <h2>가까운 정류장</h2>
+          <p class="note">안경에 저절로 나옵니다. 누르면 볼 버스를 골라 저장합니다.</p>
+          <ul id="near-stops"></ul>
+        </section>
+
         <h2>내 정류장</h2>
-        <p id="no-stop" class="note">아직 정류장이 없습니다. 자주 타는 서울 정류장을 추가하세요.</p>
+        <p id="no-stop" class="note">저장한 정류장이 없습니다. 저장하면 고른 버스만 나옵니다.</p>
         <ul id="stops"></ul>
         <button id="add" class="primary" type="button">정류장 추가</button>
 
@@ -29,7 +35,7 @@
           <dt>누르기</dt><dd>바로 새로 고침</dd>
           <dt>두 번 누르기</dt><dd>종료</dd>
         </dl>
-        <p class="note">안경 다리와 R1 반지의 조작이 같습니다. 30초마다 새로 받고, 15분 동안 조작이 없으면 멈춥니다. 폰이 잠기면 새로 받지 못할 수 있으니 받은 시각을 확인하세요. 도착 시간은 서울시가 알려 주는 예상이라 실제와 다를 수 있습니다.</p>
+        <p class="note">안경 다리와 R1 반지의 조작이 같습니다. 30초마다 새로 받고, 15분 동안 조작이 없으면 멈춥니다. 폰이 잠기면 새로 받지 못할 수 있으니 받은 시각을 확인하세요. 도착 시간은 서울시가 알려 주는 예상이라 실제와 다를 수 있습니다. 가까운 정류장을 찾을 때만 폰의 위치를 내 컴퓨터를 거쳐 서울 버스 서버로 보내고, 저장하지 않습니다.</p>
       </div>
 
       <div id="search" hidden>

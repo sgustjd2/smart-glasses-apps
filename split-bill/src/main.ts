@@ -4,13 +4,14 @@ import { createFlow } from './flow.ts'
 import { createGlasses } from './glasses.ts'
 import { actionOf, createInputFilter } from './input.ts'
 import { createPhone } from './phone.ts'
+import { inTurn } from './turn.ts'
 import { glassesView } from './view.ts'
 
 const STORAGE_KEY = 'splitBill.v1'
 const POLL_MS = 5000
 
 async function start() {
-  const bridge = await waitForEvenAppBridge()
+  const bridge = inTurn(await waitForEvenAppBridge())
   let bill = parseBill((await bridge.getLocalStorage(STORAGE_KEY)) ?? '')
   let payments: Payment[] = []
   let server = false

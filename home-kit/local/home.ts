@@ -10,7 +10,7 @@ type Host = {
   needs(): Promise<Partial<Record<Need, string>>>
   connect(app: App): Promise<string>
   disconnect(app: App): Promise<string>
-  setKey(key: string): Promise<void>
+  setKey(app: App, key: string): Promise<void>
 }
 
 /** 다른 웹사이트가 이 화면의 버튼을 대신 누르지 못하게 한다 */
@@ -33,7 +33,7 @@ export function createHome(host: Host) {
       if (req.method === 'POST') {
         const form = await readForm(req)
         const app = host.rows().find((r) => r.app.id === form.get('id'))?.app
-        if (req.url === '/key') await host.setKey(form.get('key')?.trim() ?? '')
+        if (req.url === '/key' && app) await host.setKey(app, form.get('key')?.trim() ?? '')
         else if (req.url === '/connect' && app) message = await host.connect(app)
         else if (req.url === '/disconnect' && app) message = await host.disconnect(app)
         else return res.writeHead(404).end()

@@ -10,7 +10,7 @@ The app is in Korean only. Tested in the simulator, not on real glasses yet.
 
 일본어와 영어 단어를 안경에서 하나씩 외웁니다. 누르기: 뜻 보기, 외움 · 아래로 밀기: 다시 보기 · 위로 밀기: 되돌리기
 시뮬레이터에서만 확인했고, 실제 안경에서는 아직 확인하지 않았습니다.
-Runs on your own computer / 각자 자기 컴퓨터에서 켭니다: https://github.com/sgustjd2/smart-glasses-apps/releases/tag/home-kit-v0.1.0
+Runs on your own computer / 각자 자기 컴퓨터에서 켭니다: https://github.com/sgustjd2/smart-glasses-apps/releases/tag/home-kit-v0.2.0
 
 ## meeting-notes
 
@@ -20,7 +20,7 @@ The app is in Korean only. Tested in the simulator, not on real glasses yet.
 
 회의를 녹음하고 정한 것과 할 일을 요약합니다. 누르기: 회의 시작, 중요 표시 · 밀기: 안건 넘기기
 시뮬레이터에서만 확인했고, 실제 안경에서는 아직 확인하지 않았습니다.
-Runs on your own computer / 각자 자기 컴퓨터에서 켭니다: https://github.com/sgustjd2/smart-glasses-apps/releases/tag/home-kit-v0.1.0
+Runs on your own computer / 각자 자기 컴퓨터에서 켭니다: https://github.com/sgustjd2/smart-glasses-apps/releases/tag/home-kit-v0.2.0
 
 ## parcel-track
 
@@ -30,7 +30,7 @@ The app is in Korean only. Tested in the simulator, not on real glasses yet.
 
 택배 문자를 읽어 오늘 오는 택배를 보여 줍니다. 밀기: 다른 택배 · 누르기: 새로 고침
 시뮬레이터에서만 확인했고, 실제 안경에서는 아직 확인하지 않았습니다.
-Runs on your own computer / 각자 자기 컴퓨터에서 켭니다: https://github.com/sgustjd2/smart-glasses-apps/releases/tag/home-kit-v0.1.0
+Runs on your own computer / 각자 자기 컴퓨터에서 켭니다: https://github.com/sgustjd2/smart-glasses-apps/releases/tag/home-kit-v0.2.0
 
 ## split-bill
 
@@ -40,17 +40,17 @@ The app is in Korean only. Tested in the simulator, not on real glasses yet.
 
 카드 문자의 금액을 사람 수로 바로 나눕니다. 위로 밀기: 한 명 늘리기 · 아래로 밀기: 한 명 줄이기 · 누르기: 단위 바꾸기
 시뮬레이터에서만 확인했고, 실제 안경에서는 아직 확인하지 않았습니다.
-Runs on your own computer / 각자 자기 컴퓨터에서 켭니다: https://github.com/sgustjd2/smart-glasses-apps/releases/tag/home-kit-v0.1.0
+Runs on your own computer / 각자 자기 컴퓨터에서 켭니다: https://github.com/sgustjd2/smart-glasses-apps/releases/tag/home-kit-v0.2.0
 
 ## bus-arrival
 
 **버스 도착**
-Live bus arrivals for stops in Seoul.
+Live bus arrivals at the nearest stop in Seoul.
 The app is in Korean only. Tested in the simulator, not on real glasses yet.
 
-서울 정류장에 버스가 언제 오는지 봅니다. 밀기: 다른 정류장 · 누르기: 새로 고침
+가까운 서울 정류장의 버스 시간을 크게 봅니다. 밀기: 다른 정류장 · 누르기: 새로 고침
 시뮬레이터에서만 확인했고, 실제 안경에서는 아직 확인하지 않았습니다.
-Runs on your own computer / 각자 자기 컴퓨터에서 켭니다: https://github.com/sgustjd2/smart-glasses-apps/releases/tag/home-kit-v0.1.0
+Runs on your own computer / 각자 자기 컴퓨터에서 켭니다: https://github.com/sgustjd2/smart-glasses-apps/releases/tag/home-kit-v0.2.0
 
 ## lecture-timer
 
@@ -161,3 +161,23 @@ The app is in Korean only. Tested in the simulator, not on real glasses yet.
 LG 가전의 상태를 보고 켜고 끕니다. 밀기: 가전 고르기 · 누르기: 열기, 실행
 시뮬레이터에서만 확인했고, 실제 안경에서는 아직 확인하지 않았습니다.
 https://github.com/sgustjd2/smart-glasses-apps/tree/main/home-appliances
+
+## live-chat
+
+**방송 채팅**
+Your YouTube live chat while you stream.
+The app is in Korean only. Tested in the simulator, not on real glasses yet.
+
+내 유튜브 생방송의 채팅을 봅니다. 밀기: 지난 글, 새 글 · 누르기: 멈추기, 최신으로
+시뮬레이터에서만 확인했고, 실제 방송과 실제 안경에서는 아직 확인하지 않았습니다.
+Runs on your own computer / 각자 자기 컴퓨터에서 켭니다: https://github.com/sgustjd2/smart-glasses-apps/releases/tag/home-kit-v0.2.0
+
+## exhibit-guide
+
+**전시관 안내**
+Exhibit notes next to a small floor map.
+The app is in Korean only. Tested in the simulator, not on real glasses yet.
+
+전시 설명을 약도와 함께 봅니다. 밀기: 앞뒤 전시 · 누르기: 설명 이어 보기
+시뮬레이터에서만 확인했고, 실제 안경에서는 아직 확인하지 않았습니다.
+Runs on your own computer / 각자 자기 컴퓨터에서 켭니다: https://github.com/sgustjd2/smart-glasses-apps/releases/tag/home-kit-v0.2.0

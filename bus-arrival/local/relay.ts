@@ -1,5 +1,5 @@
-// 서울 버스 서버의 정보를 앱에 전한다. 정류장 검색과 도착 정보 두 가지만 전한다.
-import type { Arrival, Arrivals, Bus, RelayError, Station } from '../src/bus.ts'
+// 서울 버스 서버의 정보를 앱에 전한다. 정류장 검색, 가까운 정류장, 도착 정보 세 가지만 전한다.
+import type { Arrival, Arrivals, Bus, NearStation, RelayError, Station } from '../src/bus.ts'
 
 type Fetch = (url: string, init?: RequestInit) => Promise<Response>
 type Item = Record<string, unknown>
@@ -9,6 +9,8 @@ const TIMEOUT_MS = 8000
 const ARRIVALS_MS = 20_000
 const STATIONS_MS = 24 * 3600_000
 const CACHE_MAX = 500
+const NEAR_M = 300
+const NEAR_MAX = 4
 
 class Failure extends Error {
   code: RelayError
@@ -53,12 +55,26 @@ export function readStations(items: Item[]): Station[] {
   return [...found.values()]
 }
 
-async function ask(path: string, param: string, value: string, rawKey: string, fetcher: Fetch): Promise<Item[]> {
+/** 가까운 곳부터 */
+export function readNear(items: Item[]): NearStation[] {
+  const dist = new Map(items.map((x) => [text(x.arsId).padStart(5, '0'), Number(x.dist)]))
+  return readStations(items.map((x) => ({ arsId: x.arsId, stNm: x.stationNm })))
+    .map((s) => ({ ...s, dist: Math.round(dist.get(s.ars)!) })).filter((s) => s.name && Number.isFinite(s.dist))
+    .sort((a, b) => a.dist - b.dist).slice(0, NEAR_MAX)
+}
+/** 서울과 그 둘레의 좌표만 받는다. 소수점 네 자리(약 10m)로 줄여 보낸다 */
+function readPlace(params: URLSearchParams): { x: string; y: string } | null {
+  const x = Number(params.get('x'))
+  const y = Number(params.get('y'))
+  return x > 126.6 && x < 127.4 && y > 37.3 && y < 37.8 ? { x: x.toFixed(4), y: y.toFixed(4) } : null
+}
+
+async function ask(path: string, params: Record<string, string>, rawKey: string, fetcher: Fetch): Promise<Item[]> {
   // 공공데이터포털은 같은 키를 두 가지로 준다. 이미 바꿔 적은 키(%2B)를 넣어도 되게 한다.
   const key = /%[0-9a-f]{2}/i.test(rawKey) ? decodeURIComponent(rawKey) : rawKey
   let body: string
   try {
-    const query = new URLSearchParams({ serviceKey: key, [param]: value, resultType: 'json' })
+    const query = new URLSearchParams({ serviceKey: key, ...params, resultType: 'json' })
     const response = await fetcher(`${UPSTREAM}/${path}?${query}`, { signal: AbortSignal.timeout(TIMEOUT_MS) })
     body = await response.text()
   } catch {
@@ -94,13 +110,18 @@ export function createRelay(fetcher: Fetch = (url, init) => fetch(url, init), no
   async function answer(request: Request, key: string): Promise<object> {
     const url = new URL(request.url)
     if (request.method !== 'GET') throw new Failure('bad')
+    if (url.pathname === '/near') {
+      const place = readPlace(url.searchParams)
+      if (!place) throw new Failure('bad')
+      return (await cached(`n:${place.x},${place.y}`, STATIONS_MS, async () => ({ stations: readNear(await ask('getStationByPos', { tmX: place.x, tmY: place.y, radius: String(NEAR_M) }, key, fetcher)) }))).value
+    }
     const q = (url.searchParams.get('q') ?? '').normalize('NFC').trim()
     const ars = url.searchParams.get('ars') ?? ''
     const isStations = url.pathname === '/stations' && q.length >= 2 && q.length <= 30
     const isArrivals = url.pathname === '/arrivals' && /^\d{5}$/.test(ars)
     if (!isStations && !isArrivals) throw new Failure('bad')
-    if (isStations) return (await cached(`s:${q}`, STATIONS_MS, async () => ({ stations: readStations(await ask('getStationByName', 'stSrch', q, key, fetcher)) }))).value
-    const { value, age } = await cached(`a:${ars}`, ARRIVALS_MS, async () => readArrivals(await ask('getStationByUid', 'arsId', ars, key, fetcher)))
+    if (isStations) return (await cached(`s:${q}`, STATIONS_MS, async () => ({ stations: readStations(await ask('getStationByName', { stSrch: q }, key, fetcher)) }))).value
+    const { value, age } = await cached(`a:${ars}`, ARRIVALS_MS, async () => readArrivals(await ask('getStationByUid', { arsId: ars }, key, fetcher)))
     return { ...value, age }
   }
 
