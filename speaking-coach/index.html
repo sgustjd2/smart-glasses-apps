@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>말하기 코치</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <p id="loading">불러오는 중입니다. Even 앱에서 열어야 합니다.</p>
+    <main id="app" hidden>
+      <h1>말하기 코치</h1>
+      <p id="save-status" class="error" role="status"></p>
+      <button id="toggle" class="primary" type="button">듣기 시작</button>
+      <h2>안경 화면</h2>
+      <p id="now"></p>
+      <p class="note">평소보다 빠르거나 3분 넘게 쉬지 않고 말하면 안경에 알립니다. 소리는 폰 안에서만 재고 저장하지 않습니다.</p>
+
+      <h2>지난 강의</h2>
+      <p id="none" class="note">아직 없습니다. 강의를 시작할 때 듣기를 켜세요.</p>
+      <p id="learning" class="note">3분 넘게 말하면 평소 빠르기가 정해집니다.</p>
+      <ul id="list"></ul>
+      <button id="clear" class="wide" type="button" hidden>기록 모두 지우기</button>
+
+      <h2>안경 조작</h2>
+      <dl>
+        <dt>누르기</dt><dd>듣기 시작, 멈추기</dd>
+        <dt>밀기</dt><dd>지금 상태 잠깐 보기</dd>
+        <dt>두 번 누르기</dt><dd>종료</dd>
+      </dl>
+      <p class="note">안경 다리와 R1 반지의 조작이 같습니다. 질문을 받을 때는 눌러서 멈추면 다른 사람의 말이 섞이지 않습니다.</p>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -15,6 +15,7 @@ export const APPS = {
   'sing-along': ['따라 부르기', '노래 가사를 한 소절씩 봅니다', 'Lyrics line by line at a concert', [['누르기', '가사 시작'], ['밀기', '소절 넘기기']]],
   'live-chat': ['방송 채팅', '내 유튜브 생방송의 채팅을 봅니다', 'Your YouTube live chat while you stream', [['밀기', '지난 글, 새 글'], ['누르기', '멈추기, 최신으로']]],
   'exhibit-guide': ['전시관 안내', '전시 설명을 약도와 함께 봅니다', 'Exhibit notes next to a small floor map', [['밀기', '앞뒤 전시'], ['누르기', '설명 이어 보기']]],
+  'speaking-coach': ['말하기 코치', '말이 빨라지면 안경이 알려 줍니다', 'A quiet nudge when you talk too fast', [['누르기', '듣기 시작, 멈추기'], ['밀기', '지금 상태 보기']]],
   'slide-remote': ['발표 리모컨', '슬라이드를 넘기고 발표자 노트를 봅니다', 'Change slides and read your speaker notes', [['밀기', '슬라이드 넘기기'], ['누르기', '노트 이어 보기']]],
   'lecture-feedback': ['강의 반응판', '수강생이 폰으로 보낸 반응과 질문을 봅니다', 'Live reactions and questions from your class', [['밀기', '질문 넘기기'], ['누르기', '답변 완료']]],
   'home-appliances': ['가전 리모컨', 'LG 가전의 상태를 보고 켜고 끕니다', 'Check LG appliances and turn them on or off', [['밀기', '가전 고르기'], ['누르기', '열기, 실행']]],

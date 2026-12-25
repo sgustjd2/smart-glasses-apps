@@ -1,0 +1,17 @@
+{
+  "package_id": "com.hsmin.speakingcoach",
+  "edition": "202601",
+  "name": "말하기 코치",
+  "version": "0.1.0",
+  "min_sdk_version": "0.0.16",
+  "entrypoint": "index.html",
+  "permissions": [
+    {
+      "name": "g2-microphone",
+      "desc": "말하는 빠르기와 쉬는 때를 잽니다. 소리는 폰 안에서만 재고 저장하지 않습니다."
+    }
+  ],
+  "supported_languages": [
+    "ko"
+  ]
+}

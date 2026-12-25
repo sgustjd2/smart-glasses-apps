@@ -1,0 +1,49 @@
+:root {
+  color-scheme: dark;
+  --surface: #232323;
+  --field: #323232;
+  --line: #6b6b6b;
+  --text: #e5e5e5;
+  --muted: #b0b0b0;
+  --error: #ff9a90;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0 auto;
+  max-width: 560px;
+  padding: 20px 16px 40px;
+  background: var(--surface);
+  color: var(--text);
+  font: 16px/1.5 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+body:has(#app:not([hidden])) #loading { display: none; }
+h1 { margin: 0 0 12px; font-size: 22px; }
+h2 { margin: 28px 0 4px; font-size: 17px; }
+p { margin: 0; }
+.note { color: var(--muted); font-size: 14px; }
+.error { color: var(--error); }
+
+button { padding: 0 12px; background: transparent; }
+button:disabled { opacity: 0.4; }
+.primary { width: 100%; min-height: 52px; margin-top: 16px; border-color: transparent; background: var(--text); color: var(--surface); font-weight: 600; }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+.wide { width: 100%; margin-top: 8px; }
+button { min-height: 44px; border: 1px solid var(--line); border-radius: 6px; color: inherit; font: inherit; }
+#now { margin: 12px 0 8px; padding: 10px 12px; border: 1px solid #444; border-radius: 6px; white-space: pre-line; }
+ul { margin: 8px 0 0; padding: 0; list-style: none; }
+li { padding: 12px 0 16px; border-top: 1px solid #444; }
+h3 { margin: 0 0 4px; font-size: 16px; }
+.chart { position: relative; display: flex; align-items: flex-end; gap: 1px; height: 72px; margin: 8px 0 4px; border-bottom: 1px solid var(--line); }
+.chart::after { content: ''; position: absolute; inset: 50% 0 auto; border-top: 1px dashed var(--line); }
+.chart i { flex: 1; min-width: 0; max-width: 24px; background: #7d7d7d; }
+.chart .fast { background: #fff; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 8px 0 12px; }
+dt { color: var(--muted); }
+dd { margin: 0; }
+.chart + .note { margin-bottom: 8px; }

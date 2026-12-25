@@ -1,12 +1,12 @@
 # 내 안경 앱
 
-안경 앱 15개를 **각자 자기 컴퓨터에서** 켜는 폴더입니다. 만든 사람의 컴퓨터에는 연결하지 않습니다. 기록은 내 컴퓨터와 내 폰에만 남습니다.
+안경 앱 16개를 **각자 자기 컴퓨터에서** 켜는 폴더입니다. 만든 사람의 컴퓨터에는 연결하지 않습니다. 기록은 내 컴퓨터와 내 폰에만 남습니다.
 
 ## 처음 한 번
 
 1. 컴퓨터에 [Node.js](https://nodejs.org) 24 이상을 설치합니다.
 2. 컴퓨터와 폰에 [Tailscale](https://tailscale.com/download)을 설치하고 **같은 계정으로** 로그인합니다. 폰이 밖에 있어도 내 컴퓨터에 안전하게 연결해 주는 프로그램입니다.
-3. [시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/home-kit-v0.2.0)에서 `my-glasses-apps.zip`을 받아 압축을 풉니다. `my-glasses-apps` 폴더에서 맥은 `start-mac.command`, 윈도우는 `start-windows.cmd`를 두 번 누릅니다. 폴더 안의 파일은 따로 옮기지 마세요.
+3. [시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/home-kit-v0.3.0)에서 `my-glasses-apps.zip`을 받아 압축을 풉니다. `my-glasses-apps` 폴더에서 맥은 `start-mac.command`, 윈도우는 `start-windows.cmd`를 두 번 누릅니다. 폴더 안의 파일은 따로 옮기지 마세요.
 4. 브라우저에 안내 화면이 열립니다. 쓸 앱의 **폰에서 쓰기**를 누릅니다.
 5. 폰의 Even 앱에서 개발자 모드를 켜고 화면의 QR을 찍습니다.
 
@@ -24,7 +24,7 @@
 | 버스 도착 | [공공데이터포털](https://www.data.go.kr/data/15000303/openapi.do)에서 각자 받은 무료 인증키 |
 | 방송 채팅 | 구글에서 각자 받은 무료 유튜브 API 키. [받는 방법](../live-chat/README.md#1-키-받기) |
 
-나머지 9개(강의 타이머, 강의 프롬프터, 내 말 통역, 요리 도우미, 장보기 계산, 여행 일정, 챙길 것 확인, 따라 부르기, 전시관 안내)는 더 필요한 것이 없습니다. 안내 화면이 부족한 것을 알려 줍니다.
+나머지 10개(강의 타이머, 강의 프롬프터, 내 말 통역, 요리 도우미, 장보기 계산, 여행 일정, 챙길 것 확인, 따라 부르기, 전시관 안내, 말하기 코치)는 더 필요한 것이 없습니다. 안내 화면이 부족한 것을 알려 줍니다.
 
 ## 알아 둘 것
 
@@ -36,7 +36,7 @@
 
 ## 개발자: 폴더 만들기
 
-앱 15개 폴더에서 각각 `npm install`을 한 뒤 실행합니다.
+앱 16개 폴더에서 각각 `npm install`을 한 뒤 실행합니다.
 
 ```bash
 cd home-kit

@@ -9,6 +9,7 @@ Even Realities 스마트 안경에서 쓰는 앱을 한곳에서 관리합니다
 |---|---|---|---|
 | [강의 프롬프터](lecture-prompter/) | 말하는 속도에 맞춰 강의 대본을 넘김 | G2 | 시뮬레이터 확인 완료 |
 | [강의 타이머](lecture-timer/) | 남은 시간과 강의 진도를 표시 | G2 | 시뮬레이터 확인 완료 |
+| [말하기 코치](speaking-coach/) | 강의 중 말이 평소보다 빨라지거나 오래 쉬지 않으면 알려 줌 | G2 | 시뮬레이터와 합성 음성으로만 확인 |
 | [강의 반응판](lecture-feedback/) | 수강생이 폰으로 보낸 반응과 질문을 안경으로 봄. 강의 노트북에서 켜고 같은 와이파이로 접속 | G2 | 맥과 시뮬레이터에서 확인, 윈도우 미확인 |
 | [발표 리모컨](slide-remote/) | 안경을 밀어 PDF나 윈도우 파워포인트 슬라이드를 넘기고 노트와 남은 시간을 봄. 노트북에서 켜고 같은 와이파이로 접속 | G2 | PDF는 맥과 시뮬레이터에서 확인, 윈도우와 실제 파워포인트 미확인 |
 | [내 말 통역](speak-abroad/) | 저장된 일본어·영어 문장을 한글 발음으로 보거나 폰이 읽어 줌 | G2 | 시뮬레이터 확인 완료 |
@@ -43,7 +44,7 @@ Even Realities 스마트 안경에서 쓰는 앱을 한곳에서 관리합니다
 
 발표 리모컨도 노트북에서 켭니다. [발표 리모컨 시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/slide-remote-v0.1.0)을 받아 [사용법](slide-remote/README.md#처음-한-번)을 따라 하세요. 노트북에 Node.js가 필요합니다.
 
-오늘의 단어, 회의 정리, 택배 위치, 더치페이 계산, 버스 도착, 방송 채팅, 전시관 안내는 각자 자기 컴퓨터에서 켭니다. [내 안경 앱 시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/home-kit-v0.2.0)을 받아 [사용법](home-kit/README.md)을 따라 하세요. 위의 강의 타이머 같은 앱 8개도 함께 들어 있습니다. 컴퓨터에 Node.js와 Tailscale이 필요합니다.
+오늘의 단어, 회의 정리, 택배 위치, 더치페이 계산, 버스 도착, 방송 채팅, 전시관 안내, 말하기 코치는 각자 자기 컴퓨터에서 켭니다. [내 안경 앱 시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/home-kit-v0.3.0)을 받아 [사용법](home-kit/README.md)을 따라 하세요. 위의 강의 타이머 같은 앱 8개도 함께 들어 있습니다. 컴퓨터에 Node.js와 Tailscale이 필요합니다.
 
 ### 개발자
 
