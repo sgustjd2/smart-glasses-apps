@@ -1,0 +1,123 @@
+import { connect } from './account.ts'
+import { BUILT_IN, loadShared, type Entry } from './catalog.ts'
+import { $, el, lens, setParams } from './dom.ts'
+import { defaultInstall, INSTALLS } from './installs.ts'
+import { rank, search, sortApps, type Sort } from './search.ts'
+import type { State } from './state.ts'
+import { CATEGORIES } from './types.ts'
+
+const input = $<HTMLInputElement>('#q')
+const mine = $<HTMLInputElement>('#mine')
+
+const SORTS: [Sort, string][] = [['', '기본 순'], ['downloads', '받기 누른 순'], ['favorites', '즐겨찾기 순']]
+const categories = ['', ...CATEGORIES]
+const params = new URLSearchParams(location.search)
+let category = categories.find((name) => name === params.get('category')) ?? ''
+let sort = SORTS.find(([value]) => value === params.get('sort'))?.[0] ?? ''
+let state: State | null = null
+let apps = BUILT_IN
+input.value = params.get('q') ?? ''
+mine.checked = params.has('mine')
+
+/** 라디오 한 묶음을 만들고, 첫 번째를 고르는 함수를 돌려준다. */
+function choices(box: string, name: string, options: [string, string][], chosen: string, pick: (value: string) => void) {
+  const radios = options.map(([value, label]) => {
+    const radio = el('input', { type: 'radio', name, value, checked: value === chosen, autocomplete: 'off' })
+    radio.onchange = () => {
+      pick(value)
+      update()
+    }
+    $(box).append(el('label', {}, radio, label))
+    return radio
+  })
+  return () => {
+    radios[0].checked = true
+    pick('')
+  }
+}
+const resetCategory = choices('#filters', 'category', categories.map((name) => [name, name || '전체']), category, (value) => (category = value))
+choices('#sorts', 'sort', SORTS, sort, (value) => (sort = value as Sort))
+
+const rows = new Map(BUILT_IN.map(row))
+
+/** 진열대의 앱 하나 */
+function row(app: Entry) {
+  const counts = el('p', { className: 'small', hidden: true })
+  const link = el(
+    'a',
+    { href: `app?id=${encodeURIComponent(app.id)}` },
+    lens(app),
+    el('h2', {}, app.name),
+    el('p', {}, app.summary),
+    el('p', { className: 'small' }, `${INSTALLS[defaultInstall(app).kind].short} · ${app.status}`),
+    app.maker !== undefined && el('p', { className: 'small' }, `만든 사람 ${app.maker}`),
+    counts,
+  )
+  return [app, { row: el('li', {}, link), counts }] as const
+}
+
+function countText(app: Entry) {
+  const own = state?.counts[app.id]
+  const place = rank(apps, state?.counts ?? {}, sort, app)
+  return [place && `${place}위`, own?.downloads && `받기 누른 수 ${own.downloads}`, own?.favorites && `즐겨찾기 ${own.favorites}`].filter(Boolean).join(' · ')
+}
+
+function update() {
+  $('#notice').hidden = !apps.every((app) => app.unchecked.includes('실제 안경'))
+  const counts = state?.counts ?? {}
+  const onlyMine = Boolean(state?.me) && mine.checked
+  const sorted = sortApps(apps, counts, sort)
+  const found = search(sorted, input.value, category).filter((app) => !onlyMine || state!.favorites.includes(app.id))
+  for (const [app, { row, counts }] of rows) {
+    row.hidden = !found.includes(app)
+    counts.textContent = countText(app)
+    counts.hidden = !counts.textContent
+  }
+  // 순서가 그대로면 옮기지 않는다. 옮기면 초점과 스크롤이 흔들린다.
+  const order = sorted.map((app) => rows.get(app)!.row)
+  if (order.some((row, i) => $('#list').children[i] !== row)) $('#list').replaceChildren(...order)
+
+  $('#rank-note').textContent =
+    sort && !sorted.some((app) => counts[app.id]?.[sort as 'downloads'])
+      ? '아직 순위가 없습니다.'
+      : sort === 'downloads'
+        ? '설치한 수가 아니라, 앱 페이지에서 받는 링크를 누른 사람의 수입니다. 받는 파일이 없는 앱은 순위가 없습니다.'
+        : ''
+  $('#rank-note').hidden = !state || !$('#rank-note').textContent
+  $('#count').textContent = `앱 ${found.length}개`
+  $('#empty').hidden = found.length > 0
+  const words = input.value.trim()
+  const place = [onlyMine && '즐겨찾기', category].filter(Boolean).join(', ')
+  $('#empty-text').textContent = words
+    ? `${place && `${place}에는 `}‘${words}’에 맞는 앱이 없습니다.${place ? '' : ' 다른 말로 찾거나 전체 앱을 보세요.'}`
+    : onlyMine && !state!.favorites.length
+      ? '아직 즐겨찾기한 앱이 없습니다. 앱 페이지에서 넣을 수 있습니다.'
+      : `${place}에 맞는 앱이 없습니다.`
+  $('#reset').textContent = words && place ? '모든 앱에서 찾기' : '전체 앱 보기'
+  setParams({ q: words, category, sort, mine: mine.checked ? '1' : '' })
+  sessionStorage.setItem('list', location.search)
+}
+
+input.oninput = mine.onchange = update
+$('#reset').onclick = () => {
+  if (!category && !(state?.me && mine.checked)) input.value = ''
+  mine.checked = false
+  resetCategory()
+  update()
+  input.focus()
+}
+update()
+connect((next) => {
+  state = next
+  $('#sorts').hidden = !state
+  $('#mine-label').hidden = !state?.me
+  update()
+})
+
+loadShared().then((shared) => {
+  $('#shared-failed').hidden = shared !== null
+  if (!shared?.length) return
+  apps = [...BUILT_IN, ...shared]
+  for (const app of shared) rows.set(...row(app))
+  update()
+})

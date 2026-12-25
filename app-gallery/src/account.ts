@@ -1,0 +1,105 @@
+import { $, el, setParams } from './dom.ts'
+import type { State } from './state.ts'
+
+export type Answer = { ok: boolean; status: number; error?: string; field?: string; id?: string }
+
+/** 바꾸는 요청을 보낸다. 받는 링크는 화면을 떠나므로 keepalive로 끝까지 보낸다. 큰 내용은 keepalive로 보낼 수 없다. */
+export async function send(method: string, path: string, body?: unknown): Promise<Answer> {
+  try {
+    const response = await fetch(`/api/${path}`, { method, ...(body === undefined ? { keepalive: true } : { body: JSON.stringify(body) }) })
+    const answer = response.status === 204 ? {} : await response.json().catch(() => ({}))
+    return { ...answer, ok: response.ok, status: response.status }
+  } catch {
+    return { ok: false, status: 0 }
+  }
+}
+
+/** 서버에서 읽는다. 읽지 못하면 null */
+export const read = <T>(path: string) =>
+  fetch(`/api/${path}`)
+    .then((response) => (response.ok ? (response.json() as Promise<T>) : null))
+    .catch(() => null)
+
+export const loginUrl = () => `/api/login?back=${encodeURIComponent(location.pathname + location.search)}`
+
+/** 보던 화면으로 돌아오는 로그인 링크 */
+export function loginLink(label: string, className: string, extra = '') {
+  const link = el('a', { className, href: loginUrl() + extra }, label)
+  // 검색이나 설치 방법을 바꾼 뒤에도 보던 그대로 돌아온다.
+  link.onclick = () => void (link.href = loginUrl() + extra)
+  return link
+}
+
+const loginFailed = new URLSearchParams(location.search).has('login')
+if (loginFailed) setParams({ login: '' })
+
+/** 서버 상태를 받아 그린다. 서버가 답하지 않으면 로그인과 순위 없이 앱 설명만 보인다. */
+export function connect(draw: (state: State | null) => void) {
+  let last: State | null = null
+  const show = (state: State | null, message = '') => {
+    last = state
+    drawAccount(state, logout, message)
+    draw(state)
+  }
+  const load = async () => {
+    const state = await read<State>('state')
+    // 이미 그린 뒤에 잠깐 끊긴 것이면 그대로 둔다.
+    if (state || !last) show(state)
+  }
+  const logout = async () => {
+    if (!(await send('POST', 'logout')).ok) return drawAccount(last, logout, '로그아웃하지 못했습니다. 다시 눌러 주세요.')
+    show({ ...last!, me: null, favorites: [], pending: 0 })
+  }
+  // 뒤로 와서 예전 화면이 그대로 나오면 다시 받는다.
+  addEventListener('pageshow', (event) => event.persisted && load())
+  read<State>('state').then((state) => show(state, loginFailed && !state?.me ? '로그인하지 못했습니다. 다시 해 주세요.' : ''))
+  return load
+}
+
+function drawAccount(state: State | null, logout: () => void, message: string) {
+  const nodes: (Node | false)[] = [message !== '' && el('span', { role: 'alert' }, message), el('a', { className: 'link', href: 'submit' }, '앱 올리기')]
+  if (state?.me) {
+    const out = el('button', { type: 'button', className: 'plain' }, '로그아웃')
+    out.onclick = logout
+    nodes.push(
+      state.me.admin && el('a', { className: 'link', href: 'manage' }, state.pending ? `스토어 관리 (승인 대기 ${state.pending})` : '스토어 관리'),
+      el('a', { className: 'link', href: 'mine' }, '내가 올린 앱'),
+      el('span', {}, state.me.login),
+      out,
+    )
+  } else if (state?.login === 'github') nodes.push(loginLink('GitHub로 로그인', 'link'))
+  else if (state?.login) nodes.push(loginLink('시험 계정으로 로그인', 'link'), loginLink('시험 관리자로 로그인', 'link', '&as=admin'))
+  $('#account').replaceChildren(...nodes.filter((node) => node !== false))
+}
+
+/** 한 번 더 눌러야 실행되는 단추. 더블클릭으로는 실행되지 않고, 다른 곳을 누르거나 5초가 지나면 처음으로 돌아간다. */
+export function twice(label: string, again: string, action: () => Promise<Answer>, done: () => void) {
+  const button = el('button', { type: 'button', className: 'button second' }, label)
+  let armed = false
+  let timer: ReturnType<typeof setTimeout>
+  const outside = (event: Event) => event.target !== button && reset()
+  const reset = () => {
+    clearTimeout(timer)
+    removeEventListener('pointerdown', outside)
+    armed = false
+    button.textContent = label
+  }
+  button.onblur = reset
+  button.onclick = async (event) => {
+    if (event.detail > 1) return
+    if (!armed) {
+      armed = true
+      timer = setTimeout(reset, 5000)
+      addEventListener('pointerdown', outside)
+      button.textContent = again
+      return
+    }
+    reset()
+    button.disabled = true
+    const { ok, error } = await action()
+    button.disabled = false
+    if (ok) return done()
+    button.after(el('span', { role: 'alert', className: 'small' }, error ?? '하지 못했습니다. 잠시 뒤에 다시 해 주세요.'))
+  }
+  return button
+}
