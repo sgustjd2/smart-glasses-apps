@@ -1,0 +1,445 @@
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import test, { after, before, beforeEach } from 'node:test'
+import { getPlatformProxy } from 'wrangler'
+import worker, { safeBack, type Env } from '../server/worker.ts'
+import type { Mine, Published, Review, State } from '../src/state.ts'
+
+const LOCAL = 'http://127.0.0.1:5503'
+const SITE = 'https://gallery.example'
+const GITHUB = { GITHUB_CLIENT_ID: 'id', GITHUB_CLIENT_SECRET: 'secret' }
+const folder = mkdtempSync(join(tmpdir(), 'app-gallery-'))
+const realFetch = globalThis.fetch
+let proxy: Awaited<ReturnType<typeof getPlatformProxy>>
+let base: Env
+let allowed = true
+
+before(async () => {
+  execFileSync('npx', ['wrangler', 'd1', 'migrations', 'apply', 'DB', '--local', '--persist-to', folder], { stdio: 'pipe', env: { ...process.env, CI: '1' } })
+  proxy = await getPlatformProxy({ persist: { path: join(folder, 'v3') } })
+  base = { DB: proxy.env.DB as D1Database, LIMIT: { limit: async () => ({ success: allowed }) } }
+})
+after(async () => {
+  await proxy?.dispose()
+  rmSync(folder, { recursive: true, force: true })
+})
+beforeEach(async () => {
+  allowed = true
+  globalThis.fetch = realFetch
+  await base.DB.batch(['favorites', 'downloads', 'sessions', 'submissions', 'published', 'users', 'counts'].map((table) => base.DB.prepare(`DELETE FROM ${table}`)))
+})
+
+/** 쿠키를 기억하는 브라우저 하나 */
+function browser(origin = LOCAL, extra: Partial<Env> = { DEV_LOGIN: '1' }) {
+  const jar = new Map<string, string>()
+  const send = async (method: string, path: string, headers: Record<string, string> = method === 'GET' ? {} : { Origin: origin }, body?: unknown) => {
+    const cookie = [...jar].map(([name, value]) => `${name}=${value}`).join('; ')
+    const response = await worker.fetch(new Request(origin + path, { method, body: body === undefined ? undefined : JSON.stringify(body), headers: { ...headers, ...(cookie && { Cookie: cookie }) } }), { ...base, ...extra })
+    for (const line of response.headers.getSetCookie()) {
+      const [, name, value] = /^([^=]+)=([^;]*)/.exec(line)!
+      if (line.includes('Max-Age=0')) jar.delete(name)
+      else jar.set(name, value)
+    }
+    return response
+  }
+  const state = async () => (await (await send('GET', '/api/state')).json()) as State
+  const write = (method: string, path: string, body: unknown) => send(method, path, { Origin: origin }, body)
+  const read = async <T>(path: string) => (await (await send('GET', path)).json()) as T
+  return { jar, send, state, write, read }
+}
+
+function fakeGithub(user: unknown = { id: 7, login: 'someone' }) {
+  const calls: { url: string; init: RequestInit }[] = []
+  globalThis.fetch = async (input, init = {}) => {
+    calls.push({ url: String(input), init })
+    return Response.json(String(input).endsWith('/access_token') ? { access_token: 'token-value' } : user)
+  }
+  return calls
+}
+
+async function start(page: ReturnType<typeof browser>, back = '/app?id=checklist') {
+  const target = new URL((await page.send('GET', `/api/login?back=${encodeURIComponent(back)}`)).headers.get('Location')!)
+  return target.searchParams
+}
+
+test('처음에는 로그인하지 않았고 수가 없다', async () => {
+  assert.deepEqual(await browser().state(), { me: null, login: 'test', favorites: [], counts: {}, pending: 0 })
+})
+
+test('시험 계정은 켰을 때 127.0.0.1에서만 된다', async () => {
+  const open = async (origin: string, env: Partial<Env>) => (await browser(origin, env).send('GET', '/api/login')).status
+  assert.equal(await open(LOCAL, { DEV_LOGIN: '1' }), 302)
+  assert.equal(await open(LOCAL, {}), 404)
+  for (const origin of [SITE, 'http://localhost:5503', 'http://127.0.0.1.evil.example', 'http://192.168.0.2:5503']) assert.equal(await open(origin, { DEV_LOGIN: '1' }), 404, origin)
+  assert.equal((await browser(SITE, { DEV_LOGIN: '1', GITHUB_CLIENT_ID: 'id' }).state()).login, null)
+})
+
+test('즐겨찾기를 넣고 빼고, 두 번 해도 한 번만 센다', async () => {
+  const page = browser()
+  assert.equal((await page.send('PUT', '/api/favorites/checklist')).status, 401)
+  await page.send('GET', '/api/login')
+  for (let i = 0; i < 2; i++) assert.equal((await page.send('PUT', '/api/favorites/checklist')).status, 204)
+  await base.DB.batch([base.DB.prepare("INSERT INTO users VALUES (9, 'other')"), base.DB.prepare("INSERT INTO favorites VALUES (9, 'checklist')")])
+  let state = await page.state()
+  assert.deepEqual(state.favorites, ['checklist'])
+  assert.equal(state.counts.checklist.favorites, 2)
+  for (let i = 0; i < 2; i++) await page.send('DELETE', '/api/favorites/checklist')
+  state = await page.state()
+  assert.deepEqual(state.favorites, [])
+  assert.equal(state.counts.checklist.favorites, 1)
+})
+
+test('받기는 브라우저마다 앱 하나에 한 번만 세고 계정과 잇지 않는다', async () => {
+  const page = browser()
+  for (let i = 0; i < 3; i++) assert.equal((await page.send('POST', '/api/downloads/checklist')).status, 204)
+  await page.send('POST', '/api/downloads/bus-arrival')
+  await browser().send('POST', '/api/downloads/checklist')
+  const { counts } = await page.state()
+  assert.equal(counts.checklist.downloads, 2)
+  assert.equal(counts['bus-arrival'].downloads, 1)
+  assert.equal((await page.send('POST', '/api/downloads/home-appliances')).status, 404)
+})
+
+test('다른 사이트, 없는 앱, 잦은 요청은 받지 않는다', async () => {
+  const page = browser()
+  await page.send('GET', '/api/login')
+  for (const headers of [{}, { Origin: 'https://evil.example' }, { Origin: 'null' }] as Record<string, string>[]) {
+    for (const [method, path] of [['PUT', '/api/favorites/checklist'], ['POST', '/api/downloads/checklist'], ['POST', '/api/logout']]) {
+      assert.equal((await page.send(method, path, headers)).status, 403)
+    }
+  }
+  assert.equal((await page.send('PUT', '/api/favorites/nope')).status, 404)
+  assert.equal((await page.send('POST', '/api/favorites/checklist')).status, 404)
+  allowed = false
+  assert.equal((await page.send('PUT', '/api/favorites/checklist')).status, 429)
+  assert.deepEqual((await page.state()).counts, {})
+})
+
+test('로그아웃하거나 기한이 지나면 로그인이 풀린다', async () => {
+  const page = browser()
+  await page.send('GET', '/api/login')
+  const old = page.jar.get('session')!
+  assert.equal((await page.state()).me?.login, 'test-maker')
+  await page.send('POST', '/api/logout')
+  page.jar.set('session', old)
+  assert.equal((await page.state()).me, null)
+  await page.send('GET', '/api/login')
+  await base.DB.prepare('UPDATE sessions SET expires_at = 1').run()
+  assert.equal((await page.state()).me, null)
+})
+
+test('GitHub로 로그인하고 보던 화면으로 돌아간다', async () => {
+  const calls = fakeGithub()
+  const page = browser(SITE, GITHUB)
+  const sent = await start(page, '/app.html?id=checklist')
+  assert.equal(sent.get('redirect_uri'), `${SITE}/api/callback`)
+  assert.equal(sent.get('code_challenge_method'), 'S256')
+  assert.equal(sent.has('scope'), false)
+  const response = await page.send('GET', `/api/callback?code=abc&state=${sent.get('state')}`)
+  assert.equal(response.headers.get('Location'), '/app.html?id=checklist')
+  assert.deepEqual([...page.jar.keys()], ['__Host-session'])
+  assert.match(response.headers.getSetCookie()[0], /Path=\/; HttpOnly; SameSite=Lax; .*Secure/)
+  assert.equal((await page.state()).me?.login, 'someone')
+
+  const verifier = (calls[0].init.body as URLSearchParams).get('code_verifier')!
+  const hash = Buffer.from(await crypto.subtle.digest('SHA-256', Buffer.from(verifier))).toString('base64url')
+  assert.equal(hash, sent.get('code_challenge'))
+  assert.ok(new Headers(calls[1].init.headers).get('User-Agent'))
+  // 토큰과 쿠키 값은 저장하지 않는다.
+  const { results } = await base.DB.prepare('SELECT * FROM users, sessions').all()
+  assert.ok(!JSON.stringify(results).includes('token-value') && !JSON.stringify(results).includes(page.jar.get('__Host-session')!))
+})
+
+test('취소하면 조용히 돌아가고, 실패하면 알린다', async () => {
+  const calls = fakeGithub({ message: 'Bad credentials' })
+  const page = browser(SITE, GITHUB)
+  let sent = await start(page)
+  const denied = await page.send('GET', `/api/callback?error=access_denied&state=${sent.get('state')}`)
+  assert.equal(denied.headers.get('Location'), '/app?id=checklist')
+  assert.equal(page.jar.size, 0)
+
+  // state가 다르면 실패하지만, 다른 탭에서 시작한 로그인은 그대로 된다.
+  sent = await start(page)
+  assert.equal((await page.send('GET', '/api/callback?code=abc&state=wrong')).headers.get('Location'), '/?login=failed')
+  assert.equal(calls.length, 0)
+  const callback = `/api/callback?code=abc&state=${sent.get('state')}`
+  assert.equal((await page.send('GET', callback)).headers.get('Location'), '/app?id=checklist&login=failed')
+  assert.equal(calls.length, 2)
+
+  for (const answer of [() => { throw new Error('offline') }, () => new Response('', { status: 500 }), () => Response.json({ error: 'bad_verification_code' })]) {
+    globalThis.fetch = async () => answer()
+    sent = await start(page)
+    assert.equal((await page.send('GET', `/api/callback?code=abc&state=${sent.get('state')}`)).headers.get('Location'), '/app?id=checklist&login=failed')
+  }
+  assert.equal((await page.state()).me, null)
+  allowed = false
+  assert.equal((await page.send('GET', '/api/login?back=/app')).headers.get('Location'), '/app?login=failed')
+})
+
+test('로그인 뒤 다른 사이트로 보내지 않는다', () => {
+  for (const back of [null, '', '//evil.example', '/\\evil.example', 'https://evil.example/', 'javascript:alert(1)', '/.//evil.example', '/api/login', `${SITE}//evil.example`]) assert.equal(safeBack(back, SITE), '/', String(back))
+  assert.equal(safeBack('/app?id=checklist&install=kit', SITE), '/app?id=checklist&install=kit')
+})
+
+// 앱 올리기와 승인
+
+const chunk = (type: string, data: Buffer) => {
+  const length = Buffer.alloc(4)
+  length.writeUInt32BE(data.length)
+  return Buffer.concat([length, Buffer.from(type), data, Buffer.alloc(4)])
+}
+/** 조각의 모양만 맞춘 PNG */
+function png(width: number, height: number, size = 100, extra = Buffer.alloc(0), tail = Buffer.alloc(0)) {
+  const header = Buffer.alloc(13)
+  header.writeUInt32BE(width)
+  header.writeUInt32BE(height, 4)
+  return Buffer.concat([Buffer.from('\x89PNG\r\n\x1a\n', 'latin1'), chunk('IHDR', header), extra, chunk('IDAT', Buffer.alloc(size)), chunk('IEND', Buffer.alloc(0)), tail]).toString('base64')
+}
+
+const DRAFT = {
+  name: '걸음 수', summary: '오늘 걸은 수를 봅니다', category: '외출·모임', version: '0.1.0', source: 'https://github.com/test-maker/steps',
+  screen: { text: '5200걸음', crop: { x: 10, y: 10, w: 100, h: 40 } },
+  real: false, checked: ['시뮬레이터'], unchecked: [], caution: '', controls: [['두 번 누르기', '종료']], usage: ['앱을 엽니다'],
+  installs: [{ kind: 'laptop', needs: ['노트북'], steps: ['켭니다'], url: 'https://github.com/test-maker/steps/releases/tag/v0.1.0' }],
+  troubles: [], privacy: ['저장하지 않습니다'],
+}
+const form = (change = {}, images = {}) => ({ data: { ...DRAFT, ...change }, glasses: png(576, 288), phone: png(750, 1520), ...images })
+
+async function people() {
+  const [maker, admin, guest] = [browser(), browser(), browser()]
+  await maker.send('GET', '/api/login')
+  await admin.send('GET', '/api/login?as=admin')
+  return { maker, admin, guest }
+}
+
+/** 시험 계정이 아닌 다른 사람으로 로그인한 브라우저 */
+async function stranger() {
+  await base.DB.prepare("INSERT INTO users VALUES (9, 'other')").run()
+  const page = browser()
+  await page.send('GET', '/api/login')
+  await base.DB.prepare('UPDATE sessions SET user_id = 9 WHERE rowid = (SELECT MAX(rowid) FROM sessions)').run()
+  assert.equal((await page.state()).me?.login, 'other')
+  return page
+}
+
+async function submitted(maker: ReturnType<typeof browser>, body: unknown = form()) {
+  const response = await maker.write('POST', '/api/submissions', body)
+  assert.equal(response.status, 201)
+  return ((await response.json()) as { id: string }).id
+}
+const review = async (admin: ReturnType<typeof browser>, id: string) => (await admin.read<Review[]>('/api/review')).find((item) => item.id === id)!
+
+test('올리기 → 돌려받기 → 고치기 → 승인 → 공개', async () => {
+  const { maker, admin, guest } = await people()
+  const id = await submitted(maker)
+  assert.deepEqual(await guest.read('/api/apps'), [])
+  assert.equal((await admin.state()).pending, 1)
+  assert.equal((await maker.state()).pending, 0)
+  const first = await review(admin, id)
+  assert.equal((await admin.write('POST', `/api/review/${id}`, { rev: first.rev, approve: false, reason: ' ' })).status, 400)
+  assert.equal((await admin.write('POST', `/api/review/${id}`, { rev: first.rev, approve: false, reason: '사용법을 더 적어 주세요' })).status, 204)
+  assert.equal((await maker.read<Mine>('/api/mine')).submissions[0].reason, '사용법을 더 적어 주세요')
+  assert.deepEqual(await admin.read('/api/review'), [])
+
+  assert.equal((await maker.write('PUT', `/api/submissions/${id}`, form({ usage: ['앱을 엽니다', '걷습니다'] }))).status, 201)
+  assert.equal((await admin.write('POST', `/api/review/${id}`, { rev: (await review(admin, id)).rev, approve: true })).status, 204)
+  const [app] = await guest.read<Published[]>('/api/apps')
+  assert.equal(app.login, 'test-maker')
+  assert.equal(app.data.usage.length, 2)
+  assert.equal((await guest.send('POST', `/api/downloads/${id}`)).status, 204)
+  assert.equal((await maker.send('PUT', `/api/favorites/${id}`)).status, 204)
+  assert.deepEqual((await guest.state()).counts[id], { favorites: 1, downloads: 1 })
+
+  // 공개된 뒤에 고치면 승인 전까지 예전 내용이 보인다.
+  await maker.write('PUT', `/api/submissions/${id}`, form({ name: '새 이름' }))
+  assert.equal((await guest.read<Published[]>('/api/apps'))[0].data.name, '걸음 수')
+  const change = await review(admin, id)
+  assert.equal(change.before?.name, '걸음 수')
+  assert.deepEqual(change.images, { glasses: false, phone: false })
+  await admin.write('POST', `/api/review/${id}`, { rev: change.rev, approve: true })
+  const after = await guest.read<Published[]>('/api/apps')
+  assert.deepEqual(after.map((item) => item.data.name), ['새 이름'])
+  assert.equal((await guest.state()).counts[id].favorites, 1)
+})
+
+test('관리자가 본 내용과 다르면 승인되지 않는다', async () => {
+  const { maker, admin, guest } = await people()
+  const id = await submitted(maker)
+  const { rev } = await review(admin, id)
+  await maker.write('PUT', `/api/submissions/${id}`, form({ name: '바꿔치기' }))
+  assert.equal((await admin.write('POST', `/api/review/${id}`, { rev, approve: true })).status, 409)
+  assert.equal((await admin.write('POST', `/api/review/${id}`, { rev, approve: false, reason: '이유' })).status, 409)
+  assert.deepEqual(await guest.read('/api/apps'), [])
+  const now = await review(admin, id)
+  await admin.write('POST', `/api/review/${id}`, { rev: now.rev, approve: true })
+  assert.equal((await admin.write('POST', `/api/review/${id}`, { rev: now.rev, approve: true })).status, 409)
+})
+
+test('남의 앱은 고치거나 보거나 내릴 수 없다', async () => {
+  const { maker, admin, guest } = await people()
+  const id = await submitted(maker)
+  const { rev } = await review(admin, id)
+  const other = await stranger()
+  const theirs = form({ source: 'https://github.com/other/steps', installs: [{ ...DRAFT.installs[0], url: 'https://github.com/other/steps/releases/tag/v1' }] })
+  const image = `/api/images/${id}/glasses?rev=${rev}`
+  for (const page of [other, guest]) {
+    assert.ok([401, 404].includes((await page.write('PUT', `/api/submissions/${id}`, theirs)).status))
+    assert.ok([401, 404].includes((await page.send('DELETE', `/api/submissions/${id}`)).status))
+    assert.equal((await page.send('GET', `${image}&draft`)).status, 404)
+    assert.ok([401, 403].includes((await page.send('GET', '/api/review')).status))
+    assert.ok([401, 403].includes((await page.write('POST', `/api/review/${id}`, { rev, approve: true })).status))
+  }
+  assert.deepEqual((await other.read<Mine>('/api/mine')).submissions, [])
+  assert.equal((await maker.write('POST', `/api/review/${id}`, { rev, approve: true })).status, 403)
+  for (const page of [maker, admin]) {
+    const response = await page.send('GET', `${image}&draft`)
+    assert.deepEqual([response.status, response.headers.get('Content-Type'), response.headers.get('Cache-Control')], [200, 'image/png', 'no-store'])
+  }
+  await admin.write('POST', `/api/review/${id}`, { rev, approve: true })
+  assert.equal((await guest.send('GET', image)).status, 200)
+  assert.equal((await other.send('DELETE', `/api/apps/${id}`)).status, 404)
+  assert.equal((await other.write('PUT', `/api/submissions/${id}`, theirs)).status, 404)
+  assert.equal((await maker.write('PUT', '/api/submissions/checklist', form())).status, 404)
+})
+
+test('ADMIN_ID가 없으면 아무도 관리자가 아니다', async () => {
+  fakeGithub()
+  const admin = async (extra: Partial<Env>) => {
+    const page = browser(SITE, { ...GITHUB, ...extra })
+    await page.send('GET', `/api/callback?code=abc&state=${(await start(page)).get('state')}`)
+    return (await page.state()).me?.admin
+  }
+  assert.equal(await admin({}), false)
+  assert.equal(await admin({ ADMIN_ID: '8' }), false)
+  assert.equal(await admin({ ADMIN_ID: '7' }), true)
+})
+
+test('맞지 않는 내용과 그림은 받지 않는다', async () => {
+  const { maker } = await people()
+  const kit = DRAFT.installs[0]
+  const wrong: [string | undefined, unknown][] = [
+    ['name', form({ name: ' \u200b ' })],
+    ['summary', form({ summary: '가'.repeat(61) })],
+    ['category', form({ category: '아무거나' })],
+    ['source', form({ source: 'https://github.com/other/steps' })],
+    ['source', form({ source: 'https://github.com.evil.example/test-maker/steps' })],
+    ['source', form({ source: 'https://github.com:444/test-maker/steps' })],
+    ['source', form({ source: 'https://test-maker@github.com/test-maker/steps' })],
+    ['install-laptop', form({ installs: [{ ...kit, url: 'https://evil.example/app.zip' }] })],
+    ['install-laptop', form({ installs: [{ ...kit, url: 'https://github.com/test-maker/steps/blob/main/x.zip' }] })],
+    ['install-qr', form({ installs: [{ ...kit, kind: 'qr', url: 'https://other.github.io/steps/' }] })],
+    ['installs', form({ installs: [] })],
+    ['installs', form({ installs: [kit, kit] })],
+    ['controls', form({ controls: [['아무 동작', '종료']] })],
+    ['glasses', form({ screen: { text: '글', crop: { x: 500, y: 0, w: 100, h: 10 } } })],
+    ['glasses', form({}, { glasses: png(575, 288) })],
+    ['glasses', form({}, { glasses: Buffer.from('<svg onload="alert(1)">'.repeat(9)).toString('base64') })],
+    ['glasses', form({}, { glasses: png(576, 288, 200_010) })],
+    ['glasses', form({}, { glasses: png(576, 288, 100, chunk('acTL', Buffer.alloc(8))) })],
+    ['glasses', form({}, { glasses: png(576, 288, 100, chunk('tEXt', Buffer.from('secret'))) })],
+    ['glasses', form({}, { glasses: png(576, 288, 100, undefined, Buffer.from('PK')) })],
+    ['glasses', form({}, { glasses: Buffer.from(png(576, 288), 'base64').subarray(0, 90).toString('base64') })],
+    ['name', form({ name: '\u3164\u2800' })],
+    ['phone', form({}, { phone: png(751, 1000) })],
+    ['name', { data: null, glasses: png(576, 288) }],
+  ]
+  for (const [field, body] of wrong) {
+    const response = await maker.write('POST', '/api/submissions', body)
+    const answer = (await response.json()) as { field?: string }
+    assert.equal(response.status, 400, field)
+    if ((body as { data: unknown }).data) assert.equal(answer.field, field)
+  }
+  assert.equal((await maker.write('POST', '/api/submissions', form({}, { phone: 'A'.repeat(900_000) }))).status, 413)
+  assert.equal((await maker.write('POST', '/api/submissions', null)).status, 400)
+  assert.deepEqual((await maker.read<Mine>('/api/mine')).submissions, [])
+})
+
+test('정해지지 않은 항목은 버리고 기다리는 앱은 5개까지 둔다', async () => {
+  const { maker } = await people()
+  const id = await submitted(maker, form({ author: 'someone', evil: 1, name: ' 걸음\n수\u202e ' }))
+  for (let i = 0; i < 4; i++) await submitted(maker)
+  const [first] = (await maker.read<Mine>('/api/mine')).submissions
+  assert.deepEqual([first.data.name, Object.keys(first.data).filter((key) => !(key in DRAFT))], ['걸음 수', []])
+  assert.equal((await maker.write('POST', '/api/submissions', form())).status, 409)
+  // 가득 차도 이미 올린 것은 고칠 수 있다.
+  assert.equal((await maker.write('PUT', `/api/submissions/${id}`, form())).status, 201)
+  assert.equal((await maker.send('DELETE', `/api/submissions/${id}`)).status, 204)
+  await submitted(maker)
+})
+
+test('앱을 내리거나 계정을 지우면 기록과 수도 지워진다', async () => {
+  const { maker, admin, guest } = await people()
+  const publish = async () => {
+    const id = await submitted(maker)
+    await admin.write('POST', `/api/review/${id}`, { rev: (await review(admin, id)).rev, approve: true })
+    await admin.send('PUT', `/api/favorites/${id}`)
+    await guest.send('POST', `/api/downloads/${id}`)
+    return id
+  }
+  const [mine, byAdmin] = [await publish(), await publish()]
+  assert.equal((await maker.send('DELETE', `/api/apps/${mine}`)).status, 204)
+  assert.equal((await admin.send('DELETE', `/api/apps/${byAdmin}`)).status, 204)
+  assert.deepEqual([await guest.read('/api/apps'), (await admin.state()).favorites, (await guest.state()).counts], [[], [], {}])
+
+  await publish()
+  await submitted(maker)
+  for (const page of [maker, admin]) await page.send('PUT', '/api/favorites/checklist')
+  assert.equal((await maker.send('DELETE', '/api/me')).status, 204)
+  assert.equal((await maker.state()).me, null)
+  assert.deepEqual((await guest.state()).counts, { checklist: { favorites: 1, downloads: 0 } })
+  for (const table of ['submissions', 'published', 'downloads']) assert.equal(await base.DB.prepare(`SELECT COUNT(*) AS n FROM ${table}`).first('n'), 0, table)
+})
+
+test('GitHub 아이디가 바뀌면 다시 승인받을 때까지 내려 둔다', async () => {
+  const { maker, admin, guest } = await people()
+  const approve = async (id: string) => (await admin.write('POST', `/api/review/${id}`, { rev: (await review(admin, id)).rev, approve: true })).status
+  const id = await submitted(maker)
+  await approve(id)
+  const rename = (login: string) => base.DB.prepare('UPDATE users SET login = ? WHERE id = -1').bind(login).run()
+  const shown = async () => (await guest.read<Published[]>('/api/apps')).length
+  await rename('Test-Maker')
+  assert.equal(await shown(), 1)
+  await rename('new-name')
+  assert.equal(await shown(), 0)
+  assert.equal((await guest.send('POST', `/api/downloads/${id}`)).status, 404)
+  assert.equal((await maker.read<Mine>('/api/mine')).apps[0].hidden, true)
+  const moved = form({ source: 'https://github.com/new-name/steps', installs: [{ ...DRAFT.installs[0], url: 'https://github.com/new-name/steps/releases/tag/v1' }] })
+  assert.equal((await maker.write('PUT', `/api/submissions/${id}`, form())).status, 400)
+  assert.equal((await maker.write('PUT', `/api/submissions/${id}`, moved)).status, 201)
+  // 검토하는 사이에 또 바뀌면 승인되지 않고 신청은 남는다.
+  await rename('other-name')
+  assert.equal(await approve(id), 409)
+  assert.equal((await maker.read<Mine>('/api/mine')).submissions.length, 1)
+  await rename('new-name')
+  assert.equal(await approve(id), 204)
+  assert.equal((await guest.read<Published[]>('/api/apps'))[0].login, 'new-name')
+})
+
+test('같은 아이디를 넘겨받은 사람이 로그인하면 예전 주인의 앱을 내린다', async () => {
+  const { maker, admin, guest } = await people()
+  const id = await submitted(maker)
+  await admin.write('POST', `/api/review/${id}`, { rev: (await review(admin, id)).rev, approve: true })
+  fakeGithub({ id: 77, login: 'Test-maker' })
+  const next = browser(SITE, GITHUB)
+  await next.send('GET', `/api/callback?code=abc&state=${(await start(next)).get('state')}`)
+  assert.deepEqual(await guest.read('/api/apps'), [])
+  assert.deepEqual((await next.read<Mine>('/api/mine')).apps, [])
+  assert.equal((await maker.state()).me, null)
+})
+
+test('다시 보낸 신청은 하나로 남고, 고친 신청만 취소하면 공개본은 그대로다', async () => {
+  const { maker, admin, guest } = await people()
+  const body = { ...form(), key: 'same' }
+  const id = await submitted(maker, body)
+  assert.equal(await submitted(maker, body), id)
+  assert.equal((await maker.read<Mine>('/api/mine')).submissions.length, 1)
+  await admin.write('POST', `/api/review/${id}`, { rev: (await review(admin, id)).rev, approve: true })
+  await maker.write('PUT', `/api/submissions/${id}`, form({}, { glasses: png(576, 288, 200), phone: '' }))
+  assert.deepEqual((await review(admin, id)).images, { glasses: true, phone: true })
+  await maker.send('DELETE', `/api/submissions/${id}`)
+  const [app] = await guest.read<Published[]>('/api/apps')
+  assert.deepEqual([app.id, app.phone], [id, true])
+})
