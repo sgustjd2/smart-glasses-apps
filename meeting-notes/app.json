@@ -1,0 +1,17 @@
+{
+  "package_id": "com.hsmin.meetingnotes",
+  "edition": "202601",
+  "name": "회의 정리",
+  "version": "0.1.0",
+  "min_sdk_version": "0.0.16",
+  "entrypoint": "index.html",
+  "permissions": [
+    {
+      "name": "g2-microphone",
+      "desc": "회의를 녹음해 내 컴퓨터에서 요약합니다."
+    }
+  ],
+  "supported_languages": [
+    "ko"
+  ]
+}

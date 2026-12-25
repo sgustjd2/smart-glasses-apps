@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>더치페이 계산</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <p id="loading">불러오는 중입니다. Even 앱에서 열어야 합니다.</p>
+    <main id="app" hidden>
+      <h1>더치페이 계산</h1>
+      <p id="save-status" class="error" role="status"></p>
+      <p id="server" class="note" role="status"></p>
+      <section id="recent" hidden>
+        <p class="unit">최근 카드 결제</p>
+        <div id="payments"></div>
+      </section>
+      <label for="total">총 금액</label>
+      <input id="total" autocomplete="off" placeholder="84000 또는 8만4천원" enterkeyhint="done" />
+      <p id="total-error" class="error" role="status"></p>
+      <label for="people">인원 (계산한 사람 포함)</label>
+      <div id="people-row" class="row">
+        <button id="less" type="button" aria-label="한 명 줄이기">−</button>
+        <input id="people" inputmode="numeric" autocomplete="off" />
+        <button id="more" type="button" aria-label="한 명 늘리기">+</button>
+      </div>
+      <p id="unit-label" class="unit">맞출 단위</p>
+      <div id="units" class="row" role="group" aria-labelledby="unit-label"></div>
+
+      <section id="result" aria-live="polite" hidden>
+        <p id="each"></p>
+        <p id="payer"></p>
+        <p id="message" class="note"></p>
+        <button id="copy" type="button">카톡에 보낼 글 복사</button>
+        <p id="copy-status" class="note" role="status"></p>
+      </section>
+
+      <details>
+        <summary>처음 한 번: 카드 문자 자동으로 받기</summary>
+        <ol class="note">
+          <li>아이폰 단축어 앱의 자동화에서 메시지를 고르고, 메시지에 포함된 글을 '승인'으로 정합니다.</li>
+          <li>즉시 실행을 고릅니다.</li>
+          <li>동작에 'URL 콘텐츠 가져오기'를 넣고 아래 주소를 적습니다. 방법은 POST, 본문은 파일로 하고 '단축어 입력'의 내용을 넣습니다.</li>
+        </ol>
+        <p id="address"></p>
+      </details>
+
+      <h2>안경 조작</h2>
+      <dl>
+        <dt>위로 밀기</dt><dd>한 명 늘리기</dd>
+        <dt>아래로 밀기</dt><dd>한 명 줄이기</dd>
+        <dt>누르기</dt><dd>맞출 단위 바꾸기</dd>
+        <dt>두 번 누르기</dt><dd>종료</dd>
+      </dl>
+      <p class="note">안경 다리와 R1 반지의 조작이 같습니다. 단위에 맞추고 남는 돈은 계산한 사람이 냅니다.</p>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

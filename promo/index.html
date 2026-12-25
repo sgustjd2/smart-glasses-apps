@@ -1,0 +1,50 @@
+<!doctype html>
+<!-- 소개 그림의 틀. 주소 뒤에 ?앱이름을 붙이고 1600×900으로 찍는다. 글은 apps.js, 사진은 images에 있다 -->
+<html lang="ko">
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1600px; height: 900px; padding: 64px 80px; display: grid; grid-template-columns: 1fr 400px; gap: 80px; background: #0b0d0c; color: #f2f4f2; font-family: 'Apple SD Gothic Neo', system-ui, sans-serif; overflow: hidden; word-break: keep-all; }
+  body.wide { grid-template-columns: 1fr; }
+  .left { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+  h1 { font-size: 76px; line-height: 1.1; letter-spacing: -0.02em; }
+  .lead { margin-top: 14px; font-size: 32px; }
+  .en { margin-top: 6px; font-size: 25px; color: #b4bab5; }
+  .lens { height: 440px; border: 2px solid #2f3a32; border-radius: 48px; background: #000; display: grid; place-items: center; }
+  .keys { display: flex; gap: 48px; font-size: 28px; color: #b4bab5; white-space: nowrap; }
+  b { color: #3df05a; margin-right: 12px; }
+  .phone { align-self: center; height: 756px; border: 10px solid #2a2d2b; border-radius: 52px; overflow: hidden; background: #232323; padding-top: 24px; }
+  .phone.light { background: #f3f5f3; }
+  .phone img { display: block; width: 100%; }
+</style>
+<div class="left">
+  <div><h1></h1><p class="lead"></p><p class="en"></p></div>
+  <div class="lens"><canvas></canvas></div>
+  <p class="keys"></p>
+</div>
+<div class="phone"><img alt="" /></div>
+<script type="module">
+  import { APPS } from './apps.js'
+  const id = location.search.slice(1)
+  const [name, lead, en, keys] = APPS[id]
+  const $ = (s) => document.querySelector(s)
+  $('h1').textContent = name; $('.lead').textContent = lead; $('.en').textContent = en
+  for (const [key, what] of keys) { const s = document.createElement('span'), b = document.createElement('b'); b.textContent = key; s.append(b, what); $('.keys').append(s) }
+  const phone = $('.phone img')
+  phone.src = `images/${id}-phone.png`
+  await phone.decode().catch(() => { $('.phone').remove(); document.body.className = 'wide' })
+  if (id === 'lecture-feedback') $('.phone').classList.add('light')
+  // 안경 사진에서 글이 있는 곳만 잘라 가운데에 크게 놓는다.
+  const img = new Image(); img.src = `images/${id}-glasses.png`; await img.decode()
+  const c = $('canvas'), x = c.getContext('2d', { willReadFrequently: true })
+  c.width = img.width; c.height = img.height; x.drawImage(img, 0, 0)
+  const d = x.getImageData(0, 0, c.width, c.height).data
+  let l = c.width, r = 0, t = c.height, b = 0
+  for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 40 && d[i + 1] > 40) { const px = (i / 4) % c.width, py = Math.floor(i / 4 / c.width); l = Math.min(l, px); r = Math.max(r, px + 1); t = Math.min(t, py); b = Math.max(b, py + 1) }
+  c.width = r - l; c.height = b - t; x.drawImage(img, -l, -t)
+  const scale = Math.min(2, ($('.lens').clientWidth - 96) / c.width, 380 / c.height)
+  c.style.width = `${c.width * scale}px`
+  if (scale === 2) c.style.imageRendering = 'pixelated'
+  document.body.dataset.ready = '1'
+</script>
+</html>

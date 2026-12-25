@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>회의 정리</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <p id="loading">불러오는 중입니다. Even 앱에서 열어야 합니다.</p>
+    <main id="app" hidden>
+      <div id="home">
+        <h1>회의 정리</h1>
+        <p id="save-status" class="error" role="status"></p>
+        <p id="server" class="error" role="status"></p>
+
+        <section id="now" hidden>
+          <p id="now-status" class="note"></p>
+          <p id="now-body"></p>
+          <p id="now-hint" class="error"></p>
+          <button id="end" class="primary" type="button">회의 끝내기</button>
+        </section>
+
+        <section id="ready">
+          <button id="begin" class="primary" type="button">회의 시작</button>
+          <p class="note">안경이나 반지를 눌러도 시작합니다. 시작하면 녹음합니다. <strong>먼저 참석자에게 녹음한다고 알리고 동의를 받으세요.</strong></p>
+          <label for="agenda">안건 (적지 않아도 됩니다)</label>
+          <textarea id="agenda" rows="4" autocomplete="off" placeholder="강의 일정 10분&#10;예산 5분"></textarea>
+          <p id="agenda-status" class="note" role="status"></p>
+        </section>
+
+        <h2>지난 회의</h2>
+        <p id="none" class="note">아직 없습니다. 회의를 끝내면 요약이 저절로 나옵니다.</p>
+        <ul id="meetings"></ul>
+
+        <h2>안경 조작</h2>
+        <dl>
+          <dt>누르기</dt><dd>회의 시작, 회의 중에는 중요 표시</dd>
+          <dt>아래로 밀기</dt><dd>다음 안건, 마지막 안건 뒤에는 끝내기</dd>
+          <dt>위로 밀기</dt><dd>앞의 안건</dd>
+          <dt>두 번 누르기</dt><dd>앱 종료</dd>
+        </dl>
+        <p class="note">안경 다리와 R1 반지의 조작이 같습니다. 녹음하는 동안 폰 화면을 켜 두세요.</p>
+      </div>
+
+      <div id="detail" hidden>
+        <h1 id="detail-title"></h1>
+        <p id="detail-date" class="note"></p>
+        <p id="detail-status" role="status"></p>
+        <div id="done">
+          <label for="summary">요약 (고칠 수 있습니다)</label>
+          <textarea id="summary" rows="16"></textarea>
+          <button id="copy" class="primary" type="button">복사</button>
+          <button id="save" class="wide" type="button">고친 내용 저장</button>
+        </div>
+        <button id="retry" class="wide" type="button">다시 정리하기</button>
+        <details id="script-box" hidden>
+          <summary>받아쓴 글</summary>
+          <p id="script" class="note"></p>
+        </details>
+        <button id="remove" class="wide" type="button">이 회의 지우기</button>
+        <button id="back" class="wide" type="button">돌아가기</button>
+      </div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

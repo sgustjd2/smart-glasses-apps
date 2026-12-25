@@ -1,0 +1,16 @@
+{
+  "package_id": "com.hsmin.busarrival",
+  "edition": "202601",
+  "name": "버스 도착",
+  "version": "0.1.0",
+  "min_sdk_version": "0.0.16",
+  "entrypoint": "index.html",
+  "permissions": [
+    {
+      "name": "network",
+      "desc": "서울 버스 정류장과 도착 정보를 받아 옵니다.",
+      "whitelist": ["https://bus-arrival.example.com"]
+    }
+  ],
+  "supported_languages": ["ko"]
+}

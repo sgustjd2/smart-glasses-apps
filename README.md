@@ -17,6 +17,11 @@ Even Realities 스마트 안경에서 쓰는 앱을 한곳에서 관리합니다
 | [여행 일정](trip-plan/) | 붙여넣은 한국어 여행 일정에서 지금 할 일과 다음 일정을 시간에 맞춰 보여 줌 | G2 | 시뮬레이터 확인 완료 |
 | [챙길 것 확인](checklist/) | 장볼 것이나 출장 짐을 폰에 정리해 두고 하나씩 보며 챙김으로 표시. 가격을 적으면 담은 금액과 예산도 보여 줌 | G2 | 시뮬레이터 확인 완료 |
 | [따라 부르기](sing-along/) | 콘서트에서 부를 노래의 가사를 폰에 넣어 두고 한 소절씩 봄. 미리 맞춘 박자로 저절로 넘길 수도 있음 | G2 | 시뮬레이터 확인 완료 |
+| [오늘의 단어](daily-words/) | 일본어와 영어 단어를 하나씩 외움. 단어는 내 컴퓨터의 AI가 만듦 | G2 | 시뮬레이터 확인 완료 |
+| [회의 정리](meeting-notes/) | 회의를 녹음하고 내 컴퓨터가 정한 것과 할 일을 요약. Apple 칩이 들어간 맥 필요 | G2 | 시뮬레이터와 합성 음성으로만 확인 |
+| [택배 위치](parcel-track/) | 아이폰 단축어가 넘긴 택배 문자를 읽어 오는 택배를 보여 줌 | G2 | 시험 문자로만 확인 |
+| [더치페이 계산](split-bill/) | 카드 승인 문자의 금액을 사람 수로 나눔 | G2 | 시험 문자로만 확인 |
+| [버스 도착](bus-arrival/) | 서울 정류장의 버스 도착 시간을 봄. 각자 받은 무료 인증키 필요 | G2 | 가상 데이터로만 확인 |
 | [가전 리모컨](home-appliances/) | LG 가전의 상태를 보고 일부를 켜고 끔. 직접 서버를 운영하는 개발자용이며 개인 용도로만 사용 | G2 | 가상 데이터로만 확인 |
 
 실제 안경에서는 아직 확인하지 않았습니다.
@@ -35,6 +40,8 @@ Even Realities 스마트 안경에서 쓰는 앱을 한곳에서 관리합니다
 강의 반응판은 설치하지 않고 노트북에서 켭니다. [강의 반응판 시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/lecture-feedback-v0.1.0)을 받아 [강의 당일 순서](lecture-feedback/README.md#강의-당일-순서)를 따라 하세요. 노트북에 Node.js가 필요합니다.
 
 발표 리모컨도 노트북에서 켭니다. [발표 리모컨 시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/slide-remote-v0.1.0)을 받아 [사용법](slide-remote/README.md#처음-한-번)을 따라 하세요. 노트북에 Node.js가 필요합니다.
+
+오늘의 단어, 회의 정리, 택배 위치, 더치페이 계산, 버스 도착은 각자 자기 컴퓨터에서 켭니다. [내 안경 앱 시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/home-kit-v0.1.0)을 받아 [사용법](home-kit/README.md)을 따라 하세요. 위의 강의 타이머 같은 앱 8개도 함께 들어 있습니다. 컴퓨터에 Node.js와 Tailscale이 필요합니다.
 
 ### 개발자
 

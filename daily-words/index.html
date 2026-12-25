@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>오늘의 단어</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <p id="loading">불러오는 중입니다. Even 앱에서 열어야 합니다.</p>
+    <main id="app" hidden>
+      <h1>오늘의 단어</h1>
+      <p id="save-status" class="error" role="status"></p>
+      <p id="trouble" class="error" role="status"></p>
+      <section id="now-box">
+        <p id="count" class="note"></p>
+        <p id="now"></p>
+      </section>
+
+      <p id="lang-label" class="unit">배울 언어</p>
+      <div id="langs" class="row" role="group" aria-labelledby="lang-label"></div>
+
+      <h2>배운 단어</h2>
+      <p class="note">단어는 내 컴퓨터의 AI가 만들고 검사하지만 틀릴 수 있습니다. 이상한 단어는 빼세요. 다시 나오지 않습니다.</p>
+      <p id="none" class="note">아직 없습니다. 안경에서 단어를 보면 여기에 모입니다.</p>
+      <ul id="words"></ul>
+
+      <h2>안경 조작</h2>
+      <dl>
+        <dt>누르기</dt><dd>뜻 보기, 뜻을 본 뒤에는 외움</dd>
+        <dt>아래로 밀기</dt><dd>뜻 보기, 뜻을 본 뒤에는 다시 보기</dd>
+        <dt>위로 밀기</dt><dd>방금 한 것 되돌리기</dd>
+        <dt>두 번 누르기</dt><dd>종료</dd>
+      </dl>
+      <p class="note">안경 다리와 R1 반지의 조작이 같습니다. 새 단어는 하루 10개씩 나옵니다.</p>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

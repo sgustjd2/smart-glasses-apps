@@ -1,0 +1,44 @@
+// 안경에 띄울 글을 만든다.
+import { kanaToHangul } from './kana.ts'
+import { current, type State } from './study.ts'
+import { oneLine } from './text.ts'
+import { hiragana, LANGS, type Word } from './words.ts'
+
+/** 위에서부터 남은 수, 단어, 안내. hintBright면 안내도 밝게 한다 */
+export type GlassesView = { status: string; body: string; hint: string; hintBright: boolean }
+
+/** 이 가나만 남으면 조사로 읽히므로 낱말의 소리를 따로 적는다 */
+const NOT_PARTICLE: Record<string, string> = { は: '하', へ: '헤', では: '데하', には: '니하', とは: '토하' }
+
+/** 한자와 가나가 만나는 곳에서 읽기를 나눈다. '思う'의 う나 '受け入れる'의 い는 앞 소리를 늘이는 것이 아니다 */
+function pieces(word: string, reading: string): string[] {
+  const runs = word.match(/[\p{Script=Han}々]+|[^\p{Script=Han}々]+/gu) ?? []
+  const pattern = runs.map((r) => (/[\p{Script=Han}々]/u.test(r) ? '(.+?)' : `(${hiragana(r)})`)).join('')
+  const parts = reading.match(new RegExp(`^${pattern}$`))?.slice(1) ?? [reading]
+  return parts.reduce<string[]>((out, part) => {
+    if (out.length && !/^[あいうえお]/.test(part)) out[out.length - 1] += part
+    else out.push(part)
+    return out
+  }, [])
+}
+
+/** 일본어 읽기와 한글 발음 */
+export function soundOf({ word, reading }: Word): string {
+  const sounds = reading ? pieces(word, reading).map((p) => NOT_PARTICLE[p] ?? kanaToHangul(p)) : []
+  const hangul = sounds.every((x) => x !== null) ? sounds.join('') : ''
+  return [reading === word ? '' : reading, hangul].filter(Boolean).join(' · ')
+}
+
+/** trouble 서버에서 단어를 받지 못한 까닭 */
+export function glassesView(s: State, making: boolean, trouble: string): GlassesView {
+  const card = current(s)
+  if (!card) {
+    const left = s.cards.some((c) => s.langs.includes(c.word.lang))
+    if (left) return { status: '오늘의 단어', body: `오늘 볼 단어를 다 봤습니다\n외운 단어 ${s.done}개`, hint: ' ', hintBright: false }
+    return { status: '오늘의 단어', body: trouble || (making ? '컴퓨터가 단어를 만드는 중입니다\n2분쯤 걸립니다' : '단어를 받는 중입니다'), hint: ' ', hintBright: false }
+  }
+  const w = card.word
+  const status = oneLine(`${LANGS[w.lang]} · ${card.born === null ? '새 단어' : '복습'} · ${s.queue.length}개 남음`)
+  if (!s.open) return { status, body: oneLine(w.word), hint: '누르면 뜻', hintBright: false }
+  return { status, body: [[w.word, soundOf(w)].filter(Boolean).join(' '), w.meaning, w.example, w.translation].map(oneLine).join('\n'), hint: '누르면 외움 · 아래로 밀면 다시', hintBright: false }
+}

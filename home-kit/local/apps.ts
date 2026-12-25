@@ -1,0 +1,21 @@
+// 묶음에 든 앱. port는 이 컴퓨터 안의 포트, https는 폰에서 여는 Tailscale 주소의 포트다.
+export type Need = 'ollama' | 'speech' | 'buskey' | 'sms'
+export type App = { id: string; name: string; what: string; port: number; https: number; needs: Need[] }
+
+export const APPS: App[] = [
+  { id: 'daily-words', name: '오늘의 단어', what: '일본어와 영어 단어를 하나씩 외웁니다', port: 5375, https: 8449, needs: ['ollama'] },
+  { id: 'meeting-notes', name: '회의 정리', what: '회의를 녹음하고 정한 것과 할 일을 요약합니다', port: 5365, https: 8448, needs: ['speech', 'ollama'] },
+  { id: 'parcel-track', name: '택배 위치', what: '택배 문자를 읽어 오는 택배를 보여 줍니다', port: 5355, https: 8446, needs: ['sms'] },
+  { id: 'split-bill', name: '더치페이 계산', what: '카드 문자의 금액을 사람 수로 나눕니다', port: 5345, https: 8447, needs: ['sms'] },
+  { id: 'bus-arrival', name: '버스 도착', what: '서울 정류장의 버스가 언제 오는지 봅니다', port: 5335, https: 8445, needs: ['buskey'] },
+  { id: 'lecture-timer', name: '강의 타이머', what: '남은 시간과 강의 진도를 봅니다', port: 5401, https: 8451, needs: [] },
+  { id: 'lecture-prompter', name: '강의 프롬프터', what: '말하는 속도에 맞춰 대본을 넘깁니다', port: 5402, https: 8452, needs: [] },
+  { id: 'speak-abroad', name: '내 말 통역', what: '일본어와 영어 문장을 한글 발음으로 봅니다', port: 5403, https: 8453, needs: [] },
+  { id: 'cooking-guide', name: '요리 도우미', what: '레시피를 한 단계씩 보고 타이머를 켭니다', port: 5404, https: 8454, needs: [] },
+  { id: 'shopping-list', name: '장보기 계산', what: '담은 상품의 합계를 봅니다', port: 5405, https: 8455, needs: [] },
+  { id: 'trip-plan', name: '여행 일정', what: '지금 할 일과 다음 일정을 봅니다', port: 5406, https: 8456, needs: [] },
+  { id: 'checklist', name: '챙길 것 확인', what: '짐과 장볼 것을 하나씩 확인합니다', port: 5407, https: 8457, needs: [] },
+  { id: 'sing-along', name: '따라 부르기', what: '노래 가사를 한 소절씩 봅니다', port: 5408, https: 8458, needs: [] },
+]
+/** 안내 화면의 포트. 이 컴퓨터에서만 열린다 */
+export const HOME_PORT = 5400
