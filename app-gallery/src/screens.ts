@@ -90,4 +90,8 @@ export const SCREENS: Record<string, Screen> = {
     text: '1/4 · 19:24 기준\n시청역 1번 출구\n자전거 7대 · 9m\n밀면 다른 대여소',
     crop: { x: 4, y: 153, w: 136, h: 124 },
   },
+  'rain-alert': {
+    text: '비 알림 · 19:38 기준\n21시쯤부터 비\n지금 3도 · 강수 확률 최대 60%\n우산 챙기세요\n밀면 시간별',
+    crop: { x: 4, y: 126, w: 246, h: 151 },
+  },
 }

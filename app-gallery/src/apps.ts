@@ -27,7 +27,7 @@ const kit = (needs: string[] = [], after: string[] = [], before: string[] = []):
   note: '내 컴퓨터를 켜 둔 동안 쓸 수 있습니다. 맥에서 켜지는 것까지만 확인했고, 윈도우와 실제 폰 연결은 확인하지 않았습니다.',
   needs: [GLASSES, '켜 둘 수 있는 컴퓨터와 Node.js 24 이상 (https://nodejs.org)', '컴퓨터와 폰에 같은 계정으로 로그인한 Tailscale (https://tailscale.com/download)', ...needs],
   steps: [
-    '위 링크에서 my-glasses-apps.zip을 받아 압축을 풉니다. 앱 19개가 함께 들어 있습니다.',
+    '위 링크에서 my-glasses-apps.zip을 받아 압축을 풉니다. 앱 20개가 함께 들어 있습니다.',
     'my-glasses-apps 폴더에서 맥은 start-mac.command, 윈도우는 start-windows.cmd를 두 번 누릅니다.',
     '실행이 막히면 맥은 시스템 설정 → 개인정보 보호 및 보안에서 그래도 열기, 윈도우는 추가 정보 → 실행을 누릅니다.',
     ...before,
@@ -37,7 +37,7 @@ const kit = (needs: string[] = [], after: string[] = [], before: string[] = []):
     ...after,
     '쓰는 동안 검은 창을 닫지 말고, 컴퓨터가 잠들지 않게 합니다.',
   ],
-  link: { label: '내 안경 앱 묶음 0.7.0 받는 곳', url: release('home-kit-v0.7.0') },
+  link: { label: '내 안경 앱 묶음 0.8.0 받는 곳', url: release('home-kit-v0.8.0') },
 })
 
 const BETA_TROUBLES: App['troubles'] = [
@@ -656,5 +656,28 @@ export const APPS: App[] = [
       ...KIT_TROUBLES,
     ],
     privacy: ['위치는 가까운 대여소를 찾을 때 내 컴퓨터까지만 보내고 저장하지 않습니다.', '내 컴퓨터는 서울시에서 전체 대여소 목록을 받아 옵니다. 서울시 서버가 https를 받지 않아 인증키는 암호화되지 않은 채 갑니다.'],
+  },
+  {
+    ...common('rain-alert'), updated: on('2026-12-28'),
+    name: '비 알림',
+    summary: '앞으로 비나 눈이 오는지 봅니다',
+    category: '외출·모임',
+    version: '0.1.0',
+    status: '시뮬레이터에서만 확인',
+    checked: [...SIM, 'Open-Meteo의 실제 예보'],
+    unchecked: [...REAL, '위치 받기(폰에서)', '예보가 얼마나 맞는지'],
+    caution: '이름은 "알림"이지만 먼저 알려 주지 않고, 켜서 보는 앱입니다. 예보는 기상청 발표와 다를 수 있습니다.',
+    controls: [['밀기', '요약과 시간별 예보 넘기기'], ['누르기', '바로 새로 고침'], ['두 번 누르기', '종료']],
+    usage: [
+      '앱을 열면 폰 위치로 앞으로 12시간의 비·눈 소식을 보여 줍니다. 적거나 고를 것은 없습니다.',
+      '안경을 밀면 앞으로 6시간의 기온, 강수 확률, 강수량을 봅니다.',
+      '한 시간에 0.1mm 이상이면 비가 온다고 봅니다. 그보다 적어도 강수 확률이 50% 이상이면 올 수도 있다고 알립니다.',
+    ],
+    installs: [kit()],
+    troubles: [
+      ['위치를 받지 못했다고 나와요', '폰에서 Even 앱의 위치 권한을 확인한 뒤 안경을 한 번 누르세요.'],
+      ...KIT_TROUBLES,
+    ],
+    privacy: ['위치는 1km쯤으로 줄여 내 컴퓨터를 거쳐 예보 서버(Open-Meteo)에 보내며 저장하지 않습니다.', '날씨 자료: https://open-meteo.com (CC BY 4.0). 무료 사용은 비상업 용도입니다.'],
   },
 ]
