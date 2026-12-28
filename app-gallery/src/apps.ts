@@ -27,7 +27,7 @@ const kit = (needs: string[] = [], after: string[] = [], before: string[] = []):
   note: '내 컴퓨터를 켜 둔 동안 쓸 수 있습니다. 맥에서 켜지는 것까지만 확인했고, 윈도우와 실제 폰 연결은 확인하지 않았습니다.',
   needs: [GLASSES, '켜 둘 수 있는 컴퓨터와 Node.js 24 이상 (https://nodejs.org)', '컴퓨터와 폰에 같은 계정으로 로그인한 Tailscale (https://tailscale.com/download)', ...needs],
   steps: [
-    '위 링크에서 my-glasses-apps.zip을 받아 압축을 풉니다. 앱 23개가 함께 들어 있습니다.',
+    '위 링크에서 my-glasses-apps.zip을 받아 압축을 풉니다. 앱 24개가 함께 들어 있습니다.',
     'my-glasses-apps 폴더에서 맥은 start-mac.command, 윈도우는 start-windows.cmd를 두 번 누릅니다.',
     '실행이 막히면 맥은 시스템 설정 → 개인정보 보호 및 보안에서 그래도 열기, 윈도우는 추가 정보 → 실행을 누릅니다.',
     ...before,
@@ -37,7 +37,7 @@ const kit = (needs: string[] = [], after: string[] = [], before: string[] = []):
     ...after,
     '쓰는 동안 검은 창을 닫지 말고, 컴퓨터가 잠들지 않게 합니다.',
   ],
-  link: { label: '내 안경 앱 묶음 0.11.0 받는 곳', url: release('home-kit-v0.11.0') },
+  link: { label: '내 안경 앱 묶음 0.12.0 받는 곳', url: release('home-kit-v0.12.0') },
 })
 
 const BETA_TROUBLES: App['troubles'] = [
@@ -748,5 +748,28 @@ export const APPS: App[] = [
       ...KIT_TROUBLES,
     ],
     privacy: ['위치는 폰 안에서만 쓰고 보내거나 저장하지 않습니다. 장소 자료는 앱에 들어 있습니다.', '장소 자료: https://www.openstreetmap.org/copyright (© OpenStreetMap contributors, ODbL)'],
+  },
+  {
+    ...common('reminders'), updated: on('2026-12-28'),
+    name: '미리 알림',
+    summary: '맥의 미리 알림에 남은 할 일을 보고 완료합니다',
+    category: '장보기·집안일',
+    version: '0.1.0',
+    status: '맥에서 읽기와 완료까지 확인',
+    checked: [...SIM, '맥의 실제 미리 알림 읽기와 완료'],
+    unchecked: [...REAL, '할 일이 많을 때 걸리는 시간'],
+    caution: '맥에서만 됩니다. 폰에서 여는 주소를 아는 Tailscale 기기는 할 일을 보고 완료할 수 있습니다.',
+    controls: [['밀기', '할 일 고르기. 완료를 물을 때는 취소'], ['누르기', '한 번 누르면 묻고, 다시 누르면 완료'], ['두 번 누르기', '종료']],
+    usage: [
+      '앱을 열면 끝내지 않은 할 일을 기한이 빠른 것부터 보여 줍니다. 적어야 하는 것은 없습니다.',
+      '폰 화면에서는 "완료"를 누른 뒤 "한 번 더"를 누릅니다.',
+      '완료를 되돌리려면 맥이나 폰의 미리 알림 앱에서 체크를 푸세요.',
+    ],
+    installs: [kit(['맥 (윈도우에서는 되지 않습니다)', '아이폰에서 적은 것을 보려면 맥과 아이폰에서 iCloud의 미리 알림 켜기'], ['목록을 처음 받을 때 맥이 접근을 물으면 허용합니다.'])],
+    troubles: [
+      ['"맥에서 미리 알림 접근을 허용해 주세요"가 나와요', '맥의 시스템 설정 > 개인정보 보호 및 보안 > 자동화에서 터미널의 "미리 알림"을 켜세요.'],
+      ...KIT_TROUBLES,
+    ],
+    privacy: ['할 일은 내 맥의 서버와 내 폰 사이에서만 오갑니다. 앱은 파일로 저장하지 않습니다.'],
   },
 ]
