@@ -32,7 +32,7 @@ function choices(box: string, name: string, options: [string, string, number?][]
     if (!label?.offsetWidth) return void pill.classList.remove('ready')
     // 옆으로 미는 줄에서는 고른 칸이 보이는 자리로 옮긴다. 화면은 움직이지 않는다.
     const hidden = label.offsetLeft < segment.scrollLeft || label.offsetLeft + label.offsetWidth > segment.scrollLeft + segment.clientWidth
-    if (hidden) segment.scrollLeft = label.offsetLeft - 4
+    if (hidden) segment.scrollLeft = label.offsetLeft - parseFloat(getComputedStyle(segment).paddingLeft)
     pill.style.width = `${label.offsetWidth}px`
     pill.style.height = `${label.offsetHeight}px`
     pill.style.transform = `translate(${label.offsetLeft}px, ${label.offsetTop}px)`

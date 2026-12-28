@@ -38,7 +38,9 @@ const MENU: [string, string][] = [['./', '앱'], ['ranking', '순위'], ['guide'
 /** 상단 메뉴와 아래 링크. 화면마다 같다. */
 function drawMenu() {
   const here = location.pathname.replace(/^\/|(index)?(\.html)?$/g, '')
-  const links = () => MENU.map(([href, label]) => el('a', { href, ariaCurrent: (href === './' ? '' : href) === here ? 'page' : null }, label))
+  // 앱 상세에서는 '앱'이 속한 곳이라고만 알린다. 좁은 화면의 아래 탭만 이것도 고른 모양으로 그린다.
+  const current = (path: string) => (path === here ? 'page' : path === '' && here === 'app' ? 'true' : null)
+  const links = () => MENU.map(([href, label]) => el('a', { href, ariaCurrent: current(href === './' ? '' : href) }, label))
   $('#account').before(el('nav', { className: 'menu', ariaLabel: '메뉴' }, ...links()))
   document.querySelector('footer')?.prepend(el('nav', { className: 'menu', ariaLabel: '아래 메뉴' }, ...links()))
 }
@@ -61,11 +63,15 @@ export function connect(draw: (state: State | null) => void) {
     if (!(await send('POST', 'logout')).ok) return drawAccount(last, logout, '로그아웃하지 못했습니다. 다시 눌러 주세요.')
     show({ ...last!, me: null, favorites: [], invites: {}, invited: 0, pending: 0, reports: 0, feedback: 0 })
   }
+  narrow.addEventListener('change', () => drawAccount(last, logout, ''))
   // 뒤로 와서 예전 화면이 그대로 나오면 다시 받는다.
   addEventListener('pageshow', (event) => event.persisted && load())
   read<State>('state').then((state) => show(state, loginFailed && !state?.me ? '로그인하지 못했습니다. 다시 해 주세요.' : ''))
   return load
 }
+
+/** 좁은 화면에서는 계정의 링크를 한 곳에 접어 둔다. */
+const narrow = matchMedia('(max-width: 767px)')
 
 function drawAccount(state: State | null, logout: () => void, message: string) {
   const nodes: (Node | false)[] = [message !== '' && el('span', { role: 'alert' }, message),]
@@ -73,12 +79,12 @@ function drawAccount(state: State | null, logout: () => void, message: string) {
     const todo = state.pending + state.reports + state.feedback + state.invited
     const out = el('button', { type: 'button', className: 'plain' }, '로그아웃')
     out.onclick = logout
-    nodes.push(
-      state.me.admin && el('a', { className: 'link', href: 'manage' }, todo ? `스토어 관리 (할 일 ${todo})` : '스토어 관리'),
-      el('a', { className: 'link', href: 'mine' }, '내 활동'),
-      el('span', {}, state.me.login),
-      out,
-    )
+    const manage = state.me.admin && el('a', { className: 'link', href: 'manage' }, todo ? `스토어 관리 (할 일 ${todo})` : '스토어 관리')
+    const mine = el('a', { className: 'link', href: 'mine' }, '내 활동')
+    if (narrow.matches) {
+      const name = state.me.admin && todo ? `${state.me.login} (${todo})` : state.me.login
+      nodes.push(el('details', { className: 'me' }, el('summary', {}, name), el('div', {}, ...[manage, mine, out].filter((node) => node !== false))))
+    } else nodes.push(manage, mine, el('span', {}, state.me.login), out)
   } else if (state?.login === 'github') nodes.push(loginLink('GitHub로 로그인', 'link'))
   else if (state?.login) nodes.push(loginLink('시험 계정으로 로그인', 'link'), loginLink('시험 관리자로 로그인', 'link', '&as=admin'))
   $('#account').replaceChildren(...nodes.filter((node) => node !== false))
