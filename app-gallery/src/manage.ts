@@ -3,7 +3,7 @@ import { imageUrl, loadShared, toEntry, type Entry } from './catalog.ts'
 import { detail } from './detail.ts'
 import { $, el } from './dom.ts'
 import { allUrls, type Draft } from './draft.ts'
-import { day, type Feedback, type LogEntry, type Members, type Member, type Report, type Review, type State } from './state.ts'
+import { day, type Feedback, type InviteRequest, type LogEntry, type Members, type Member, type Report, type Review, type State } from './state.ts'
 
 const NAMES: Record<keyof Draft, string> = {
   name: '이름', summary: '한 줄 소개', category: '분류', version: '버전', source: '소스 주소', screen: '안경 화면의 글과 자리', changes: '바뀐 점', real: '실제 안경에서 확인', checked: '확인한 것',
@@ -190,7 +190,25 @@ async function answers() {
   return [rows(items.map(answerRow), '받은 의견이 없습니다.')]
 }
 
-const TABS = { review: ['승인 대기', waiting], reports: ['신고', reports], feedback: ['의견', answers], members: ['회원', members], apps: ['올린 앱', apps], log: ['기록', logs] } as const
+function inviteRow({ id, login, email, at }: InviteRequest) {
+  const close = (label: string, sent: boolean) => twice(label, '한 번 더 누르면 이메일을 지웁니다', () => send('PUT', `invites/${id}`, { sent }), () => location.reload())
+  return el('li', {}, el('h4', {}, email), el('p', { className: 'small' }, `${login} · ${day(at)}`), el('div', { className: 'actions' }, close('초대 보냈음', true), close('주소 다시 받기', false)))
+}
+
+async function invitations() {
+  const items = await read<InviteRequest[]>('invites')
+  if (!items) return [lost()]
+  if (!items.length) return [el('p', {}, '기다리는 초대 요청이 없습니다.')]
+  return [
+    el('p', {}, 'Even Hub에서 직접 초대한 뒤 "초대 보냈음"을 누르세요. 이 단추는 메일을 보내지 않고, 누르면 이메일이 지워집니다.'),
+    ...[...new Set(items.map((item) => item.app))].flatMap((app) => {
+      const same = items.filter((item) => item.app === app)
+      return [el('h3', {}, `${same[0].name} ${same.length}`), el('ul', { className: 'rows' }, ...same.map(inviteRow))]
+    }),
+  ]
+}
+
+const TABS = { review: ['승인 대기', waiting], reports: ['신고', reports], feedback: ['의견', answers], invites: ['초대 요청', invitations], members: ['회원', members], apps: ['올린 앱', apps], log: ['기록', logs] } as const
 
 async function load(state: State) {
   const params = new URLSearchParams(location.search)
@@ -205,7 +223,7 @@ async function load(state: State) {
   }
   const asked = params.get('tab') as keyof typeof TABS
   const tab = Object.hasOwn(TABS, asked) ? asked : 'review'
-  const counts: Partial<Record<keyof typeof TABS, number>> = { review: state.pending, reports: state.reports, feedback: state.feedback }
+  const counts: Partial<Record<keyof typeof TABS, number>> = { review: state.pending, reports: state.reports, feedback: state.feedback, invites: state.invited }
   const tabs = Object.entries(TABS).map(([key, [label]]) =>
     el('a', { className: 'link', href: `manage?tab=${key}`, ariaCurrent: key === tab ? 'page' : null }, counts[key as keyof typeof TABS] ? `${label} ${counts[key as keyof typeof TABS]}` : label),
   )

@@ -4,6 +4,7 @@ import * as admin from './admin.ts'
 import * as community from './community.ts'
 import { ApiError, done, fail, HEADERS, json, now, random, sha256, type User } from './common.ts'
 import * as gallery from './gallery.ts'
+import * as invites from './invites.ts'
 import { checkLogins } from './logins.ts'
 
 export type Env = {
@@ -145,18 +146,22 @@ async function callback(request: Request, env: Env, url: URL) {
 async function state(request: Request, env: Env, url: URL) {
   const user = await currentUser(request, env, url)
   const manager = isAdmin(env, url, user)
-  const [counts, favorites, pending, reports, stars, waiting] = await env.DB.batch<Record<string, unknown>>([
+  const [counts, favorites, pending, reports, stars, waiting, asked, unsent] = await env.DB.batch<Record<string, unknown>>([
     env.DB.prepare('SELECT app_id, favorites, downloads FROM counts'),
     env.DB.prepare('SELECT app_id FROM favorites WHERE user_id = ?').bind(user?.id ?? 0),
     env.DB.prepare("SELECT COUNT(*) AS n FROM submissions WHERE status = 'pending' AND user_id NOT IN (SELECT user_id FROM bans)"),
     env.DB.prepare("SELECT COUNT(DISTINCT app_id) AS n FROM reports WHERE status = 'open'"),
     community.averages(env.DB),
     env.DB.prepare('SELECT COUNT(*) AS n FROM feedback WHERE replied_at IS NULL'),
+    invites.mine(env.DB, user?.id ?? 0),
+    invites.waiting(env.DB),
   ])
   const body: State = {
     me: user && { login: user.login, admin: manager, banned: user.banned },
     login: loginKind(env, url),
     favorites: favorites.results.map((row) => row.app_id as string),
+    invites: invites.byApp(asked.results),
+    invited: manager ? (unsent.results[0].n as number) : 0,
     counts: Object.fromEntries(counts.results.map(({ app_id, favorites, downloads }) => [app_id, { favorites, downloads } as Counts])),
     stars: Object.fromEntries(stars.results.map(({ app_id, n, average }) => [app_id, { n, average } as Stars])),
     feedback: manager ? (waiting.results[0].n as number) : 0,
@@ -237,11 +242,13 @@ async function handle(request: Request, env: Env): Promise<Response> {
   const user = await currentUser(request, env, url)
   if (!user) return fail(401, '로그인이 필요합니다')
   // 정지된 회원도 로그인, 내 앱 지우기, 계정 지우기는 할 수 있다.
-  const adds = kind === 'favorites' || (kind === 'submissions' && method !== 'DELETE') || ((kind === 'reports' || kind === 'ratings' || kind === 'feedback') && method === 'POST') || (kind === 'ratings' && method === 'PUT')
+  const adds = kind === 'favorites' || (kind === 'submissions' && method !== 'DELETE') || ((kind === 'reports' || kind === 'ratings' || kind === 'feedback' || kind === 'invites') && method === 'POST') || (kind === 'ratings' && method === 'PUT')
   if (user.banned && adds) return fail(403, `이용이 정지된 계정입니다: ${user.banned}`)
   if (kind === 'reports' && id && method === 'POST') return admin.report(env.DB, user, request, id)
   if (kind === 'ratings' && id && method === 'PUT') return community.rate(env.DB, user, manager(user), request, id)
   if (kind === 'ratings' && id && method === 'DELETE') return community.unrate(env.DB, user, id)
+  if (kind === 'invites' && id && method === 'POST') return invites.request(env.DB, user, request, id)
+  if (kind === 'invites' && id && method === 'DELETE') return invites.cancel(env.DB, user, id)
   if (route === 'POST /api/feedback') return community.sendFeedback(env.DB, user, request)
   if (route === 'GET /api/feedback') return community.feedback(env.DB, user, manager(user) && url.searchParams.has('all'))
   if (kind === 'favorites' && (method === 'PUT' || method === 'DELETE')) {
@@ -255,7 +262,9 @@ async function handle(request: Request, env: Env): Promise<Response> {
   if (kind === 'submissions' && id && method === 'PUT') return gallery.submit(env.DB, user, request, id)
   if (kind === 'submissions' && id && method === 'DELETE') return gallery.withdraw(env.DB, user, id)
   if (kind === 'apps' && id && method === 'DELETE') return gallery.takeDown(env.DB, user, manager(user), id)
-  if ((['review', 'members', 'reports', 'log', 'comments'].includes(kind) || (kind === 'feedback' && id)) && !manager(user)) return fail(403, '관리자만 볼 수 있습니다')
+  if ((['review', 'members', 'reports', 'log', 'comments'].includes(kind) || (kind === 'feedback' && id) || route === 'GET /api/invites' || (kind === 'invites' && method === 'PUT')) && !manager(user)) return fail(403, '관리자만 볼 수 있습니다')
+  if (route === 'GET /api/invites') return invites.list(env.DB)
+  if (kind === 'invites' && id && method === 'PUT') return invites.close(env.DB, request, Number(id))
   if (route === 'GET /api/members') return admin.members(env.DB, url, managerId)
   if (kind === 'members' && id && method === 'POST') return admin.setBan(env.DB, request, Number(id), managerId)
   if (route === 'GET /api/reports') return admin.reports(env.DB)

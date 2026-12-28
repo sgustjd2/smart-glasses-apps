@@ -59,7 +59,7 @@ export function connect(draw: (state: State | null) => void) {
   }
   const logout = async () => {
     if (!(await send('POST', 'logout')).ok) return drawAccount(last, logout, '로그아웃하지 못했습니다. 다시 눌러 주세요.')
-    show({ ...last!, me: null, favorites: [], pending: 0, reports: 0, feedback: 0 })
+    show({ ...last!, me: null, favorites: [], invites: {}, invited: 0, pending: 0, reports: 0, feedback: 0 })
   }
   // 뒤로 와서 예전 화면이 그대로 나오면 다시 받는다.
   addEventListener('pageshow', (event) => event.persisted && load())
@@ -70,7 +70,7 @@ export function connect(draw: (state: State | null) => void) {
 function drawAccount(state: State | null, logout: () => void, message: string) {
   const nodes: (Node | false)[] = [message !== '' && el('span', { role: 'alert' }, message),]
   if (state?.me) {
-    const todo = state.pending + state.reports + state.feedback
+    const todo = state.pending + state.reports + state.feedback + state.invited
     const out = el('button', { type: 'button', className: 'plain' }, '로그아웃')
     out.onclick = logout
     nodes.push(

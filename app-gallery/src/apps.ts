@@ -14,7 +14,7 @@ const beta = (name: string, needs: string[] = []): Install => ({
   note: '초대받은 분만 설치할 수 있는 비공개 베타입니다. 컴퓨터는 필요 없습니다.',
   needs: [GLASSES, ...needs],
   steps: [
-    '앱을 만든 사람에게 Even 앱에서 쓰는 이메일 주소를 따로 알려 줍니다. 공개 게시판에는 적지 마세요.',
+    '이 화면의 "초대 요청"에서 GitHub로 로그인하고, Even 앱에서 쓰는 이메일 주소를 보냅니다.',
     '초대 메일을 열어 수락합니다.',
     '폰의 Even 앱에서 Me → Beta tester로 들어갑니다.',
     `"${name}" 옆의 Install을 누릅니다.`,
@@ -42,7 +42,7 @@ const kit = (needs: string[] = [], after: string[] = [], before: string[] = []):
 
 const BETA_TROUBLES: App['troubles'] = [
   ['Beta tester 메뉴나 앱이 안 보여요', '초대 메일을 수락했는지, 초대받은 이메일로 Even 앱에 로그인했는지 확인하세요. 그다음 Even 앱을 완전히 종료했다가 다시 여세요.'],
-  ['"test version expired"가 나와요', '초대를 아직 수락하지 않았거나 베타 버전이 내려간 상태입니다. 초대한 사람에게 알려 주세요.'],
+  ['"test version expired"가 나와요', '초대를 아직 수락하지 않았거나 베타 버전이 내려간 상태입니다. "의견"에서 알려 주세요.'],
 ]
 const KIT_TROUBLES: App['troubles'] = [
   ['폰에서 앱이 안 열려요', '컴퓨터가 켜져 있는지, 검은 창이 열려 있는지, 컴퓨터와 폰의 Tailscale이 켜져 있고 같은 계정인지 확인하세요.'],

@@ -2,11 +2,25 @@ import { connect, loginLink, send } from './account.ts'
 import { BUILT_IN, loadShared, type Entry } from './catalog.ts'
 import { detail, section } from './detail.ts'
 import { $, el } from './dom.ts'
+import { drawInvite } from './invite.ts'
 import { drawRatings } from './ratings.ts'
 import { REPORT_REASONS, type State } from './state.ts'
 
 let state: State | null = null
 let app: Entry | undefined
+/** 설치 방법을 바꿔도 적던 이메일이 남도록 한 번만 만든다. */
+const invite = el('div', { id: 'invite' })
+let asker: string | undefined
+
+/** 보는 사람이나 요청 상태가 바뀔 때만 다시 그린다. */
+function drawAsk(app: Entry, state: State | null) {
+  if (app.maker !== undefined || !app.installs.some((install) => install.kind === 'beta')) return
+  const now = `${app.id} ${state?.me?.login} ${state?.me?.banned} ${state?.login} ${state?.invites[app.id]}`
+  if (now === asker) return
+  asker = now
+  drawInvite(invite, app.id, state, reload)
+}
+
 /** 주소가 #ratings면 리뷰를 그린 뒤 한 번만 간다. */
 let jump = location.hash === '#ratings'
 /** 누가 보는지 바뀔 때만 리뷰를 다시 그린다. 적는 중인 글이 지워지지 않는다. */
@@ -107,6 +121,7 @@ const reload = connect((next) => {
   state = next
   if (!app) return
   drawFavorite(app, state)
+  drawAsk(app, state)
   drawReviews(app, state)
   drawReport(app, state)
 })
@@ -114,13 +129,15 @@ const reload = connect((next) => {
 function show(entry: Entry, others: Entry[] = []) {
   app = entry
   document.title = `${entry.name} · 글래스 스토어`
-  $('#app').replaceChildren(detail(entry))
+  $('#app').replaceChildren(detail(entry, false, invite))
   if (others.length) $('#app').append(section('만든 사람의 다른 앱', el('ul', {}, ...others.map((item) => el('li', {}, el('a', { href: `app?id=${item.id}` }, item.name))))))
   $('#app').append(el('div', { className: 'detail' }, el('section', { id: 'ratings' })))
   $('#share').replaceChildren(shareButton(entry))
   $('#app header').append(jumps())
   reviewer = undefined
   drawFavorite(entry, state)
+  asker = undefined
+  if (state) drawAsk(entry, state)
   // 상태를 받기 전이면 받은 뒤에 그린다.
   if (state) drawReviews(entry, state)
   drawReport(entry, state)

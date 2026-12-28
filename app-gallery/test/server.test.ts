@@ -7,7 +7,7 @@ import test, { after, before, beforeEach } from 'node:test'
 import { getPlatformProxy } from 'wrangler'
 import { PER_RUN } from '../server/logins.ts'
 import worker, { safeBack, type Env } from '../server/worker.ts'
-import type { Feedback, LogEntry, Members, Mine, Published, Ratings, Report, Review, State } from '../src/state.ts'
+import type { Feedback, InviteRequest, LogEntry, Members, Mine, Published, Ratings, Report, Review, State } from '../src/state.ts'
 
 const LOCAL = 'http://127.0.0.1:5503'
 const SITE = 'https://gallery.example'
@@ -30,7 +30,7 @@ after(async () => {
 beforeEach(async () => {
   allowed = true
   globalThis.fetch = realFetch
-  await base.DB.batch(['favorites', 'downloads', 'sessions', 'submissions', 'published', 'users', 'counts', 'bans', 'reports', 'log', 'ratings', 'feedback'].map((table) => base.DB.prepare(`DELETE FROM ${table}`)))
+  await base.DB.batch(['favorites', 'downloads', 'sessions', 'submissions', 'published', 'users', 'counts', 'bans', 'reports', 'log', 'ratings', 'feedback', 'invites'].map((table) => base.DB.prepare(`DELETE FROM ${table}`)))
 })
 
 /** 쿠키를 기억하는 브라우저 하나 */
@@ -67,7 +67,7 @@ async function start(page: ReturnType<typeof browser>, back = '/app?id=checklist
 }
 
 test('처음에는 로그인하지 않았고 수가 없다', async () => {
-  assert.deepEqual(await browser().state(), { me: null, login: 'test', favorites: [], counts: {}, stars: {}, feedback: 0, pending: 0, reports: 0 })
+  assert.deepEqual(await browser().state(), { me: null, login: 'test', favorites: [], invites: {}, invited: 0, counts: {}, stars: {}, feedback: 0, pending: 0, reports: 0 })
 })
 
 test('시험 계정은 켰을 때 127.0.0.1에서만 된다', async () => {
@@ -731,4 +731,49 @@ test('올린 앱이 숨으면 내 활동에서 이름이 빠지고, 즐겨찾기
   assert.equal((await page.send('DELETE', '/api/favorites/u9')).status, 204)
   assert.equal((await page.send('DELETE', '/api/ratings/u9')).status, 204)
   assert.deepEqual((await page.state()).favorites, [])
+})
+
+test('초대는 처음부터 있던 베타 앱에만 로그인한 사람이 요청한다', async () => {
+  const body = { email: ' me@example.com ' }
+  assert.equal((await browser().write('POST', '/api/invites/checklist', body)).status, 401)
+  await base.DB.batch(maker(9, 'other'))
+  const page = await signIn()
+  for (const id of ['meeting-notes', 'u9', 'no-such-app']) assert.equal((await page.write('POST', `/api/invites/${id}`, body)).status, 404, id)
+  for (const email of ['', 'a@b', 'a b@c.de', 'a@c.de,x@y.kr', '<a@c.de>', `${'a'.repeat(250)}@c.de`, 5]) assert.equal((await page.write('POST', '/api/invites/checklist', { email })).status, 400, String(email))
+  assert.equal((await page.write('POST', '/api/invites/checklist', body)).status, 204)
+  assert.equal((await page.send('GET', '/api/invites')).status, 403)
+  assert.equal((await page.write('PUT', '/api/invites/1', { sent: true })).status, 403)
+  assert.deepEqual((await page.state()).invites, { checklist: 'waiting' })
+  assert.equal((await page.state()).invited, 0)
+  await base.DB.prepare("INSERT INTO bans (user_id, login, reason, at) VALUES (-1, 'test-maker', '사유', 1)").run()
+  assert.equal((await page.write('POST', '/api/invites/trip-plan', body)).status, 403)
+  const admin = await signIn('?as=admin')
+  assert.deepEqual(await admin.read<InviteRequest[]>('/api/invites'), [])
+  assert.equal((await admin.state()).invited, 0)
+})
+
+test('초대를 처리하면 이메일이 지워지고, 옛 번호로는 새 요청을 건드리지 못한다', async () => {
+  const page = await signIn()
+  const admin = await signIn('?as=admin')
+  const ask = (email: string) => page.write('POST', '/api/invites/checklist', { email })
+  const waiting = () => admin.read<InviteRequest[]>('/api/invites')
+  const stored = () => base.DB.prepare('SELECT email, status FROM invites').all().then((found) => found.results)
+  await ask('old@example.com')
+  const [old] = await waiting()
+  await ask('new@example.com')
+  assert.equal((await admin.write('PUT', `/api/invites/${old.id}`, { sent: true })).status, 404)
+  const [next] = await waiting()
+  assert.deepEqual([next.name, next.login, next.email], ['챙길 것 확인', 'test-maker', 'new@example.com'])
+  assert.equal((await admin.state()).invited, 1)
+  assert.ok(!JSON.stringify(await admin.state()).includes('example.com'))
+  assert.equal((await admin.write('PUT', `/api/invites/${next.id}`, { sent: true })).status, 204)
+  assert.deepEqual(await stored(), [{ email: '', status: 'sent' }])
+  assert.deepEqual((await page.state()).invites, { checklist: 'sent' })
+  assert.ok(!JSON.stringify(await admin.read<LogEntry[]>('/api/log')).includes('example.com'))
+  await ask('again@example.com')
+  assert.equal((await page.send('DELETE', '/api/invites/checklist')).status, 204)
+  assert.deepEqual(await stored(), [])
+  await ask('bye@example.com')
+  assert.equal((await page.send('DELETE', '/api/me')).status, 204)
+  assert.deepEqual(await stored(), [])
 })

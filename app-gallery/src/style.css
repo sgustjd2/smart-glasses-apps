@@ -311,6 +311,14 @@ footer .menu { margin-bottom: 8px; }
 #own section.danger { margin-top: 96px; }
 #own h3 { font-size: 20px; }
 
+#invite { margin-top: 24px; }
+#invite .field { margin-top: 8px; }
+/* 설치 방법 고르는 칸의 모양을 물려받지 않는다. */
+#invite label { display: block; min-height: 0; padding: 0; border-radius: 0; background: none; cursor: auto; transform: none; }
+#invite form > .small, #invite .actions { margin-top: 8px; }
+#manage > h3 { margin-top: 24px; }
+#manage h4 { margin: 0; }
+
 /* 리뷰와 의견 */
 .write { margin: 16px 0; }
 .write fieldset { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; }

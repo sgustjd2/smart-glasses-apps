@@ -53,7 +53,7 @@ function qrImage(url: string) {
 
 let counted = false
 
-function installDetail(app: Entry, install: Install) {
+function installDetail(app: Entry, install: Install, invite?: HTMLElement) {
   const qr = https(install.qr)
   const link = install.link && outLink(install.link.label, install.link.url)
   if (link && isDownload(install.kind)) {
@@ -74,6 +74,7 @@ function installDetail(app: Entry, install: Install) {
     el('h3', {}, '순서'),
     unseen && el('p', { className: 'small' }, '실제 안경에서는 다르게 보일 수 있습니다.'),
     list('ol', install.steps, app.maker),
+    install.kind === 'beta' && invite,
     qr &&
       el(
         'figure',
@@ -84,7 +85,7 @@ function installDetail(app: Entry, install: Install) {
   ].filter((node) => node instanceof Node)
 }
 
-function installs(app: Entry, full: boolean) {
+function installs(app: Entry, full: boolean, invite?: HTMLElement) {
   const asked = new URLSearchParams(location.search).get('install')
   const chosen = app.installs.find((install) => install.kind === asked) ?? defaultInstall(app)
   const box = section('설치 방법')
@@ -92,16 +93,16 @@ function installs(app: Entry, full: boolean) {
   if (full || app.installs.length === 1) {
     for (const install of app.installs) {
       const { name, condition } = INSTALLS[install.kind]
-      box.append(el('div', {}, el('h3', {}, name), el('p', { className: 'small' }, condition), ...installDetail(app, install)))
+      box.append(el('div', {}, el('h3', {}, name), el('p', { className: 'small' }, condition), ...installDetail(app, install, invite)))
     }
     return box
   }
-  const detail = el('div', {}, ...installDetail(app, chosen))
+  const detail = el('div', {}, ...installDetail(app, chosen, invite))
   const options = app.installs.map((install) => {
     const { name, condition } = INSTALLS[install.kind]
     const radio = el('input', { type: 'radio', name: 'install', value: install.kind, checked: install === chosen, autocomplete: 'off' })
     radio.onchange = () => {
-      detail.replaceChildren(...installDetail(app, install))
+      detail.replaceChildren(...installDetail(app, install, invite))
       setParams({ install: install.kind })
     }
     return el('label', {}, radio, el('span', {}, el('b', {}, name), el('span', { className: 'small' }, condition)))
@@ -110,8 +111,8 @@ function installs(app: Entry, full: boolean) {
   return box
 }
 
-/** 앱 하나의 설명. full이면 접힌 곳 없이 모두 펼친다. */
-export function detail(app: Entry, full = false) {
+/** 앱 하나의 설명. full이면 접힌 곳 없이 모두 펼친다. invite는 초대받는 방법 아래에 붙는다. */
+export function detail(app: Entry, full = false, invite?: HTMLElement) {
   const fold = (title: string, text: string) => el('details', { open: full }, el('summary', {}, title), el('p', {}, text))
   const phone = app.phoneImage && el('figure', { className: 'phone' }, el('img', { src: app.phoneImage, alt: '' }), el('figcaption', { className: 'small' }, app.phone))
   const read = fold('화면에 나온 글 크게 보기', app.screen.text)
@@ -143,7 +144,7 @@ export function detail(app: Entry, full = false) {
       ),
       phone || undefined,
     ),
-    installs(app, full),
+    installs(app, full, invite),
     app.changes && section(`버전 ${app.version}에서 바뀐 점`, list('ul', app.changes, app.maker)),
     app.troubles.length > 0 && Object.assign(section('막힐 때', ...app.troubles.map(([problem, fix]) => fold(problem, fix))), { id: 'troubles' }),
     section('개인정보', list('ul', app.privacy, app.maker)),

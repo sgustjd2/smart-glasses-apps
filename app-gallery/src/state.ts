@@ -9,12 +9,20 @@ export type Ratings = { list: Rating[]; write: boolean; maker: boolean; admin: b
 export const FEEDBACK_KINDS = ['이런 것이 있으면 좋겠어요', '잘 안 돼요', '궁금한 것이 있어요', '그 밖의 의견']
 export type Feedback = { id: number; login: string; kind: string; body: string; at: number; reply: string; replied: number | null }
 
+export type InviteStatus = 'waiting' | 'sent' | 'returned'
+/** 관리자가 볼 초대 요청 */
+export type InviteRequest = { id: number; app: string; name: string; login: string; email: string; at: number }
+
 /** 서버와 화면이 주고받는 상태 */
 export type State = {
   me: { login: string; admin: boolean; /** 정지 사유 */ banned: string | null } | null
   /** 쓸 수 있는 로그인. 준비되지 않았으면 null */
   login: 'github' | 'test' | null
   favorites: string[]
+  /** 내가 요청한 초대 */
+  invites: Record<string, InviteStatus>
+  /** 관리자에게만: 처리하지 않은 초대 요청의 수 */
+  invited: number
   counts: Record<string, Counts>
   /** 앱별 평균 별점과 리뷰 수 */
   stars: Record<string, Stars>
