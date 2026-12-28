@@ -78,4 +78,12 @@ export const SCREENS: Record<string, Screen> = {
     text: '조금 천천히\n평소보다 빠릅니다',
     crop: { x: 5, y: 192, w: 148, h: 46 },
   },
+  'next-event': {
+    text: '2/3 · 40분 뒤\n생성형 AI 실무 강의\n17:40–19:40\n3층 302호\n누르면 메모 · 밀면 다른 일정',
+    crop: { x: 4, y: 99, w: 226, h: 178 },
+  },
+  'subway-arrival': {
+    text: '강남역 · 2호선 · 16:40 기준\n내선 · 역삼방면\n1분 성수 · 6분 성수\n외선 · 교대방면\n3분 신도림 · 9분 신도림\n밀면 다른 노선·역',
+    crop: { x: 4, y: 99, w: 220, h: 178 },
+  },
 }
