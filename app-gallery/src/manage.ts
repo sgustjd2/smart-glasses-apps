@@ -3,7 +3,7 @@ import { imageUrl, loadShared, toEntry, type Entry } from './catalog.ts'
 import { detail } from './detail.ts'
 import { $, el } from './dom.ts'
 import { allUrls, type Draft } from './draft.ts'
-import { day, type LogEntry, type Members, type Member, type Report, type Review, type State } from './state.ts'
+import { day, type Feedback, type LogEntry, type Members, type Member, type Report, type Review, type State } from './state.ts'
 
 const NAMES: Record<keyof Draft, string> = {
   name: '이름', summary: '한 줄 소개', category: '분류', version: '버전', source: '소스 주소', screen: '안경 화면의 글과 자리', changes: '바뀐 점', real: '실제 안경에서 확인', checked: '확인한 것',
@@ -153,7 +153,7 @@ async function members() {
   )
   return [
     search,
-    el('p', { className: 'small' }, '정지하면 올린 앱이 목록에서 숨겨지고, 올리기·고치기·즐겨찾기·신고를 할 수 없습니다.'),
+    el('p', { className: 'small' }, '정지하면 올린 앱이 목록에서 숨겨지고, 올리기·고치기·즐겨찾기·신고·리뷰·의견을 할 수 없습니다. 쓴 리뷰도 숨겨집니다.'),
     rows(found.list.map(member), '회원이 없습니다.'),
     el('div', { className: 'actions' }, page > 0 && el('a', { className: 'button second', href: to(page - 1) }, '이전'), found.more && el('a', { className: 'button second', href: to(page + 1) }, '다음')),
   ]
@@ -171,7 +171,26 @@ async function logs() {
   return [rows(items.map((item) => el('li', {}, el('h3', {}, `${item.action} · ${item.target}`), el('p', {}, `${day(item.at)}${item.reason && ` · ${item.reason}`}`))), '아직 기록이 없습니다.')]
 }
 
-const TABS = { review: ['승인 대기', waiting], reports: ['신고', reports], members: ['회원', members], apps: ['올린 앱', apps], log: ['기록', logs] } as const
+function answerRow({ id, login, kind, body, at, reply, replied }: Feedback) {
+  const text = el('textarea', { id: `reply-${id}`, rows: 3, maxLength: 1000, value: reply })
+  return el(
+    'li',
+    {},
+    el('h3', {}, kind),
+    el('p', { className: 'small' }, `${login} · ${day(at)} · ${replied ? '답함' : '답 기다림'}`),
+    el('p', { className: 'said' }, body),
+    el('div', { className: 'field' }, el('label', { htmlFor: text.id }, '답'), text),
+    el('div', { className: 'actions' }, button(replied ? '답 고치기' : '답 보내기', () => send('PUT', `feedback/${id}`, { reply: text.value }))),
+  )
+}
+
+async function answers() {
+  const items = await read<Feedback[]>('feedback?all')
+  if (!items) return [lost()]
+  return [rows(items.map(answerRow), '받은 의견이 없습니다.')]
+}
+
+const TABS = { review: ['승인 대기', waiting], reports: ['신고', reports], feedback: ['의견', answers], members: ['회원', members], apps: ['올린 앱', apps], log: ['기록', logs] } as const
 
 async function load(state: State) {
   const params = new URLSearchParams(location.search)
@@ -186,7 +205,7 @@ async function load(state: State) {
   }
   const asked = params.get('tab') as keyof typeof TABS
   const tab = Object.hasOwn(TABS, asked) ? asked : 'review'
-  const counts: Partial<Record<keyof typeof TABS, number>> = { review: state.pending, reports: state.reports }
+  const counts: Partial<Record<keyof typeof TABS, number>> = { review: state.pending, reports: state.reports, feedback: state.feedback }
   const tabs = Object.entries(TABS).map(([key, [label]]) =>
     el('a', { className: 'link', href: `manage?tab=${key}`, ariaCurrent: key === tab ? 'page' : null }, counts[key as keyof typeof TABS] ? `${label} ${counts[key as keyof typeof TABS]}` : label),
   )

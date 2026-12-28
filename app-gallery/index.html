@@ -11,39 +11,52 @@
   </head>
   <body>
     <div class="bar">
-      <h1 class="brand">글래스 스토어</h1>
+      <a class="brand" href="./">글래스 스토어</a>
       <div id="account"></div>
     </div>
     <main class="home">
-      <p class="lead">스마트 안경 앱을 찾고, 내 안경에 설치하세요.</p>
-      <p id="notice" class="small" hidden>아직 실제 안경에서 확인한 앱은 없습니다. 앱마다 어디까지 확인했는지 적어 두었습니다.</p>
-      <div class="field">
-        <label for="q">앱 찾기</label>
-        <input id="q" type="search" autocomplete="off" />
+      <header class="intro">
+        <h1>앱 스토어</h1>
+        <p>스마트 안경 앱을 찾고, 내 안경에 설치하세요.</p>
+        <p id="notice" class="small" hidden>아직 실제 안경에서 확인한 앱은 없습니다. 앱마다 어디까지 확인했는지 적어 두었습니다.</p>
+      </header>
+      <div class="store">
+        <aside>
+          <div class="field">
+            <label for="q">앱 찾기</label>
+            <input id="q" type="search" autocomplete="off" />
+          </div>
+          <fieldset id="filters">
+            <legend>분류</legend>
+          </fieldset>
+          <label id="mine-label" hidden><input id="mine" type="checkbox" autocomplete="off" />내 즐겨찾기만 보기</label>
+          <div class="share">
+            <p><b>만든 앱이 있나요?</b></p>
+            <p class="small">설치 방법과 함께 올려 주세요.</p>
+            <a class="button" href="submit">앱 올리기</a>
+          </div>
+        </aside>
+        <div>
+          <fieldset id="sorts" hidden>
+            <legend>순서</legend>
+          </fieldset>
+          <p id="rank-note" class="small" hidden></p>
+          <p id="shared-failed" class="small" hidden>다른 사람이 올린 앱은 지금 불러오지 못했습니다.</p>
+          <p id="count" class="small" role="status"></p>
+          <div id="empty" hidden>
+            <p id="empty-text"></p>
+            <button id="reset" class="button" type="button">전체 앱 보기</button>
+          </div>
+          <ul id="list"></ul>
+        </div>
       </div>
-      <div class="tools">
-        <fieldset id="filters">
-          <legend>분류</legend>
-        </fieldset>
-        <fieldset id="sorts" hidden>
-          <legend>순서</legend>
-        </fieldset>
-      </div>
-      <label id="mine-label" hidden><input id="mine" type="checkbox" autocomplete="off" />내 즐겨찾기만 보기</label>
-      <p id="rank-note" class="small" hidden></p>
-      <p id="shared-failed" class="small" hidden>다른 사람이 올린 앱은 지금 불러오지 못했습니다.</p>
-      <p id="count" class="small" role="status"></p>
-      <div id="empty" hidden>
-        <p id="empty-text"></p>
-        <button id="reset" class="button" type="button">전체 앱 보기</button>
-      </div>
-      <ul id="list"></ul>
     </main>
     <footer class="small">
       <details>
         <summary>이 사이트가 저장하는 것</summary>
         <ul>
-          <li>로그인하면 GitHub 번호와 아이디, 가입·최근 로그인 시각, 즐겨찾기, 올린 앱, 보낸 신고를 저장합니다. 이메일은 받지 않습니다.</li>
+          <li>로그인하면 GitHub 번호와 아이디, 가입·최근 로그인 시각, 즐겨찾기, 올린 앱, 보낸 신고, 리뷰, 의견을 저장합니다. 이메일은 받지 않습니다.</li>
+          <li>리뷰는 아이디와 함께 누구에게나 보입니다. 의견은 보낸 사람과 관리자만 봅니다.</li>
           <li>앱을 올리면 아이디가 만든 사람으로 공개됩니다.</li>
           <li>받는 링크를 누르면 한 사람을 한 번만 세려고 임의 번호를 쿠키로 둡니다.</li>
           <li>저장한 것은 "내가 올린 앱" 화면에서 모두 지울 수 있습니다. 다만 이용이 정지된 경우에는 GitHub 번호와 아이디, 정지 사유가 남습니다.</li>

@@ -2,10 +2,20 @@ import { connect, loginLink, send } from './account.ts'
 import { BUILT_IN, loadShared, type Entry } from './catalog.ts'
 import { detail, section } from './detail.ts'
 import { $, el } from './dom.ts'
+import { drawRatings } from './ratings.ts'
 import { REPORT_REASONS, type State } from './state.ts'
 
 let state: State | null = null
 let app: Entry | undefined
+/** 누가 보는지 바뀔 때만 리뷰를 다시 그린다. 적는 중인 글이 지워지지 않는다. */
+let reviewer: string | undefined
+
+function drawReviews(app: Entry, state: State | null) {
+  const now = `${app.id} ${state?.me?.login} ${state?.me?.banned} ${state?.login}`
+  if (now === reviewer) return
+  reviewer = now
+  drawRatings($('#ratings'), app.id, state)
+}
 
 function drawFavorite(app: Entry, state: State | null) {
   const box = $('#favorite')
@@ -65,6 +75,7 @@ const reload = connect((next) => {
   state = next
   if (!app) return
   drawFavorite(app, state)
+  drawReviews(app, state)
   drawReport(app, state)
 })
 
@@ -73,7 +84,11 @@ function show(entry: Entry, others: Entry[] = []) {
   document.title = `${entry.name} · 글래스 스토어`
   $('#app').replaceChildren(detail(entry))
   if (others.length) $('#app').append(section('만든 사람의 다른 앱', el('ul', {}, ...others.map((item) => el('li', {}, el('a', { href: `app?id=${item.id}` }, item.name))))))
+  $('#app').append(el('div', { className: 'detail' }, el('section', { id: 'ratings' })))
+  reviewer = undefined
   drawFavorite(entry, state)
+  // 상태를 받기 전이면 받은 뒤에 그린다.
+  if (state) drawReviews(entry, state)
   drawReport(entry, state)
   // 다른 사람이 올린 앱은 늦게 그려져서 브라우저가 #install로 가지 못한다.
   if (location.hash === '#install') $('#install').scrollIntoView()

@@ -5,7 +5,7 @@ import test from 'node:test'
 import { APPS } from '../src/apps.ts'
 import { https, splitLinks } from '../src/https.ts'
 import { SCREENS } from '../src/screens.ts'
-import { rank, search, sortApps } from '../src/search.ts'
+import { rank, scores, search, sortApps } from '../src/search.ts'
 
 const image = (name: string) => existsSync(new URL(`../public/images/${name}.png`, import.meta.url))
 const ids = (query: string, category = '') => search(APPS, query, category).map((app) => app.id)
@@ -83,4 +83,11 @@ test('많은 순서로 놓고, 같으면 같은 순위, 0이면 순위가 없다
   assert.deepEqual(['bus-arrival', 'trip-plan', 'checklist', 'lecture-timer'].map((id) => rank(APPS, counts, 'downloads', find(id))), [1, 2, 2, undefined])
   assert.equal(rank(APPS, counts, 'favorites', find('checklist')), undefined)
   assert.deepEqual(sortApps(APPS, counts, ''), APPS)
+})
+
+test('평점 순은 평균 별점으로 놓고, 리뷰가 없으면 순위가 없다', () => {
+  const counts = scores({ counts: { checklist: { downloads: 9, favorites: 0 } }, stars: { 'bus-arrival': { n: 1, average: 5 }, checklist: { n: 3, average: 3.5 } } })
+  assert.deepEqual(sortApps(APPS, counts, 'rating').slice(0, 2).map((app) => app.id), ['bus-arrival', 'checklist'])
+  assert.equal(counts.checklist.downloads, 9)
+  assert.equal(rank(APPS, counts, 'rating', APPS.find((app) => app.id === 'trip-plan')!), undefined)
 })

@@ -283,3 +283,52 @@ footer ul { padding-left: 24px; max-width: 640px; }
 @media (forced-colors: active) { .tabs a[aria-current='page'] { outline: 2px solid Highlight; outline-offset: -2px; } }
 .field + .actions { margin-top: 16px; }
 .rows > li > ul { margin-top: 8px; padding-left: 1.2em; }
+
+/* 메뉴 */
+.menu { display: flex; flex-wrap: wrap; gap: 0 4px; }
+.menu a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 999px; color: var(--text); text-decoration: none; }
+.menu a[aria-current='page'] { background: var(--text); color: var(--bg); }
+footer .menu { margin-bottom: 8px; }
+@media (hover: hover) { .menu a:not([aria-current]):hover { background: rgb(23 32 26 / .07); } }
+@media (forced-colors: active) { .menu a[aria-current='page'] { outline: 2px solid Highlight; outline-offset: -2px; } }
+
+/* 스토어: 왼쪽에서 찾고 오른쪽에서 본다 */
+.store { display: grid; gap: 8px; }
+.store > * { min-width: 0; }
+.store aside .field { margin-top: 16px; }
+.many { margin-left: 8px; font-size: 15px; opacity: .7; }
+.share { margin-top: 16px; padding: 16px; border-radius: 24px; background: var(--glass); box-shadow: var(--rim), var(--lift); }
+.share .button { margin-top: 8px; }
+@media (max-width: 1023px) { .share { display: none; } }
+
+/* 리뷰와 의견 */
+.write { margin: 16px 0; }
+.write fieldset { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; }
+.write legend { font-weight: 700; }
+.write label:has(input[type='radio']) { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; cursor: pointer; }
+.stars { letter-spacing: 2px; }
+.said { white-space: pre-line; }
+.detail ul.rows { padding-left: 0; }
+.answer { margin-top: 8px; padding-left: 12px; border-left: 3px solid var(--line); }
+#ratings .rows > li, #feedback .rows > li { padding: 16px 24px; border: 0; border-radius: 24px; background: var(--glass); box-shadow: var(--rim), var(--lift); }
+.narrow { max-width: 640px; margin-top: 24px; }
+.narrow h2 { margin-top: 40px; }
+
+/* 순위와 설치 안내 */
+.boards, .guide { display: grid; gap: 24px; margin-top: 24px; }
+.boards > p { grid-column: 1 / -1; }
+.board, .guide section { padding: 24px; border-radius: 24px; background: var(--glass); box-shadow: var(--rim), var(--lift); }
+.board ol { list-style: none; margin-top: 8px; }
+.board li a { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 48px; border-top: 1px solid var(--line); color: inherit; text-decoration: none; }
+.guide { max-width: 720px; }
+.guide ol { padding-left: 24px; margin-top: 8px; }
+.guide dt { margin-top: 12px; font-weight: 700; }
+
+@media (min-width: 1024px) {
+  .store { grid-template-columns: 240px minmax(0, 1fr); gap: 40px; align-items: start; }
+  .store aside #filters .segment { flex-direction: column; width: 100%; border-radius: 24px; }
+  .store #sorts { margin-top: 16px; }
+  .store #list { gap: 24px; }
+  .store #list h2 { font-size: 22px; }
+  .boards { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+}

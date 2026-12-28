@@ -2,14 +2,14 @@ import { connect } from './account.ts'
 import { BUILT_IN, loadShared, type Entry } from './catalog.ts'
 import { $, el, lens, setParams } from './dom.ts'
 import { defaultInstall, INSTALLS } from './installs.ts'
-import { rank, search, sortApps, type Sort } from './search.ts'
-import type { State } from './state.ts'
+import { rank, scores, search, sortApps, type Sort } from './search.ts'
+import { rated, type State } from './state.ts'
 import { CATEGORIES } from './types.ts'
 
 const input = $<HTMLInputElement>('#q')
 const mine = $<HTMLInputElement>('#mine')
 
-const SORTS: [Sort, string][] = [['', '기본 순'], ['downloads', '받기 누른 순'], ['favorites', '즐겨찾기 순']]
+const SORTS: [Sort, string][] = [['', '기본 순'], ['downloads', '받기 누른 순'], ['favorites', '즐겨찾기 순'], ['rating', '평점 순']]
 const categories = ['', ...CATEGORIES]
 const params = new URLSearchParams(location.search)
 let category = categories.find((name) => name === params.get('category')) ?? ''
@@ -20,7 +20,7 @@ input.value = params.get('q') ?? ''
 mine.checked = params.has('mine')
 
 /** 라디오 한 묶음을 만들고, 첫 번째를 고르는 함수를 돌려준다. */
-function choices(box: string, name: string, options: [string, string][], chosen: string, pick: (value: string) => void) {
+function choices(box: string, name: string, options: [string, string, number?][], chosen: string, pick: (value: string) => void) {
   const pill = el('span', { className: 'pill', ariaHidden: 'true' })
   const segment = el('div', { className: 'segment' }, pill)
   $(box).append(segment)
@@ -36,22 +36,24 @@ function choices(box: string, name: string, options: [string, string][], chosen:
   }
   new ResizeObserver(place).observe(segment)
   segment.addEventListener('change', place)
-  const radios = options.map(([value, label]) => {
+  const radios = options.map(([value, label, count]) => {
     const radio = el('input', { type: 'radio', name, value, checked: value === chosen, autocomplete: 'off' })
     radio.onchange = () => {
       pick(value)
       update()
     }
-    segment.append(el('label', {}, radio, label))
+    segment.append(el('label', {}, radio, label, count !== undefined && el('span', { className: 'many' }, String(count))))
     return radio
   })
-  return () => {
+  const counted = (numbers: number[]) => segment.querySelectorAll('.many').forEach((node, i) => (node.textContent = String(numbers[i])))
+  const reset = () => {
     radios[0].checked = true
     place()
     pick('')
   }
+  return { reset, counted }
 }
-const resetCategory = choices('#filters', 'category', categories.map((name) => [name, name || '전체']), category, (value) => (category = value))
+const filter = choices('#filters', 'category', categories.map((name) => [name, name || '전체', BUILT_IN.filter((app) => !name || app.category === name).length]), category, (value) => (category = value))
 choices('#sorts', 'sort', SORTS, sort, (value) => (sort = value as Sort))
 
 const rows = new Map(BUILT_IN.map(row))
@@ -74,13 +76,14 @@ function row(app: Entry) {
 
 function countText(app: Entry) {
   const own = state?.counts[app.id]
-  const place = rank(apps, state?.counts ?? {}, sort, app)
-  return [place && `${place}위`, own?.downloads && `받기 누른 수 ${own.downloads}`, own?.favorites && `즐겨찾기 ${own.favorites}`].filter(Boolean).join(' · ')
+  const place = rank(apps, scores(state), sort, app)
+  return [rated(state?.stars[app.id]), place && `${place}위`, own?.downloads && `받기 누른 수 ${own.downloads}`, own?.favorites && `즐겨찾기 ${own.favorites}`].filter(Boolean).join(' · ')
 }
 
 function update() {
   $('#notice').hidden = !apps.every((app) => app.unchecked.includes('실제 안경'))
-  const counts = state?.counts ?? {}
+  const counts = scores(state)
+  filter.counted(categories.map((name) => apps.filter((app) => !name || app.category === name).length))
   const onlyMine = Boolean(state?.me) && mine.checked
   const sorted = sortApps(apps, counts, sort)
   const found = search(sorted, input.value, category).filter((app) => !onlyMine || state!.favorites.includes(app.id))
@@ -118,7 +121,7 @@ input.oninput = mine.onchange = update
 $('#reset').onclick = () => {
   if (!category && !(state?.me && mine.checked)) input.value = ''
   mine.checked = false
-  resetCategory()
+  filter.reset()
   update()
   input.focus()
 }

@@ -123,7 +123,7 @@ export async function withdraw(db: D1Database, user: User, id: string) {
 
 /** 앱과 함께 즐겨찾기와 받기 기록도 지운다. counts는 트리거가 고친 뒤에 지운다. */
 const removal = (db: D1Database, id: string) =>
-  ['published', 'submissions', 'favorites', 'downloads', 'counts', 'reports'].map((table) => db.prepare(`DELETE FROM ${table} WHERE app_id = ?`).bind(id))
+  ['published', 'submissions', 'favorites', 'downloads', 'counts', 'reports', 'ratings'].map((table) => db.prepare(`DELETE FROM ${table} WHERE app_id = ?`).bind(id))
 
 async function openReasons(db: D1Database, id: string) {
   const { results } = await db.prepare("SELECT DISTINCT reason FROM reports WHERE app_id = ? AND status = 'open'").bind(id).all<{ reason: string }>()

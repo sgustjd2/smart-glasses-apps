@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import test, { after, before, beforeEach } from 'node:test'
 import { getPlatformProxy } from 'wrangler'
 import worker, { safeBack, type Env } from '../server/worker.ts'
-import type { LogEntry, Members, Mine, Published, Report, Review, State } from '../src/state.ts'
+import type { Feedback, LogEntry, Members, Mine, Published, Ratings, Report, Review, State } from '../src/state.ts'
 
 const LOCAL = 'http://127.0.0.1:5503'
 const SITE = 'https://gallery.example'
@@ -29,7 +29,7 @@ after(async () => {
 beforeEach(async () => {
   allowed = true
   globalThis.fetch = realFetch
-  await base.DB.batch(['favorites', 'downloads', 'sessions', 'submissions', 'published', 'users', 'counts', 'bans', 'reports', 'log'].map((table) => base.DB.prepare(`DELETE FROM ${table}`)))
+  await base.DB.batch(['favorites', 'downloads', 'sessions', 'submissions', 'published', 'users', 'counts', 'bans', 'reports', 'log', 'ratings', 'feedback'].map((table) => base.DB.prepare(`DELETE FROM ${table}`)))
 })
 
 /** 쿠키를 기억하는 브라우저 하나 */
@@ -66,7 +66,7 @@ async function start(page: ReturnType<typeof browser>, back = '/app?id=checklist
 }
 
 test('처음에는 로그인하지 않았고 수가 없다', async () => {
-  assert.deepEqual(await browser().state(), { me: null, login: 'test', favorites: [], counts: {}, pending: 0, reports: 0 })
+  assert.deepEqual(await browser().state(), { me: null, login: 'test', favorites: [], counts: {}, stars: {}, feedback: 0, pending: 0, reports: 0 })
 })
 
 test('시험 계정은 켰을 때 127.0.0.1에서만 된다', async () => {
@@ -548,4 +548,89 @@ test('처음 올린 앱을 돌려보내도 기록에는 앱 이름이 남는다'
   await admin.write('POST', `/api/review/${id}`, { rev: (await review(admin, id)).rev, approve: false, reason: '설명 부족' })
   const [last] = await admin.read<LogEntry[]>('/api/log')
   assert.deepEqual([last.action, last.target, last.reason], ['돌려보냄', '걸음 수', '설명 부족'])
+})
+
+async function signIn(as = '') {
+  const page = browser()
+  await page.send('GET', `/api/login${as}`)
+  return page
+}
+
+test('리뷰는 한 사람이 앱마다 하나이고, 로그인하지 않아도 읽는다', async () => {
+  const guest = browser()
+  assert.equal((await guest.write('PUT', '/api/ratings/checklist', { stars: 5 })).status, 401)
+  const page = await signIn()
+  for (const stars of [0, 6, 2.5, '5', undefined]) assert.equal((await page.write('PUT', '/api/ratings/checklist', { stars })).status, 400, String(stars))
+  assert.equal((await page.write('PUT', '/api/ratings/no-such-app', { stars: 5 })).status, 404)
+  assert.equal((await page.write('PUT', '/api/ratings/checklist', { stars: 2, body: '처음' })).status, 204)
+  assert.equal((await page.write('PUT', '/api/ratings/checklist', { stars: 4, body: '  고침  ' })).status, 204)
+  const seen = await guest.read<Ratings>('/api/ratings/checklist')
+  assert.deepEqual(seen.list.map(({ login, stars, body, mine }) => [login, stars, body, mine]), [['test-maker', 4, '고침', false]])
+  assert.equal(seen.write, false)
+  assert.deepEqual((await guest.state()).stars, { checklist: { n: 1, average: 4 } })
+})
+
+test('처음부터 있던 앱의 만든 사람인 관리자는 별점을 주지 못하고, 남의 리뷰는 지울 수 있다', async () => {
+  const page = await signIn()
+  const admin = await signIn('?as=admin')
+  assert.equal((await admin.write('PUT', '/api/ratings/checklist', { stars: 5 })).status, 403)
+  await page.write('PUT', '/api/ratings/checklist', { stars: 1, body: '별로' })
+  assert.equal((await admin.send('DELETE', '/api/ratings/checklist')).status, 404)
+  const { list } = await admin.read<Ratings>('/api/ratings/checklist')
+  assert.equal((await page.send('DELETE', `/api/comments/${list[0].id}`)).status, 403)
+  assert.equal((await admin.send('DELETE', `/api/comments/${list[0].id}`)).status, 204)
+  assert.deepEqual((await page.state()).stars, {})
+  const [entry] = await admin.read<LogEntry[]>('/api/log')
+  assert.equal(entry.action, '리뷰 삭제')
+  assert.ok(!JSON.stringify(entry).includes('별로'))
+})
+
+test('내 리뷰는 지울 수 있고, 정지하면 목록과 평균에서 빠지며, 계정을 지우면 사라진다', async () => {
+  const page = await signIn()
+  const admin = await signIn('?as=admin')
+  await page.write('PUT', '/api/ratings/checklist', { stars: 3 })
+  assert.equal((await page.send('DELETE', '/api/ratings/checklist')).status, 204)
+  await page.write('PUT', '/api/ratings/checklist', { stars: 3 })
+  await admin.write('POST', '/api/members/-1', { ban: true, reason: '광고' })
+  assert.deepEqual((await page.state()).stars, {})
+  assert.deepEqual((await page.read<Ratings>('/api/ratings/checklist')).list, [])
+  assert.equal((await page.write('PUT', '/api/ratings/checklist', { stars: 5 })).status, 403)
+  assert.equal((await page.write('POST', '/api/feedback', { kind: '그 밖의 의견', body: '안녕' })).status, 403)
+  await page.send('DELETE', '/api/me')
+  assert.equal(await base.DB.prepare('SELECT COUNT(*) AS n FROM ratings').first('n'), 0)
+})
+
+test('의견은 본인과 관리자만 보고, 관리자만 답한다', async () => {
+  const page = await signIn()
+  const admin = await signIn('?as=admin')
+  assert.equal((await browser().send('GET', '/api/feedback')).status, 401)
+  assert.equal((await page.write('POST', '/api/feedback', { kind: '아무거나', body: '글' })).status, 400)
+  assert.equal((await page.write('POST', '/api/feedback', { kind: '잘 안 돼요', body: ' ' })).status, 400)
+  for (let i = 0; i < 5; i++) assert.equal((await page.write('POST', '/api/feedback', { kind: '잘 안 돼요', body: `글 ${i}` })).status, 204)
+  assert.equal((await page.write('POST', '/api/feedback', { kind: '잘 안 돼요', body: '여섯 번째' })).status, 409)
+  assert.equal((await admin.state()).feedback, 5)
+  assert.equal((await page.state()).feedback, 0)
+  const [first] = await admin.read<Feedback[]>('/api/feedback?all')
+  assert.equal((await page.write('PUT', `/api/feedback/${first.id}`, { reply: '내가 답' })).status, 403)
+  assert.equal((await admin.write('PUT', `/api/feedback/${first.id}`, { reply: '고칠게요' })).status, 204)
+  assert.equal((await page.read<Feedback[]>('/api/feedback')).find((item) => item.id === first.id)!.reply, '고칠게요')
+  await base.DB.prepare("INSERT INTO users (id, login) VALUES (9, 'other')").run()
+  await base.DB.prepare("INSERT INTO feedback (user_id, kind, body, at) VALUES (9, '그 밖의 의견', '남의 글', 1)").run()
+  assert.equal((await page.read<Feedback[]>('/api/feedback')).length, 5)
+  assert.equal((await page.read<Feedback[]>('/api/feedback?all')).length, 5)
+  assert.equal((await admin.read<Feedback[]>('/api/feedback')).length, 0)
+  assert.equal((await admin.read<Feedback[]>('/api/feedback?all')).length, 6)
+})
+
+test('올린 앱은 올린 사람이 별점을 주지 못하고, 내리면 리뷰도 지워진다', async () => {
+  await base.DB.batch([
+    base.DB.prepare("INSERT INTO users (id, login) VALUES (-1, 'test-maker')"),
+    base.DB.prepare("INSERT INTO published (app_id, user_id, login, rev, data, glasses) VALUES ('umine', -1, 'test-maker', 'r', '{\"name\":\"내 앱\"}', '')"),
+    base.DB.prepare("INSERT INTO users (id, login) VALUES (9, 'other')"),
+    base.DB.prepare("INSERT INTO ratings (app_id, user_id, stars, at) VALUES ('umine', 9, 5, 1)"),
+  ])
+  const page = await signIn()
+  assert.equal((await page.write('PUT', '/api/ratings/umine', { stars: 5 })).status, 403)
+  assert.equal((await page.send('DELETE', '/api/apps/umine')).status, 204)
+  assert.equal(await base.DB.prepare('SELECT COUNT(*) AS n FROM ratings').first('n'), 0)
 })

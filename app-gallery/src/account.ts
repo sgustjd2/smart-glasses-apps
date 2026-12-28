@@ -33,8 +33,19 @@ export function loginLink(label: string, className: string, extra = '') {
 const loginFailed = new URLSearchParams(location.search).has('login')
 if (loginFailed) setParams({ login: '' })
 
+const MENU: [string, string][] = [['./', '앱'], ['ranking', '순위'], ['guide', '설치 안내'], ['feedback', '의견'], ['submit', '앱 올리기']]
+
+/** 상단 메뉴와 아래 링크. 화면마다 같다. */
+function drawMenu() {
+  const here = location.pathname.replace(/^\/|(index)?(\.html)?$/g, '')
+  const links = () => MENU.map(([href, label]) => el('a', { href, ariaCurrent: (href === './' ? '' : href) === here ? 'page' : null }, label))
+  $('#account').before(el('nav', { className: 'menu', ariaLabel: '메뉴' }, ...links()))
+  document.querySelector('footer')?.prepend(el('nav', { className: 'menu', ariaLabel: '아래 메뉴' }, ...links()))
+}
+
 /** 서버 상태를 받아 그린다. 서버가 답하지 않으면 로그인과 순위 없이 앱 설명만 보인다. */
 export function connect(draw: (state: State | null) => void) {
+  drawMenu()
   let last: State | null = null
   const show = (state: State | null, message = '') => {
     last = state
@@ -48,7 +59,7 @@ export function connect(draw: (state: State | null) => void) {
   }
   const logout = async () => {
     if (!(await send('POST', 'logout')).ok) return drawAccount(last, logout, '로그아웃하지 못했습니다. 다시 눌러 주세요.')
-    show({ ...last!, me: null, favorites: [], pending: 0, reports: 0 })
+    show({ ...last!, me: null, favorites: [], pending: 0, reports: 0, feedback: 0 })
   }
   // 뒤로 와서 예전 화면이 그대로 나오면 다시 받는다.
   addEventListener('pageshow', (event) => event.persisted && load())
@@ -57,12 +68,13 @@ export function connect(draw: (state: State | null) => void) {
 }
 
 function drawAccount(state: State | null, logout: () => void, message: string) {
-  const nodes: (Node | false)[] = [message !== '' && el('span', { role: 'alert' }, message), el('a', { className: 'link', href: 'submit' }, '앱 올리기')]
+  const nodes: (Node | false)[] = [message !== '' && el('span', { role: 'alert' }, message),]
   if (state?.me) {
+    const todo = state.pending + state.reports + state.feedback
     const out = el('button', { type: 'button', className: 'plain' }, '로그아웃')
     out.onclick = logout
     nodes.push(
-      state.me.admin && el('a', { className: 'link', href: 'manage' }, state.pending + state.reports ? `스토어 관리 (할 일 ${state.pending + state.reports})` : '스토어 관리'),
+      state.me.admin && el('a', { className: 'link', href: 'manage' }, todo ? `스토어 관리 (할 일 ${todo})` : '스토어 관리'),
       el('a', { className: 'link', href: 'mine' }, '내가 올린 앱'),
       el('span', {}, state.me.login),
       out,

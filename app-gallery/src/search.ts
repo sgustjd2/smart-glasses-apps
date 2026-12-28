@@ -14,7 +14,14 @@ export function search<T extends App>(apps: T[], query: string, category: string
   })
 }
 
-export type Sort = '' | 'downloads' | 'favorites'
+export type Sort = '' | 'downloads' | 'favorites' | 'rating'
+
+/** 평균 별점을 순서를 정하는 수에 합친다. */
+export const scores = (state: Pick<State, 'counts' | 'stars'> | null): State['counts'] => {
+  const all: State['counts'] = { ...state?.counts }
+  for (const [id, { average }] of Object.entries(state?.stars ?? {})) all[id] = { ...(all[id] ?? { favorites: 0, downloads: 0 }), rating: average }
+  return all
+}
 
 /** 많은 순서로 놓는다. 수가 같으면 원래 순서다. */
 export function sortApps<T extends App>(apps: T[], counts: State['counts'], sort: Sort): T[] {

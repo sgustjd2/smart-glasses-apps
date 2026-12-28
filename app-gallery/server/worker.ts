@@ -1,6 +1,7 @@
 import { APPS } from '../src/apps.ts'
-import { hasDownload, type Counts, type State } from '../src/state.ts'
+import { hasDownload, type Counts, type Stars, type State } from '../src/state.ts'
 import * as admin from './admin.ts'
+import * as community from './community.ts'
 import { ApiError, done, fail, HEADERS, json, now, random, sha256, type User } from './common.ts'
 import * as gallery from './gallery.ts'
 
@@ -140,17 +141,21 @@ async function callback(request: Request, env: Env, url: URL) {
 async function state(request: Request, env: Env, url: URL) {
   const user = await currentUser(request, env, url)
   const manager = isAdmin(env, url, user)
-  const [counts, favorites, pending, reports] = await env.DB.batch<Record<string, unknown>>([
+  const [counts, favorites, pending, reports, stars, waiting] = await env.DB.batch<Record<string, unknown>>([
     env.DB.prepare('SELECT app_id, favorites, downloads FROM counts'),
     env.DB.prepare('SELECT app_id FROM favorites WHERE user_id = ?').bind(user?.id ?? 0),
     env.DB.prepare("SELECT COUNT(*) AS n FROM submissions WHERE status = 'pending' AND user_id NOT IN (SELECT user_id FROM bans)"),
     env.DB.prepare("SELECT COUNT(DISTINCT app_id) AS n FROM reports WHERE status = 'open'"),
+    community.averages(env.DB),
+    env.DB.prepare('SELECT COUNT(*) AS n FROM feedback WHERE replied_at IS NULL'),
   ])
   const body: State = {
     me: user && { login: user.login, admin: manager, banned: user.banned },
     login: loginKind(env, url),
     favorites: favorites.results.map((row) => row.app_id as string),
     counts: Object.fromEntries(counts.results.map(({ app_id, favorites, downloads }) => [app_id, { favorites, downloads } as Counts])),
+    stars: Object.fromEntries(stars.results.map(({ app_id, n, average }) => [app_id, { n, average } as Stars])),
+    feedback: manager ? (waiting.results[0].n as number) : 0,
     pending: manager ? (pending.results[0].n as number) : 0,
     reports: manager ? (reports.results[0].n as number) : 0,
   }
@@ -200,6 +205,8 @@ async function handle(request: Request, env: Env): Promise<Response> {
     }
   }
 
+  const rated = /^\/api\/ratings\/([\w-]+)$/.exec(pathname)
+
   // 여기부터는 횟수를 제한한다. 주소는 횟수를 세는 데만 쓰고 저장하지 않는다.
   const { success } = await env.LIMIT.limit({ key: request.headers.get('CF-Connecting-IP') ?? '' })
   if (route === 'GET /api/login' || route === 'GET /api/callback') {
@@ -211,6 +218,11 @@ async function handle(request: Request, env: Env): Promise<Response> {
   if (!success) return fail(429, '잠시 뒤에 다시 해 주세요')
   if (method !== 'GET' && request.headers.get('Origin') !== url.origin) return fail(403, '이 사이트에서 보낸 요청이 아닙니다')
   if (route === 'POST /api/logout') return logout(request, env, url)
+  // 리뷰는 로그인하지 않아도 읽는다.
+  if (rated && method === 'GET') {
+    const viewer = await currentUser(request, env, url)
+    return community.ratings(env.DB, rated[1], viewer, manager(viewer))
+  }
 
   const [, kind, id = ''] = /^\/api\/([a-z]+)(?:\/([\w-]+))?$/.exec(pathname) ?? []
   if (kind === 'downloads' && method === 'POST') {
@@ -221,9 +233,13 @@ async function handle(request: Request, env: Env): Promise<Response> {
   const user = await currentUser(request, env, url)
   if (!user) return fail(401, '로그인이 필요합니다')
   // 정지된 회원도 로그인, 내 앱 지우기, 계정 지우기는 할 수 있다.
-  const adds = kind === 'favorites' || (kind === 'submissions' && method !== 'DELETE') || (kind === 'reports' && method === 'POST')
+  const adds = kind === 'favorites' || (kind === 'submissions' && method !== 'DELETE') || ((kind === 'reports' || kind === 'ratings' || kind === 'feedback') && method === 'POST') || (kind === 'ratings' && method === 'PUT')
   if (user.banned && adds) return fail(403, `이용이 정지된 계정입니다: ${user.banned}`)
   if (kind === 'reports' && id && method === 'POST') return admin.report(env.DB, user, request, id)
+  if (kind === 'ratings' && id && method === 'PUT') return community.rate(env.DB, user, manager(user), request, id)
+  if (kind === 'ratings' && id && method === 'DELETE') return community.unrate(env.DB, user, id)
+  if (route === 'POST /api/feedback') return community.sendFeedback(env.DB, user, request)
+  if (route === 'GET /api/feedback') return community.feedback(env.DB, user, manager(user) && url.searchParams.has('all'))
   if (kind === 'favorites' && (method === 'PUT' || method === 'DELETE')) {
     if (!APPS.some((item) => item.id === id) && !(await gallery.published(env.DB, id))) return fail(404, '없는 앱입니다')
     return favorite(request, env, user, id)
@@ -234,12 +250,14 @@ async function handle(request: Request, env: Env): Promise<Response> {
   if (kind === 'submissions' && id && method === 'PUT') return gallery.submit(env.DB, user, request, id)
   if (kind === 'submissions' && id && method === 'DELETE') return gallery.withdraw(env.DB, user, id)
   if (kind === 'apps' && id && method === 'DELETE') return gallery.takeDown(env.DB, user, manager(user), id)
-  if (['review', 'members', 'reports', 'log'].includes(kind) && !manager(user)) return fail(403, '관리자만 볼 수 있습니다')
+  if ((['review', 'members', 'reports', 'log', 'comments'].includes(kind) || (kind === 'feedback' && id)) && !manager(user)) return fail(403, '관리자만 볼 수 있습니다')
   if (route === 'GET /api/members') return admin.members(env.DB, url, managerId)
   if (kind === 'members' && id && method === 'POST') return admin.setBan(env.DB, request, Number(id), managerId)
   if (route === 'GET /api/reports') return admin.reports(env.DB)
   if (kind === 'reports' && id && method === 'PUT') return admin.closeReports(env.DB, request, id)
   if (route === 'GET /api/log') return admin.logs(env.DB)
+  if (kind === 'comments' && id && method === 'DELETE') return community.removeRating(env.DB, Number(id))
+  if (kind === 'feedback' && id && method === 'PUT') return community.answer(env.DB, request, Number(id))
   if (route === 'GET /api/review') return gallery.reviews(env.DB)
   if (kind === 'review' && id && method === 'POST') return gallery.decide(env.DB, request, id)
   return fail(404, '없는 주소입니다')

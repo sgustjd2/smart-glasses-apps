@@ -1,7 +1,13 @@
 import type { Draft } from './draft.ts'
 import type { App } from './types.ts'
 
-export type Counts = { favorites: number; downloads: number }
+export type Counts = { favorites: number; downloads: number; /** 평균 별점. 화면에서만 합쳐 넣는다 */ rating?: number }
+export type Stars = { n: number; average: number }
+export type Rating = { id: number; login: string; stars: number; body: string; at: number; mine: boolean }
+/** write는 리뷰를 쓸 수 있는지, maker는 내가 만든 앱인지 */
+export type Ratings = { list: Rating[]; write: boolean; maker: boolean; admin: boolean }
+export const FEEDBACK_KINDS = ['이런 것이 있으면 좋겠어요', '잘 안 돼요', '궁금한 것이 있어요', '그 밖의 의견']
+export type Feedback = { id: number; login: string; kind: string; body: string; at: number; reply: string; replied: number | null }
 
 /** 서버와 화면이 주고받는 상태 */
 export type State = {
@@ -10,6 +16,10 @@ export type State = {
   login: 'github' | 'test' | null
   favorites: string[]
   counts: Record<string, Counts>
+  /** 앱별 평균 별점과 리뷰 수 */
+  stars: Record<string, Stars>
+  /** 관리자에게만: 답하지 않은 의견의 수 */
+  feedback: number
   /** 관리자에게만: 승인을 기다리는 앱의 수 */
   pending: number
   /** 관리자에게만: 처리하지 않은 신고가 있는 앱의 수 */
@@ -34,6 +44,8 @@ export type Members = { list: Member[]; more: boolean }
 /** hidden은 지금 목록에 보이지 않는 올린 앱 */
 export type Report = { id: string; name: string; builtIn: boolean; hidden: boolean; login: string; reason: string; detail: string; at: number }
 export type LogEntry = { at: number; action: string; target: string; reason: string }
+
+export const rated = (stars?: Stars) => (stars ? `★ ${stars.average.toFixed(1)} · 리뷰 ${stars.n}` : '')
 
 /** 초를 날짜로. 기록이 생기기 전 것은 비어 있다. */
 export const day = (seconds: number | null) => (seconds ? new Date(seconds * 1000).toLocaleDateString('ko-KR') : '기록 없음')
