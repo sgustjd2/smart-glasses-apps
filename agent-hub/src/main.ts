@@ -43,9 +43,10 @@ const page = createPage(async (agent, question) => {
   return ''
 })
 
-/** 안경은 Even 앱 안에서만 붙는다. 일반 브라우저에서는 이 부분이 끝나지 않고 화면만 쓴다 */
+/** 안경은 Even 앱 안에서만 붙는다. SDK는 일반 브라우저에서도 준비됐다고 하므로 앱의 통로가 있는지 직접 본다 */
 async function connectGlasses() {
   const bridge = await waitForEvenAppBridge()
+  if (!('flutter_inappwebview' in window)) return
   const accept = createInputFilter()
   bridge.onEvenHubEvent((event) => {
     const action = actionOf(event)

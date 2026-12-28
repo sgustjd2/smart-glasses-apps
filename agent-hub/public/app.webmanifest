@@ -1,0 +1,9 @@
+{
+  "name": "에이전트 허브",
+  "short_name": "에이전트",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F3F5F1",
+  "theme_color": "#F3F5F1",
+  "icons": [{ "src": "/icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }]
+}

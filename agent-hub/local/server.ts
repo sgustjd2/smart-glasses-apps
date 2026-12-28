@@ -11,7 +11,7 @@ import { Busy, createHub, type Hub } from './hub.ts'
 import { answerVoice } from './voice.ts'
 
 const DIST = join(import.meta.dirname, '..', 'dist')
-const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css' }
+const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webmanifest': 'application/manifest+json' }
 const MAX_BODY = 64 * 1024
 const MAX_QUESTION = 4000
 
