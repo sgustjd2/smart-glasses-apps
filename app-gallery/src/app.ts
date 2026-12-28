@@ -118,7 +118,7 @@ narrow.addEventListener('change', () => placeJumps())
 /** 지금 읽는 구역의 탭을 표시한다. */
 function mark() {
   const links = [...document.querySelectorAll<HTMLAnchorElement>('.jumps a')]
-  const passed = links.filter((link) => document.querySelector(link.hash)!.getBoundingClientRect().top < 130)
+  const passed = links.filter((link) => document.querySelector(link.hash)!.getBoundingClientRect().top < 75)
   const end = innerHeight + scrollY >= document.documentElement.scrollHeight - 2
   const now = end && passed.length ? links.at(-1) : passed.at(-1)
   for (const link of links) {

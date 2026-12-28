@@ -21,17 +21,21 @@ function outLink(label: string, url: string) {
   return href && el('a', { href, className: 'link' }, label)
 }
 
+/** 왼쪽에 이름, 오른쪽에 값을 둔 표 */
+const table = (rows: [string, ...(string | Node)[]][]) =>
+  el('table', {}, el('tbody', {}, ...rows.map(([name, ...values]) => el('tr', {}, el('th', { scope: 'row' }, name), el('td', {}, ...values)))))
+
 function checks(app: Entry) {
-  const group = (mark: string, name: string, items: string[]) =>
-    el('div', {}, el('dt', {}, el('span', { ariaHidden: 'true' }, mark), ` ${name}`), ...items.map((item) => el('dd', {}, item)))
-  const box = section(app.maker ? '만든 사람이 확인한 것' : '어디까지 확인했나요', el('dl', {}, group('●', '확인함', app.checked), ...(app.unchecked.length ? [group('○', '아직', app.unchecked)] : [])))
+  const lines = (items: string[]) => items.map((item) => el('div', {}, item))
+  const rows: [string, ...Node[]][] = [['확인함', ...lines(app.checked)]]
+  if (app.unchecked.length) rows.push(['아직', ...lines(app.unchecked)])
+  const box = section(app.maker ? '만든 사람이 확인한 것' : '어디까지 확인했나요', table(rows))
   box.className = 'checks'
   return box
 }
 
 function controls(app: Entry) {
-  const rows = app.controls.map(([key, action]) => el('tr', {}, el('th', { scope: 'row' }, key), el('td', {}, action)))
-  return section('안경 조작', el('table', {}, el('tbody', {}, ...rows)))
+  return section('안경 조작', table(app.controls.map(([key, action]) => [key, action])))
 }
 
 /** 흰 바탕에 둘레 4칸을 둔 QR */
@@ -151,6 +155,10 @@ export function detail(app: Entry, full = false, invite?: HTMLElement) {
     app.changes && section(`버전 ${app.version}에서 바뀐 점`, list('ul', app.changes, app.maker)),
     app.troubles.length > 0 && Object.assign(section('막힐 때', ...app.troubles.map(([problem, fix]) => fold(problem, fix))), { id: 'troubles' }),
     section('개인정보', list('ul', app.privacy, app.maker)),
-    section('앱 정보', el('p', {}, `${app.category} · 버전 ${app.version} · 만든 사람 ${app.author}${app.updated ? ` · 업데이트 ${day(app.updated)}` : ''}`), outLink('소스 보기', app.source)),
+    section(
+      '앱 정보',
+      table([['분류', app.category], ['버전', app.version], ['만든 사람', app.author], ...(app.updated ? [['업데이트', day(app.updated)] as [string, string]] : [])]),
+      outLink('소스 보기', app.source),
+    ),
   )
 }

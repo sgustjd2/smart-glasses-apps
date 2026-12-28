@@ -103,6 +103,6 @@ export function view(app: Pick<Entry, 'id' | 'screen' | 'glassesImage' | 'maker'
   // 글줄이 긴 화면은 좁은 화면에서 작게 보여, 글을 처음부터 펼쳐 둔다.
   read.open = crop.w > 400 && matchMedia('(max-width: 767px)').matches
   if (steps) figure.append(el('div', { className: 'actions' }, el('span', { className: 'small' }, '눌러 보기'), press))
-  figure.append(el('figcaption', { className: 'small' }, '시뮬레이터 화면입니다. 실제 안경에서는 크기와 밝기가 다를 수 있습니다.'), read)
+  figure.append(el('figcaption', { className: 'small' }, '시뮬레이터 화면이라 실제 안경과 다를 수 있습니다.'), read)
   return figure
 }

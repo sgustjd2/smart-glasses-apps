@@ -123,8 +123,6 @@ footer { max-width: calc(1200px + var(--gutter) * 2); margin: 0 auto; padding: 0
 .screen { margin-top: 24px; }
 .screen figcaption { margin-top: 8px; }
 .detail .checks { margin: 24px 0 16px; padding: 24px; border-radius: 8px; background: var(--surface); }
-.checks dl { display: grid; gap: 16px; }
-.checks dt { font-weight: 700; }
 table { width: 100%; border-collapse: collapse; }
 tr { border-top: 1px solid var(--line); }
 tr:last-child { border-bottom: 1px solid var(--line); }
@@ -363,7 +361,7 @@ footer .menu { margin-bottom: 8px; }
   main { padding-top: 24px; padding-bottom: 48px; }
   main.home { padding-top: 12px; }
   :root { --h2: 20px; --lens-radius: 16px; }
-  .board, .guide section, .detail .checks, .detail #install { padding: 20px !important; }
+  .board, .guide section { padding: 20px !important; }
   html { scroll-padding-top: 68px; scroll-padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
   body { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
   /* 위에는 이름과 계정 한 줄, 메뉴는 아래 탭 */
@@ -464,7 +462,19 @@ main.manage, body:has(> main.manage) > footer { max-width: calc(960px + var(--gu
 #app .detail header .actions, #app .detail header .jumps { justify-content: center; }
 #app .detail section { margin-inline: auto; }
 #app .detail .about { display: block; }
-#app .detail .about > .phone { margin: 40px auto 0; }
+/* 앱 상세 읽기: 구역마다 흰 판 하나, 왼쪽 선 하나, 굵은 글은 제목만. */
+#app .detail section, #app > section, #app .about > .phone { max-width: 720px; margin: 16px auto 0; padding: 32px; border: 0; border-radius: 24px; background: var(--card); box-shadow: var(--shadow); }
+#app > #report, #app .read { max-width: 720px; margin-inline: auto; }
+main:has(> #app) > nav, body:has(#app) > footer { max-width: 720px; margin-inline: auto; }
+#app .phone img { max-width: 240px; margin: 0 auto; }
+#app .phone figcaption { text-align: center; }
+#app .detail h2, #app > section h2 { margin-bottom: 16px; }
+#app .detail h3 { margin: 32px 0 8px; font-size: 17px; }
+#app .detail li + li { margin-top: 12px; }
+#app th { width: 128px; color: var(--muted); font-weight: 400; }
+#app .detail summary { font-weight: 400; }
+#app .read { border: 0; text-align: center; }
+#app .read p { text-align: left; }
 
 /* 분류와 검색은 목록 위 한 줄에 둔다. */
 .store { gap: 16px; margin-top: 48px; }
@@ -538,13 +548,19 @@ main.manage, body:has(> main.manage) > footer { max-width: calc(960px + var(--gu
   #app .detail header { text-align: left; }
   /* 구역 탭: 상단 막대 아래에 붙어 따라온다. */
   #app > .detail { display: contents; }
-  #app .jumps { position: sticky; top: var(--bar, 57px); z-index: 5; display: flex; margin: 16px calc(var(--gutter) * -1) 0; padding: 0 var(--gutter); background: var(--bg); box-shadow: inset 0 -1px 0 var(--line); }
+  #app .jumps { position: sticky; top: 0; z-index: 5; display: flex; margin: 16px calc(var(--gutter) * -1) 0; padding: 0 var(--gutter); background: var(--bg); box-shadow: inset 0 -1px 0 var(--line); }
   #app .jumps a { flex: 1; justify-content: center; min-height: 48px; padding: 0; border-bottom: 2px solid transparent; border-radius: 0; color: var(--muted); font-size: 15px; white-space: nowrap; text-decoration: none; }
   #app .jumps a[aria-current] { border-bottom-color: var(--text); background: none; color: var(--text); font-weight: 700; }
-  #app .detail #usage, #app .detail #install, #app .detail #troubles, #app #ratings { scroll-margin-top: 44px; }
+  #app .detail #usage, #app .detail #install, #app .detail #troubles, #app #ratings { scroll-margin-top: 0; }
   .wear .lens { padding: 24px 16px 40px; }
   .wear .lens-view { width: min(100%, calc(var(--w) * 2px), calc(230px * var(--w) / var(--h))); }
   .wear { margin-top: 12px; }
+  /* 읽기: 폰에서는 판을 화면 끝까지 넓히고 상단 막대는 함께 올라간다. */
+  body:has(#app .detail) .bar { position: static; }
+  html:has(#app .detail) { scroll-padding-top: 56px; }
+  #app .detail section, #app > section, #app .about > .phone { margin: 8px calc(var(--gutter) * -1) 0; max-width: none; padding: 24px var(--gutter); border-radius: 0; box-shadow: none; }
+  #app .detail h2, #app > section h2 { font-size: 22px; }
+  #app th { width: 104px; padding-right: 8px; }
   /* 상단 돋보기. 막대는 한 줄로 두고 넘치면 계정 칸 안에서 감긴다. */
   .bar { flex-wrap: nowrap; gap: 0 8px; }
   .bar .brand { flex: none; }
