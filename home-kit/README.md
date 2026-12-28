@@ -1,12 +1,12 @@
 # 내 안경 앱
 
-안경 앱 21개를 **각자 자기 컴퓨터에서** 켜는 폴더입니다. 만든 사람의 컴퓨터에는 연결하지 않습니다. 기록은 내 컴퓨터와 내 폰에만 남습니다.
+안경 앱 22개를 **각자 자기 컴퓨터에서** 켜는 폴더입니다. 만든 사람의 컴퓨터에는 연결하지 않습니다. 기록은 내 컴퓨터와 내 폰에만 남습니다.
 
 ## 처음 한 번
 
 1. 컴퓨터에 [Node.js](https://nodejs.org) 24 이상을 설치합니다.
 2. 컴퓨터와 폰에 [Tailscale](https://tailscale.com/download)을 설치하고 **같은 계정으로** 로그인합니다. 폰이 밖에 있어도 내 컴퓨터에 안전하게 연결해 주는 프로그램입니다.
-3. [시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/home-kit-v0.9.0)에서 `my-glasses-apps.zip`을 받아 압축을 풉니다. `my-glasses-apps` 폴더에서 맥은 `start-mac.command`, 윈도우는 `start-windows.cmd`를 두 번 누릅니다. 폴더 안의 파일은 따로 옮기지 마세요.
+3. [시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/home-kit-v0.10.0)에서 `my-glasses-apps.zip`을 받아 압축을 풉니다. `my-glasses-apps` 폴더에서 맥은 `start-mac.command`, 윈도우는 `start-windows.cmd`를 두 번 누릅니다. 폴더 안의 파일은 따로 옮기지 마세요.
 4. 브라우저에 안내 화면이 열립니다. 쓸 앱의 **폰에서 쓰기**를 누릅니다.
 5. 폰의 Even 앱에서 개발자 모드를 켜고 화면의 QR을 찍습니다.
 
@@ -40,7 +40,7 @@
 
 ## 개발자: 폴더 만들기
 
-앱 21개 폴더에서 각각 `npm install`을 한 뒤 실행합니다.
+앱 22개 폴더에서 각각 `npm install`을 한 뒤 실행합니다.
 
 ```bash
 cd home-kit

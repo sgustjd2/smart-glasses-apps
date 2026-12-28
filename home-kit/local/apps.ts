@@ -28,6 +28,7 @@ export const APPS: App[] = [
   { id: 'bike-station', name: '자전거 대여소', what: '가까운 따릉이 대여소의 자전거 수를 봅니다', port: 5445, https: 8464, needs: ['bikekey'] },
   { id: 'rain-alert', name: '비 알림', what: '앞으로 비나 눈이 오는지 봅니다', port: 5455, https: 8465, needs: [] },
   { id: 'exchange-rate', name: '환율 보기', what: '현지 금액이 원화로 얼마인지 봅니다', port: 5465, https: 8466, needs: [] },
+  { id: 'workout-timer', name: '운동 타이머', what: '운동과 휴식의 남은 시간을 봅니다', port: 5475, https: 8467, needs: [] },
 ]
 /** 안내 화면의 포트. 이 컴퓨터에서만 열린다 */
 export const HOME_PORT = 5400
