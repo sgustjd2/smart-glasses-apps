@@ -7,6 +7,7 @@ import { extname, join, normalize, sep } from 'node:path'
 import { createApi as boardApi, createBoard, watch } from '../../ai-board/local/api.ts'
 import { createApp as boardApp } from '../../ai-board/local/server.ts'
 import { createRelay } from '../../bus-arrival/local/relay.ts'
+import { createApp as briefApp } from '../../daily-brief/local/server.ts'
 import { createApp as busApp } from '../../bus-arrival/local/server.ts'
 import { createApi as wordsApi } from '../../daily-words/local/api.ts'
 import { makeWords } from '../../daily-words/local/make.ts'
@@ -66,17 +67,24 @@ function plainApp(dir: string): Server {
 }
 // 큰 음성 모델을 두 번 올리지 않도록 통역과 미리 알림이 하나를 나눠 쓴다.
 const speech = createSpeech()
+// '오늘 브리핑'은 다른 앱과 같은 것을 읽는다. 한쪽에서 바꾼 것이 바로 보이게 하나를 나눠 쓴다.
+const reminders = remindersApi(undefined, Date.now, speech)
+const board = createBoard()
+const agents = boardApi(board)
+let events: ReturnType<typeof nextApi> | undefined
+const calendar = () => (events ??= nextApi(createSource({ file: join(DATA, 'calendar-url.txt'), fixed: process.env.CALENDAR_ICS_URL })))
 const make: Record<string, (dir: string) => Server> = {
-  'ai-board': (dir) => { const board = createBoard(); watch(board); return boardApp(boardApi(board), dir) },
+  'ai-board': (dir) => { watch(board); return boardApp(agents, dir) },
+  'daily-brief': (dir) => briefApp({ forecast: rainRelay(), events: (req, res) => calendar()(req, res), tasks: reminders, jobs: agents }, dir),
   'rain-alert': (dir) => rainApp(rainRelay(), dir),
-  'reminders': (dir) => remindersApp(remindersApi(undefined, Date.now, speech), dir),
+  'reminders': (dir) => remindersApp(reminders, dir),
   'exchange-rate': (dir) => rateApp(rateRelay(), dir),
   'daily-words': (dir) => wordsApp(wordsApi(wordsStore(join(DATA, 'words.json'), (lang, turn, known) => makeWords(askOllama, lang, turn, known))), dir),
   'meeting-notes': (dir) => meetingApp(meetingApi(meetingStore(join(DATA, 'meetings'), { transcribe, summarize })), dir),
   'parcel-track': (dir) => parcelApp(parcelApi({ store: parcelStore(join(DATA, 'parcels.json')) }), dir),
   'split-bill': (dir) => billApp(billApi(join(DATA, 'payments.json')), dir),
   'speak-abroad': (dir) => talkApp(talkApi(speech), dir),
-  'next-event': (dir) => nextApp(nextApi(createSource({ file: join(DATA, 'calendar-url.txt'), fixed: process.env.CALENDAR_ICS_URL })), dir),
+  'next-event': (dir) => nextApp(calendar(), dir),
 }
 
 const listen = (server: Server, port: number) => new Promise<string>((done) => {
