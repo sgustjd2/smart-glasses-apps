@@ -83,8 +83,8 @@ async function start() {
     render()
   }
   function render(tapped = false) {
-    // 화면이 가려져 있으면 받지 않는다. 하루 요청 한도를 아낀다.
-    if (station && !document.hidden && shouldAsk(Date.now(), asked.get(station), touchedAt, tapped)) void ask(station)
+    // 폰 화면이 꺼져도 안경은 보고 있을 수 있어, 가려져 있어도 받는다. 하루 요청 한도는 조작이 없으면 멈춰서 아낀다.
+    if (station && shouldAsk(Date.now(), asked.get(station), touchedAt, tapped)) void ask(station)
     const now = view()
     glasses?.show(now)
     phone.render(state, near, station, now)

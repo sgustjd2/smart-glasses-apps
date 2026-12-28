@@ -96,9 +96,9 @@ async function start() {
     render()
   }
   function render(tapped = false) {
-    // 화면이 가려져 있으면 받지 않는다.
+    // 폰 화면이 꺼져도 안경은 보고 있을 수 있어, 가려져 있어도 받는다.
     const due = missing || shouldAsk(Date.now(), askedAt, touchedAt, tapped)
-    if (stations().length && !document.hidden && due) void ask()
+    if (stations().length && due) void ask()
     const now = view()
     glasses?.show(now)
     phone.render(state, near, id, board, now)

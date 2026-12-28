@@ -31,6 +31,22 @@ export const totalMs = (list: Segment[]) => list.reduce((sum, s) => sum + s.ms, 
 export type State = { preset: number; startedAt: number | null; done: number }
 export const idle = (preset: number): State => ({ preset, startedAt: null, done: 0 })
 
+/** 끝난 뒤 이만큼 지나면 지난 운동은 잊고 처음 화면을 연다 */
+const KEEP_FINISHED_MS = 60 * 60_000
+
+export const stateText = (s: State) => JSON.stringify({ id: PRESETS[s.preset].id, startedAt: s.startedAt, done: s.done })
+
+/** 저장한 글에서 되살린다. 시각을 저장하므로 꺼져 있던 동안의 시간도 흐른 것이 된다 */
+export function parseState(raw: string, now: number): State {
+  let saved: { id?: unknown; startedAt?: unknown; done?: unknown } = { id: raw }
+  try { saved = JSON.parse(raw) ?? {} } catch { /* 예전에는 고른 운동의 이름만 저장했다 */ }
+  const state = idle(Math.max(0, PRESETS.findIndex((p) => p.id === saved.id)))
+  const { startedAt, done } = saved
+  if (typeof done !== 'number' || !(done >= 0) || (startedAt !== null && typeof startedAt !== 'number')) return state
+  const restored = { ...state, startedAt, done }
+  return elapsed(restored, now) > totalMs(segments(PRESETS[state.preset])) + KEEP_FINISHED_MS ? state : restored
+}
+
 export const elapsed = (s: State, now: number) => s.done + (s.startedAt === null ? 0 : now - s.startedAt)
 export const phase = (s: State, now: number): 'idle' | 'running' | 'paused' | 'finished' => {
   if (s.startedAt === null && s.done === 0) return 'idle'

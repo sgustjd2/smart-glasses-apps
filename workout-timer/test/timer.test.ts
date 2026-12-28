@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { act, elapsed, idle, phase, PRESETS, segments, totalMs } from '../src/timer.ts'
+import { act, elapsed, idle, parseState, phase, PRESETS, segments, stateText, totalMs } from '../src/timer.ts'
 import { clock, glassesView } from '../src/view.ts'
 
 test('마지막 세트 뒤에는 쉬지 않고, 휴식만 재는 것은 한 구간', () => {
@@ -45,4 +45,15 @@ test('안경 글과 끝', () => {
   assert.equal(glassesView(s, 235_000).body.split('\n')[0], '끝났습니다')
   assert.deepEqual(act(s, 'tap', 300_000), idle(0))
   assert.equal(clock(90_000), '1분 30초')
+})
+
+test('다시 켜도 운동이 이어지고, 오래전에 끝난 것은 잊는다', () => {
+  const running = act(idle(2), 'tap', 1000)
+  assert.deepEqual(parseState(stateText(running), 60_000), running)
+  assert.equal(elapsed(parseState(stateText(running), 61_000), 61_000), 60_000)
+  const paused = act(running, 'tap', 9000)
+  assert.deepEqual(parseState(stateText(paused), 9_000_000), paused)
+  assert.deepEqual(parseState(stateText(running), 3 * 3600_000), idle(2))
+  assert.deepEqual(parseState(PRESETS[3].id, 0), idle(3))
+  assert.deepEqual(parseState('{"id":"없음","done":"x"}', 0), idle(0))
 })

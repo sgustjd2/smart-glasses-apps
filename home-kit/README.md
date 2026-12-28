@@ -6,7 +6,7 @@
 
 1. 컴퓨터에 [Node.js](https://nodejs.org) 24 이상을 설치합니다.
 2. 컴퓨터와 폰에 [Tailscale](https://tailscale.com/download)을 설치하고 **같은 계정으로** 로그인합니다. 폰이 밖에 있어도 내 컴퓨터에 안전하게 연결해 주는 프로그램입니다.
-3. [시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/home-kit-v0.13.0)에서 `my-glasses-apps.zip`을 받아 압축을 풉니다. `my-glasses-apps` 폴더에서 맥은 `start-mac.command`, 윈도우는 `start-windows.cmd`를 두 번 누릅니다. 폴더 안의 파일은 따로 옮기지 마세요.
+3. [시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/home-kit-v0.14.0)에서 `my-glasses-apps.zip`을 받아 압축을 풉니다. `my-glasses-apps` 폴더에서 맥은 `start-mac.command`, 윈도우는 `start-windows.cmd`를 두 번 누릅니다. 폴더 안의 파일은 따로 옮기지 마세요.
 4. 브라우저에 안내 화면이 열립니다. 쓸 앱의 **폰에서 쓰기**를 누릅니다.
 5. 폰의 Even 앱에서 개발자 모드를 켜고 화면의 QR을 찍습니다.
 
@@ -32,6 +32,7 @@
 
 ## 알아 둘 것
 
+- QR로 연 앱은 폰을 잠그거나 다른 앱으로 바꾸면 **멈출 수 있습니다**([Even 공식 안내](https://hub.evenrealities.com/docs/test/local-testing)). 쓰는 동안은 화면을 켜 두세요. 주머니에 넣고 쓰려면 베타 설치가 필요한데, 이 묶음에는 아직 없습니다.
 - 앱 주소는 내 Tailscale에 로그인한 기기에서만 열립니다. **그만 쓰기**를 누르면 주소가 닫힙니다.
 - 기록은 컴퓨터의 `~/.even-g2` 폴더에 저장됩니다. 버스·지하철·자전거 인증키와 유튜브 키는 저장하지 않아 켤 때마다 넣습니다. 다음 일정의 캘린더 주소는 `calendar-url.txt`에 **평문으로 저장합니다**. 이 주소를 아는 사람은 일정을 볼 수 있으니 남에게 보이지 마세요.
 - 강의 프롬프터와 장보기 계산의 음성 인식 모델은 huggingface.co에서 폰으로 받습니다. 말소리는 보내지 않습니다.

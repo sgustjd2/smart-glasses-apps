@@ -41,8 +41,8 @@ async function start() {
   }
 
   function render() {
-    // 화면이 가려져 있으면 스스로는 받지 않는다.
-    if (!document.hidden && shouldAsk(Date.now(), askedAt, touchedAt, false)) void ask()
+    // 폰 화면이 꺼져도 안경은 보고 있을 수 있어, 가려져 있어도 받는다.
+    if (shouldAsk(Date.now(), askedAt, touchedAt, false)) void ask()
     const view = glassesView(state, Date.now())
     glasses?.show(view)
     phone.render(state.tasks, view)

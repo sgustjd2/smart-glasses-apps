@@ -45,8 +45,8 @@ async function start() {
   function render(tapped = false) {
     const now = Date.now()
     const retry = error !== '' && now - (askedAt ?? now) >= RETRY_MS
-    // 화면이 가려져 있으면 받지 않는다. 하루에 한 번 바뀌는 값이라 조작이 없어도 6시간마다 받는다.
-    if (!document.hidden && (retry || shouldAsk(now, askedAt, now, tapped))) void ask()
+    // 폰 화면이 꺼져도 안경은 보고 있을 수 있어, 가려져 있어도 받는다. 하루에 한 번 바뀌는 값이라 조작이 없어도 6시간마다 받는다.
+    if (retry || shouldAsk(now, askedAt, now, tapped)) void ask()
     const next = view()
     glasses?.show(next)
     phone.render(pick, byZone(zone()), chosen(pick, zone()), rates, next)

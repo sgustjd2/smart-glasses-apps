@@ -49,7 +49,10 @@ export function glassesView(b: Board, now: number): GlassesView {
   const waiting = b.jobs.filter((j) => j.state === 'waiting').length
   const stale = isStale(b, now)
   const warning = b.error || (stale ? '예전 상태 · 누르면 새로' : '')
-  const title = `AI 작업 ${i + 1}/${b.jobs.length}${waiting ? ` · 답 필요 ${waiting}` : ''}`
+  // 화면이 멈추면 '예전 상태'를 스스로 띄울 수 없어, 받은 시각을 늘 적는다.
+  const d = new Date(b.at)
+  const at = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+  const title = `AI 작업 ${i + 1}/${b.jobs.length}${waiting ? ` · 답 필요 ${waiting}` : ''} · ${at} 기준`
   if (b.detail) {
     const state = [job.state === 'waiting' ? job.reason : LABEL[job.state], ago(job.since, now)].filter(Boolean).join(' · ')
     return view(title, [job.name, job.folder, state].map(oneLine), warning || '누르면 목록', !!warning)

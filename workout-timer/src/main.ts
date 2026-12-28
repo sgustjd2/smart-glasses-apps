@@ -2,17 +2,16 @@ import { waitForEvenAppBridge } from '@evenrealities/even_hub_sdk'
 import { createGlasses } from './glasses.ts'
 import { actionOf, createInputFilter } from './input.ts'
 import { createPhone } from './phone.ts'
-import { act, type Action, idle, PRESETS, type State } from './timer.ts'
+import { act, type Action, idle, parseState, type State, stateText } from './timer.ts'
 import { inTurn } from './turn.ts'
 import { glassesView } from './view.ts'
 
-/** 고른 운동만 기억한다. 진행 중인 시간은 앱을 닫으면 사라진다 */
+/** 폰이 앱을 다시 켜도 운동이 이어지도록 바뀔 때마다 저장한다 */
 const STORAGE_KEY = 'workoutTimer.v1'
 
 async function start() {
   const bridge = inTurn(await waitForEvenAppBridge())
-  const saved = await bridge.getLocalStorage(STORAGE_KEY)
-  let state: State = idle(Math.max(0, PRESETS.findIndex((p) => p.id === saved)))
+  let state: State = parseState((await bridge.getLocalStorage(STORAGE_KEY)) ?? '', Date.now())
   let glasses: Awaited<ReturnType<typeof createGlasses>> | undefined
 
   function render() {
@@ -23,7 +22,7 @@ async function start() {
   }
 
   function commit(next: State) {
-    if (next.preset !== state.preset) void bridge.setLocalStorage(STORAGE_KEY, PRESETS[next.preset].id)
+    void bridge.setLocalStorage(STORAGE_KEY, stateText(next))
     state = next
     render()
   }
