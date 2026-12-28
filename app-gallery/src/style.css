@@ -1,11 +1,11 @@
 :root {
-  --bg: #f4f4f5;
-  --surface: #e9e9eb;
-  --text: #111113;
-  --muted: #5f5f66;
-  --accent: #111113;
+  --bg: #f2f4f6;
+  --surface: #e5e8eb;
+  --text: #191f28;
+  --muted: #4e5968;
+  --accent: #191f28;
   --control: #76767e;
-  --line: #e2e2e5;
+  --line: #e5e8eb;
   --error: #a3261b;
   --lens: #000000;
   --lens-text: #3df05a;
@@ -361,11 +361,11 @@ footer .menu { margin-bottom: 8px; }
   html { scroll-padding-top: 68px; scroll-padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
   body { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
   /* 위에는 이름과 계정 한 줄, 메뉴는 아래 탭 */
-  .bar { position: sticky; top: 0; z-index: 10; padding-top: 6px; padding-bottom: 6px; background: rgb(244 244 245 / .9); box-shadow: 0 1px 0 rgb(0 0 0 / .08); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+  .bar { position: sticky; top: 0; z-index: 10; padding-top: 6px; padding-bottom: 6px; background: rgb(242 244 246 / .9); box-shadow: 0 1px 0 rgb(0 0 0 / .08); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
   .brand { font-size: 20px; }
   .bar .menu { display: none; }
   #account { gap: 0 12px; }
-  footer .menu { position: fixed; inset: auto 0 0; z-index: 10; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; margin: 0; padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); background: rgb(244 244 245 / .9); box-shadow: 0 -1px 0 rgb(0 0 0 / .1); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+  footer .menu { position: fixed; inset: auto 0 0; z-index: 10; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; margin: 0; padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); background: rgb(242 244 246 / .9); box-shadow: 0 -1px 0 rgb(0 0 0 / .1); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
   footer .menu a { flex-direction: column; justify-content: center; gap: 3px; min-height: 52px; padding: 0; border-radius: 12px; color: var(--muted); font-size: 12px; line-height: 1.2; }
   footer .menu a::before { content: ''; width: 24px; height: 24px; background: currentColor; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
   footer .menu a[aria-current] { background: none; color: var(--text); font-weight: 700; }
@@ -628,4 +628,23 @@ footer details, footer details:last-of-type { border: 0; }
 @media (min-width: 1024px) {
   #app .detail header .actions { gap: 8px; }
   #app .detail header .actions .button { padding-inline: 16px; }
+}
+
+/* 폰: 토스 디자인 시스템의 머리글(Top), 목록 줄(ListRow), 아래 단추(BottomCTA) 배치 */
+@media (max-width: 767px) {
+  :root { --title: 22px; }
+  .intro h1 { line-height: 31px; }
+  /* 목록은 카드 사이를 띄우지 않고 흰 판 하나에 줄로 놓는다. */
+  .store #list { gap: 0; margin-inline: calc(var(--gutter) * -1); background: var(--card); }
+  #list a { gap: 16px; padding: 12px var(--gutter); border-radius: 0; }
+  #list h2 { font-size: 17px; font-weight: 600; line-height: 25.5px; }
+  #list p { font-size: 15px; line-height: 22.5px; color: var(--muted); }
+  #list p.small { font-size: 13px; line-height: 19.5px; }
+  .peek { height: 80px; border-radius: 14px; }
+  #app .detail header h1 { font-size: 22px; line-height: 31px; }
+  #app .detail header h1 + p { font-size: 17px; line-height: 25.5px; font-weight: 500; color: var(--muted); }
+  #app .detail header .actions > * { min-height: 56px; border-radius: 16px; }
+  #app .detail header .actions > :not(a) { min-width: 56px; }
+  #app .detail header .actions > a { font-size: 17px; font-weight: 600; }
+  body:has(#app .detail header .actions) { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
 }
