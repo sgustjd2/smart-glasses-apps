@@ -119,8 +119,7 @@ export function detail(app: Entry, full = false, invite?: HTMLElement) {
   const read = fold('화면에 나온 글 크게 보기', app.screen.text)
   read.className = 'read'
   const crop = () => el('figure', { className: 'screen' }, lens(app), el('figcaption', { className: 'small' }, '글자가 있는 부분만 잘라 보여 줍니다.'))
-  // 올리기와 검토 화면에서는 올린 그림만 보여 준다.
-  if (!full) read.append(crop())
+  // 올리기와 검토 화면(full)에서는 올린 그림만 보여 준다.
   return el(
     'div',
     { className: 'detail' },
@@ -134,7 +133,7 @@ export function detail(app: Entry, full = false, invite?: HTMLElement) {
       el('p', { id: 'saved', className: 'small', role: 'status' }),
     ),
     full ? crop() : view(app),
-    read,
+    full && read,
     el(
       'div',
       { className: 'about' },
