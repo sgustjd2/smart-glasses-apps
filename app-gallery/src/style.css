@@ -364,3 +364,38 @@ footer .menu { margin-bottom: 8px; }
   #filters .segment label { padding: 0 12px; }
   #list .lens { padding: 12px; }
 }
+
+/* 첫 화면의 장면. 그림은 576x288 캡처에서 글자가 있는 x 0~200만 보여 준다. 좁은 화면은 y 44~204, 넓은 화면은 44~284. */
+.intro { display: grid; gap: 16px; }
+.intro > * { min-width: 0; }
+.demo-lens { position: relative; display: grid; place-items: center; height: 112px; border-radius: var(--lens-radius); background: var(--lens); overflow: hidden; }
+.demo-screen { --h: 160; position: relative; display: block; height: calc(100% - 12px); aspect-ratio: 200 / var(--h); overflow: hidden; }
+.demo-screen img { position: absolute; left: 0; top: calc(-44 / var(--h) * 100%); width: calc(576 / 200 * 100%); max-width: none; opacity: 0; transition: opacity .18s; }
+.demo[data-frame='1'] img:nth-child(1), .demo[data-frame='2'] img:nth-child(2), .demo[data-frame='3'] img:nth-child(3) { opacity: 1; }
+.demo-press { position: absolute; right: 12px; bottom: 12px; padding: 4px 14px; border-radius: 999px; border: 1px solid var(--lens-text); color: var(--lens-text); font-size: 15px; opacity: 0; transform: scale(1.25); transition: opacity .2s, transform .35s var(--spring); }
+.demo-press.on { opacity: 1; transform: scale(1); }
+.demo figcaption i { font-style: normal; }
+/* 다시 보기는 자리를 미리 잡아, 나타날 때 아래가 밀리지 않게 한다. */
+.demo .off { visibility: hidden; }
+.demo figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; margin-top: 4px; }
+
+@media (min-width: 768px) {
+  .demo-lens { height: 260px; }
+  .demo-screen { --h: 240; height: calc(100% - 32px); }
+}
+@media (min-width: 1024px) {
+  .intro { grid-template-columns: minmax(0, 1fr) 480px; gap: 56px; align-items: center; margin-top: 12px; }
+  .demo-lens { height: 300px; }
+}
+/* 좁은 화면에서는 "순서"를 한 줄에 두어 첫 앱이 보이게 한다. */
+@media (max-width: 767px) {
+  #sorts.field { display: flex; align-items: center; gap: 12px; }
+  #sorts.field select { margin-top: 0; flex: 1; }
+  .home .intro { gap: 8px; }
+  .home .intro h1 + p { margin-top: 4px; }
+  .demo figcaption { flex-wrap: nowrap; margin-top: 0; }
+  .demo figcaption span { min-height: 36px; align-content: center; font-size: 14px; }
+  .demo figcaption .wide { display: none; }
+  .demo .plain { flex: none; }
+  .home .intro .lead-text { font-size: 16px; line-height: 1.55; }
+}

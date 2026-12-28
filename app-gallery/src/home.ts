@@ -1,6 +1,7 @@
 import { connect } from './account.ts'
 import { BUILT_IN, loadShared, type Entry } from './catalog.ts'
 import { $, el, lens, setParams } from './dom.ts'
+import { startDemo } from './hero.ts'
 import { defaultInstall, INSTALLS } from './installs.ts'
 import { rank, scores, search, sortApps, type Sort } from './search.ts'
 import { day, rated, type State } from './state.ts'
@@ -141,6 +142,7 @@ function settled() {
 $('#list').addEventListener('click', () => sessionStorage.setItem('listY', String(scrollY)))
 
 update()
+startDemo()
 let first = true
 connect((next) => {
   state = next
