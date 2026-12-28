@@ -1,0 +1,50 @@
+:root {
+  color-scheme: dark;
+  --surface: #232323;
+  --field: #323232;
+  --line: #6b6b6b;
+  --text: #e5e5e5;
+  --muted: #b0b0b0;
+  --error: #ff9a90;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0 auto;
+  max-width: 640px;
+  padding: 20px 16px 40px;
+  background: var(--surface);
+  color: var(--text);
+  font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", system-ui, sans-serif;
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+h1 { margin: 0 0 12px; font-size: 22px; }
+h2 { margin: 28px 0 4px; font-size: 17px; }
+p { margin: 0; }
+.note { color: var(--muted); font-size: 14px; }
+.error { color: var(--error); }
+.error:not(:empty) { margin-top: 12px; }
+
+fieldset { margin: 0; padding: 0; border: 0; }
+legend { padding: 0; }
+#agents { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; min-height: 44px; }
+#agents label { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 6px; }
+#agents label:has(:checked) { border-color: var(--text); background: var(--field); }
+#agents label:has(:focus-visible) { outline: 2px solid var(--text); outline-offset: 2px; }
+#agents input { margin: 0; accent-color: var(--text); }
+label[for='question'] { display: block; margin-top: 16px; }
+textarea { display: block; width: 100%; margin-top: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--field); color: inherit; font: inherit; resize: vertical; }
+.primary { width: 100%; min-height: 48px; margin-top: 12px; border: 0; border-radius: 6px; background: var(--text); color: var(--surface); font: inherit; font-weight: 600; }
+.primary:disabled { opacity: 0.4; }
+textarea:focus-visible, button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+ul { margin: 8px 0 0; padding: 0; list-style: none; }
+li { padding: 12px 0; border-top: 1px solid #444; }
+.question { font-weight: 600; }
+.answer { margin-top: 4px; white-space: pre-wrap; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 8px 0 12px; }
+dt { color: var(--muted); }
+dd { margin: 0; }

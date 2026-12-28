@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>에이전트 허브</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>에이전트 허브</h1>
+      <p id="connection" class="error" role="status"></p>
+      <form id="form">
+        <fieldset>
+          <legend>맡길 에이전트</legend>
+          <div id="agents"></div>
+        </fieldset>
+        <label for="question">물어볼 것</label>
+        <textarea id="question" rows="3" maxlength="4000" required></textarea>
+        <button id="send" class="primary" type="submit">보내기</button>
+        <p id="form-status" class="error" role="status"></p>
+      </form>
+
+      <h2>답</h2>
+      <p id="empty" class="note">아직 맡긴 일이 없습니다. 안경에서 말로 물은 것도 여기에 나옵니다.</p>
+      <ul id="jobs"></ul>
+
+      <section id="glasses-help" hidden>
+        <h2>안경 조작</h2>
+        <dl>
+          <dt>밀기</dt><dd>답의 다음 장, 이전 장</dd>
+          <dt>누르기</dt><dd>이전 답</dd>
+          <dt>두 번 누르기</dt><dd>종료</dd>
+        </dl>
+        <p class="note">안경 다리와 R1 반지의 조작이 같습니다.</p>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
