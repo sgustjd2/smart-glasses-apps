@@ -47,3 +47,16 @@ export function lens({ screen: { text, crop }, glassesImage }: Pick<Entry, 'scre
   }
   return box
 }
+
+/** 문장이 화면 끝까지 이어지는 앱. 두 단으로 나눈 화면은 자르면 한쪽이 사라져 넣지 않는다. */
+const LONG_LINES = ['lecture-prompter', 'slide-remote', 'cooking-guide', 'live-chat']
+
+/** 작은 그림용. 글줄이 긴 화면은 왼쪽 위만 크게 보여 주고 오른쪽을 흐리게 끊는다. */
+export function peek(app: Pick<Entry, 'id' | 'maker' | 'screen' | 'glassesImage'>): HTMLElement {
+  const { text, crop } = app.screen
+  // 다른 사람이 올린 앱이 같은 이름이어도 자르지 않는다.
+  if (app.maker !== undefined || !LONG_LINES.includes(app.id)) return lens(app)
+  const box = lens({ glassesImage: app.glassesImage, screen: { text, crop: { ...crop, w: 280, h: Math.min(crop.h, 150) } } })
+  box.classList.add('cut')
+  return box
+}

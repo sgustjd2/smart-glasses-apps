@@ -1,6 +1,6 @@
 import { connect } from './account.ts'
 import { BUILT_IN, loadShared, type Entry } from './catalog.ts'
-import { $, el, lens, setParams } from './dom.ts'
+import { $, el, peek, setParams } from './dom.ts'
 import { defaultInstall, INSTALLS } from './installs.ts'
 import { rank, scores, search, sortApps, type Sort } from './search.ts'
 import { day, rated, type State } from './state.ts'
@@ -87,8 +87,8 @@ order.onchange = () => {
 const rows = new Map(BUILT_IN.map(row))
 
 // 첫 화면 둘레에 흩어 놓는 안경 화면. 꾸밈이라 읽어 주지 않는다.
-// 작은 조각에서도 읽히게 글자 자리가 좁은(크게 보이는) 화면을 고른다.
-$('#tiles').append(...[...BUILT_IN].sort((a, b) => a.screen.crop.w - b.screen.crop.w).slice(0, 10).map((app) => el('div', { className: 'tile' }, lens(app))))
+// 작은 조각에서도 읽히게 글자 자리가 좁고 낮은(크게 보이는) 화면 여섯 개만 고른다.
+$('#tiles').append(...BUILT_IN.filter((app) => app.screen.crop.w <= 260 && app.screen.crop.h <= 190).slice(0, 6).map((app) => el('div', { className: 'tile' }, peek(app))))
 // 검색은 화면 위에 있고 목록은 아래에 있어, Enter를 누르면 목록으로 간다.
 input.onkeydown = (event) => {
   if (event.key === 'Enter' && !event.isComposing) $('#store').scrollIntoView()
@@ -100,7 +100,7 @@ function row(app: Entry) {
   const link = el(
     'a',
     { href: `app?id=${encodeURIComponent(app.id)}` },
-    lens(app),
+    peek(app),
     el('h2', {}, app.name),
     el('p', {}, app.summary),
     el('p', { className: 'small' }, `${INSTALLS[defaultInstall(app).kind].short} · ${app.status}`),

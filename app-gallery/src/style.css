@@ -404,10 +404,10 @@ main.manage, body:has(> main.manage) > footer { max-width: calc(960px + var(--gu
 .wear { margin: 24px auto 0; max-width: 980px; text-align: center; }
 .wear .words, .wear .read { text-align: left; }
 .wear .read { margin-inline: auto; }
-.wear .lens { container-type: inline-size; padding: 32px 16px 44px; }
+.wear .lens { container-type: inline-size; padding: 32px 16px; }
 .wear .lens-view { width: min(100%, calc(var(--w) * 2px), calc(440px * var(--w) / var(--h))); }
 @media (min-width: 1024px) { .wear .lens-view { width: min(100%, calc(var(--w) * 2px), calc(400px * var(--w) / var(--h))); } }
-.wear .actions { align-items: center; justify-content: center; width: fit-content; margin: -28px auto 0; position: relative; padding: 6px 8px 6px 20px; border-radius: 999px; background: var(--glass); box-shadow: var(--rim), var(--lift); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+.wear .actions { align-items: center; justify-content: center; margin-top: 12px; }
 .wear figcaption { margin-top: 8px; }
 .wear .words { white-space: pre-line; margin-top: 8px; padding: 16px 20px; border-radius: 16px; background: var(--lens); color: var(--lens-text); }
 
@@ -478,7 +478,7 @@ main.manage, body:has(> main.manage) > footer { max-width: calc(960px + var(--gu
   #app .jumps a { flex: 1; justify-content: center; min-height: 48px; padding: 0; border-bottom: 2px solid transparent; border-radius: 0; color: var(--muted); font-size: 15px; white-space: nowrap; text-decoration: none; }
   #app .jumps a[aria-current] { border-bottom-color: var(--text); background: none; color: var(--text); font-weight: 700; }
   #app .detail #usage, #app .detail #install, #app .detail #troubles, #app #ratings { scroll-margin-top: 0; }
-  .wear .lens { padding: 24px 16px 40px; }
+  .wear .lens { padding: 24px 16px; }
   .wear .lens-view { width: min(100%, calc(var(--w) * 2px), calc(230px * var(--w) / var(--h))); }
   .wear { margin-top: 12px; }
   /* 읽기: 폰에서는 판을 화면 끝까지 넓히고 상단 막대는 함께 올라간다. */
@@ -494,7 +494,7 @@ main.manage, body:has(> main.manage) > footer { max-width: calc(960px + var(--gu
   .bar .cta { display: none; }
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .segment, .wear .actions { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .segment { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media (max-width: 767px) and (prefers-reduced-transparency: reduce), (max-width: 767px) and (prefers-contrast: more) {
   .bar, footer .menu { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -554,13 +554,12 @@ main.manage, body:has(> main.manage) > footer { max-width: calc(960px + var(--gu
 
 /* 안경 쓴 시점: 풍경 위에 안경 화면을 빛으로 더한다. */
 .pov { position: relative; display: grid; place-items: center; overflow: hidden; width: 100%; aspect-ratio: 16 / 10; border-radius: var(--lens-radius); background: #000; }
-.pov .scene { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.66); }
-.pov .hud { position: relative; width: 74%; height: auto; mix-blend-mode: screen; filter: brightness(1.3); }
-@media (max-width: 767px) { .pov .hud { width: 92%; } }
+.pov .scene { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.5); }
+.pov .hud { position: relative; width: 88%; height: auto; mix-blend-mode: screen; filter: brightness(1.3); }
 .wear .modes { display: inline-flex; gap: 4px; margin-bottom: 12px; padding: 4px; border-radius: 999px; background: var(--surface); }
 .modes button { min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: none; color: var(--text); font: inherit; font-size: 15px; cursor: pointer; }
 .modes button[aria-pressed='true'] { background: var(--card); box-shadow: var(--shadow); font-weight: 700; }
-#app .wear .pov { max-width: 560px; margin-inline: auto; }
+#app .wear .pov { max-width: 760px; margin-inline: auto; }
 .form .pov { max-width: 480px; }
 @media (forced-colors: active) { .modes button[aria-pressed='true'] { border: 2px solid Highlight; } }
 .form .lens + p.small { margin: 16px 0 8px; }
@@ -568,9 +567,14 @@ main.manage, body:has(> main.manage) > footer { max-width: calc(960px + var(--gu
 .wear .pad { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-width: 400px; margin: 12px auto 0; }
 .wear .pad[hidden], .wear .actions[hidden], .pov [hidden] { display: none; }
 .wear .note { min-height: 1.6em; margin-top: 8px; }
-.pov .card { width: 74%; aspect-ratio: 2 / 1; margin: 0; padding: 4% 2%; color: #7dff8f; font-size: clamp(15px, 2.4vw, 20px); line-height: 1.7; text-align: left; white-space: pre-wrap; text-shadow: 0 0 8px rgb(61 240 90 / .55); }
+.pov .card { width: 88%; aspect-ratio: 2 / 1; margin: 0; padding: 4% 2%; color: #7dff8f; font-size: clamp(17px, 2.4vw, 26px); line-height: 1.7; text-align: left; white-space: pre-wrap; text-shadow: 0 0 8px rgb(61 240 90 / .55); }
 .pov .hud { filter: brightness(1.5) drop-shadow(0 0 4px rgb(61 240 90 / .5)); }
-@media (max-width: 767px) { .pov .hud, .pov .card { width: 96%; } }
+@media (max-width: 767px) {
+  .pov .hud, .pov .card { width: 94%; }
+  #app .wear .pov { width: calc(100% + var(--gutter) * 2); max-width: none; margin-inline: calc(var(--gutter) * -1); aspect-ratio: 4 / 3; border-radius: 0; }
+}
+/* 오른쪽이 잘린 작은 그림 */
+.lens.cut .lens-view { -webkit-mask-image: linear-gradient(90deg, #000 76%, transparent); mask-image: linear-gradient(90deg, #000 76%, transparent); }
 .wear .pad .button { justify-content: center; text-align: center; padding-inline: 8px; }
 /* 안내의 붙여 넣을 글 */
 .guide { grid-template-columns: minmax(0, 1fr); }
@@ -613,34 +617,30 @@ main.manage, body:has(> main.manage) > footer { max-width: calc(960px + var(--gu
 .intro #notice { max-width: 520px; }
 .down { position: absolute !important; bottom: 16px; left: 50%; translate: -50% 0; width: 44px; height: 44px; border-radius: 999px; background: var(--card) url('/images/chevron.svg') center / 16px no-repeat; box-shadow: var(--lift); }
 .tiles { position: absolute; inset: 0; pointer-events: none; }
-.tile { position: absolute; width: 168px; rotate: var(--turn); animation: settle .7s var(--spring) backwards; }
+.tile { position: absolute; width: 204px; rotate: var(--turn); animation: settle .7s var(--spring) backwards; }
 .tile .lens { container-type: size; display: grid; align-items: center; aspect-ratio: 4 / 3; padding: 12px; border-radius: 20px; overflow: hidden; box-shadow: 0 14px 30px rgb(10 60 65 / .22); }
 .tile .lens-view { width: min(100cqw, calc(100cqh * var(--w) / var(--h))); }
-.tile:nth-child(1) { left: 3%; top: 8%; --turn: -8deg; }
-.tile:nth-child(2) { right: 4%; top: 6%; --turn: 7deg; }
-.tile:nth-child(3) { left: -2%; bottom: 10%; --turn: 6deg; }
-.tile:nth-child(4) { right: -1%; bottom: 12%; --turn: -7deg; }
-.tile:nth-child(5) { left: 13%; top: 39%; width: 132px; --turn: 4deg; }
-.tile:nth-child(6) { right: 12%; top: 40%; width: 140px; --turn: -5deg; }
-.tile:nth-child(7) { left: 21%; top: -3%; width: 124px; --turn: 9deg; }
-.tile:nth-child(8) { right: 22%; top: -4%; width: 128px; --turn: -9deg; }
-.tile:nth-child(9) { left: 18%; bottom: -3%; width: 140px; --turn: -4deg; }
-.tile:nth-child(10) { right: 17%; bottom: -4%; width: 136px; --turn: 5deg; }
+.tile:nth-child(1) { left: 3%; top: 7%; --turn: -7deg; }
+.tile:nth-child(2) { right: 3%; top: 6%; --turn: 6deg; }
+.tile:nth-child(3) { left: 2%; bottom: 7%; --turn: 5deg; }
+.tile:nth-child(4) { right: 2%; bottom: 8%; --turn: -6deg; }
+.tile:nth-child(5) { left: 6%; top: 39%; --turn: 3deg; }
+.tile:nth-child(6) { right: 6%; top: 40%; --turn: -4deg; }
 @keyframes settle { from { opacity: 0; translate: 0 18px; } }
 @media (hover: hover) { .down:hover { background-color: var(--surface); } }
 @media (max-width: 1199px) {
   .tile:nth-child(n + 5) { display: none; }
-  .tile { width: 128px; }
-  .intro { padding-block: 132px; }
+  .intro { padding-block: 148px; }
+  .tile { width: 148px; }
   .tile:nth-child(1), .tile:nth-child(2) { top: 16px; }
   .tile:nth-child(3), .tile:nth-child(4) { bottom: 20px; }
 }
 @media (max-width: 767px) {
-  .intro { gap: 12px; min-height: 62svh; margin: 0 calc(var(--gutter) * -1); padding: 100px var(--gutter) 108px; border-radius: 0 0 28px 28px; }
+  .intro { gap: 12px; min-height: 62svh; margin: 0 calc(var(--gutter) * -1); padding: 124px var(--gutter) 128px; border-radius: 0 0 28px 28px; }
   .intro .wide { display: none; }
   .intro .button { min-height: 44px; }
   .intro #q { height: 52px; font-size: 17px; }
-  .tile { width: 104px; }
+  .tile { width: 132px; }
   .tile .lens { padding: 8px; border-radius: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .tile { animation: none; } }
