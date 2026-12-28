@@ -102,4 +102,8 @@ export const SCREENS: Record<string, Screen> = {
     text: '타바타 · 1/8 세트\n운동 17초\n━━━━━━━━━━━━━━──\n다음: 휴식 10초',
     crop: { x: 4, y: 126, w: 320, h: 112 },
   },
+  'nearby-places': {
+    text: '편의점 1/4 · 직선거리\n북 100m · CU 한국프레스센터점\n북동 120m · 세븐일레븐\n동 130m · 이마트24 서울시청점\n밀면 화장실 · 누르면 새로',
+    crop: { x: 5, y: 126, w: 255, h: 151 },
+  },
 }

@@ -27,7 +27,7 @@ const kit = (needs: string[] = [], after: string[] = [], before: string[] = []):
   note: '내 컴퓨터를 켜 둔 동안 쓸 수 있습니다. 맥에서 켜지는 것까지만 확인했고, 윈도우와 실제 폰 연결은 확인하지 않았습니다.',
   needs: [GLASSES, '켜 둘 수 있는 컴퓨터와 Node.js 24 이상 (https://nodejs.org)', '컴퓨터와 폰에 같은 계정으로 로그인한 Tailscale (https://tailscale.com/download)', ...needs],
   steps: [
-    '위 링크에서 my-glasses-apps.zip을 받아 압축을 풉니다. 앱 22개가 함께 들어 있습니다.',
+    '위 링크에서 my-glasses-apps.zip을 받아 압축을 풉니다. 앱 23개가 함께 들어 있습니다.',
     'my-glasses-apps 폴더에서 맥은 start-mac.command, 윈도우는 start-windows.cmd를 두 번 누릅니다.',
     '실행이 막히면 맥은 시스템 설정 → 개인정보 보호 및 보안에서 그래도 열기, 윈도우는 추가 정보 → 실행을 누릅니다.',
     ...before,
@@ -37,7 +37,7 @@ const kit = (needs: string[] = [], after: string[] = [], before: string[] = []):
     ...after,
     '쓰는 동안 검은 창을 닫지 말고, 컴퓨터가 잠들지 않게 합니다.',
   ],
-  link: { label: '내 안경 앱 묶음 0.10.0 받는 곳', url: release('home-kit-v0.10.0') },
+  link: { label: '내 안경 앱 묶음 0.11.0 받는 곳', url: release('home-kit-v0.11.0') },
 })
 
 const BETA_TROUBLES: App['troubles'] = [
@@ -725,5 +725,28 @@ export const APPS: App[] = [
       ...KIT_TROUBLES,
     ],
     privacy: ['권한과 외부 자료가 없습니다. 고른 운동만 폰에 저장합니다.'],
+  },
+  {
+    ...common('nearby-places'), updated: on('2026-12-28'),
+    name: '주변 찾기',
+    summary: '가까운 편의점, 화장실, 카페, 약국을 찾습니다',
+    category: '외출·모임',
+    version: '0.1.0',
+    status: '시뮬레이터에서만 확인',
+    checked: [...SIM, '서울·부산 좌표의 거리 계산'],
+    unchecked: [...REAL, '위치 받기(폰에서)', '폰을 잠갔을 때의 동작'],
+    caution: '지역마다 지도 자료의 양이 크게 다릅니다. 국내 자료만 있고, 방향은 바라보는 방향이 아니라 지도의 동서남북입니다.',
+    controls: [['밀기', '편의점, 화장실, 카페, 약국 넘기기'], ['누르기', '위치 새로 받기'], ['두 번 누르기', '종료']],
+    usage: [
+      '앱을 열면 폰 위치에서 가까운 곳 세 곳의 방향과 직선거리를 보여 줍니다. 적거나 고를 것은 없습니다.',
+      '2km 안에 지도에 등록된 곳만 보여 줍니다. 영업시간과 폐업 여부는 확인하지 않습니다.',
+      '1분 넘게 새 위치를 받지 못하면 "예전 위치 기준"이라고 알립니다.',
+    ],
+    installs: [kit()],
+    troubles: [
+      ['위치를 받지 못했다고 나와요', '폰에서 Even 앱의 위치 권한을 확인한 뒤 안경을 한 번 누르세요.'],
+      ...KIT_TROUBLES,
+    ],
+    privacy: ['위치는 폰 안에서만 쓰고 보내거나 저장하지 않습니다. 장소 자료는 앱에 들어 있습니다.', '장소 자료: https://www.openstreetmap.org/copyright (© OpenStreetMap contributors, ODbL)'],
   },
 ]
