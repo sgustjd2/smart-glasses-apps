@@ -6,7 +6,7 @@
 
 1. 컴퓨터에 [Node.js](https://nodejs.org) 24 이상을 설치합니다.
 2. 컴퓨터와 폰에 [Tailscale](https://tailscale.com/download)을 설치하고 **같은 계정으로** 로그인합니다. 폰이 밖에 있어도 내 컴퓨터에 안전하게 연결해 주는 프로그램입니다.
-3. [시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/home-kit-v0.14.0)에서 `my-glasses-apps.zip`을 받아 압축을 풉니다. `my-glasses-apps` 폴더에서 맥은 `start-mac.command`, 윈도우는 `start-windows.cmd`를 두 번 누릅니다. 폴더 안의 파일은 따로 옮기지 마세요.
+3. [시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/home-kit-v0.15.0)에서 `my-glasses-apps.zip`을 받아 압축을 풉니다. `my-glasses-apps` 폴더에서 맥은 `start-mac.command`, 윈도우는 `start-windows.cmd`를 두 번 누릅니다. 폴더 안의 파일은 따로 옮기지 마세요.
 4. 브라우저에 안내 화면이 열립니다. 쓸 앱의 **폰에서 쓰기**를 누릅니다.
 5. 폰의 Even 앱에서 개발자 모드를 켜고 화면의 QR을 찍습니다.
 
@@ -22,6 +22,7 @@
 | 회의 정리 | Apple 칩이 들어간 맥, [uv](https://docs.astral.sh/uv/), [ffmpeg](https://ffmpeg.org), Ollama와 모델 하나 |
 | 택배 위치, 더치페이 계산 | 아이폰 단축어. 앱의 폰 화면에 만드는 순서가 나옵니다 |
 | 내 말 통역의 대화하기 | Apple 칩이 들어간 맥, uv, Ollama와 모델 하나. 저장 문장은 없어도 됩니다 |
+| 미리 알림의 말로 적기 | Apple 칩이 들어간 맥, uv. 보기와 완료는 맥만 있으면 됩니다 |
 | 다음 일정 | 쓰는 캘린더의 비공개 iCal 주소. 앱의 폰 화면에서 넣습니다. [찾는 방법](../next-event/README.md) |
 | 버스 도착 | [공공데이터포털](https://www.data.go.kr/data/15000303/openapi.do)에서 각자 받은 무료 인증키 |
 | 지하철 도착 | [서울 열린데이터광장](https://data.seoul.go.kr)에서 각자 받은 무료 **실시간 지하철 인증키** |

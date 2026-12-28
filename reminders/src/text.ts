@@ -1,6 +1,6 @@
 // 안경에 그릴 수 있는 글로 다듬는다.
 import { getAdvW, getTextWidth } from '@evenrealities/pretext'
-import { LINE_WIDTH } from './device.ts'
+import { BODY_LINES, LINE_WIDTH } from './device.ts'
 
 const EMOJI = /[\p{Extended_Pictographic}\p{Regional_Indicator}]/gu
 const EMOJI_PART = /[\p{Emoji_Modifier}\u200d\u20e3\ufe0e\ufe0f]/gu
@@ -20,4 +20,10 @@ export function oneLine(raw: string): string {
   const chars = [...text]
   while (chars.length && !fits(chars.join('') + '…')) chars.pop()
   return chars.join('').trimEnd() + '…'
+}
+
+/** 확인 화면은 잘라 내지 않고 여러 줄로 보여 준다. 낱말 넘김을 생각해 한 줄을 남긴다 */
+export function fitsBody(raw: string): { text: string; ok: boolean } {
+  const text = drawable(raw)
+  return { text, ok: getTextWidth(text) <= LINE_WIDTH * (BODY_LINES - 1) }
 }

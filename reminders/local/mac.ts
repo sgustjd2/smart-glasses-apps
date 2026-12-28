@@ -29,6 +29,14 @@ const COMPLETE = `function run(argv) {
   return 'ok'
 }`
 
+/** 기본 목록에 적는다. 제목은 코드에 끼워 넣지 않고 인자로 넘긴다 */
+export const ADD = `function run(argv) {
+  const app = Application('Reminders')
+  const item = app.Reminder({ name: argv[0] })
+  app.defaultList().reminders.push(item)
+  return item.id()
+}`
+
 export const osascript: Run = (script, args) => new Promise((done, fail) => {
   if (process.platform !== 'darwin') return fail(new Failure('platform'))
   execFile('osascript', ['-l', 'JavaScript', '-e', script, ...args], { timeout: 35_000, maxBuffer: 10_000_000 }, (error, stdout, stderr) => {
@@ -48,3 +56,5 @@ export async function readTasks(run: Run = osascript): Promise<Task[]> {
 }
 
 export const completeOne = async (id: string, run: Run = osascript) => { await run(COMPLETE, [id]) }
+/** 적은 것의 id를 돌려준다 */
+export const addOne = async (title: string, run: Run = osascript) => (await run(ADD, [title])).trim()

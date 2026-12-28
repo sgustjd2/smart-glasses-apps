@@ -87,7 +87,7 @@ export function createApp(api: ReturnType<typeof createApi>, dist = DIST) {
   })
 }
 
-export const talkApi = () => createApi({ speech: createSpeech(), ask: askOllama, model: findModel })
+export const talkApi = (speech = createSpeech()) => createApi({ speech, ask: askOllama, model: findModel })
 
 if (import.meta.main) {
   const port = Number(process.env.PORT ?? 5403)

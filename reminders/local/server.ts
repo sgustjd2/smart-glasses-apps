@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { extname, join, normalize, sep } from 'node:path'
 import { createApi, isOurs } from './api.ts'
-import { demoRun } from './demo.ts'
+import { demoRun, demoSpeech } from './demo.ts'
 
 const DIST = join(import.meta.dirname, '..', 'dist')
 const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css' }
@@ -28,5 +28,5 @@ export function createApp(api: ReturnType<typeof createApi>, dist = DIST) {
 if (import.meta.main) {
   const demo = process.argv.includes('--demo')
   const port = Number(process.env.PORT ?? 5495)
-  createApp(createApi(demo ? demoRun() : undefined)).listen(port, '127.0.0.1', () => console.log(`미리 알림 서버가 켜졌습니다: http://localhost:${port}${demo ? ' (가상 목록)' : ''}`))
+  createApp(demo ? createApi(demoRun(), Date.now, demoSpeech) : createApi()).listen(port, '127.0.0.1', () => console.log(`미리 알림 서버가 켜졌습니다: http://localhost:${port}${demo ? ' (가상 목록)' : ''}`))
 }

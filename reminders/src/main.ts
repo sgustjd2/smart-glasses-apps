@@ -1,11 +1,13 @@
-import { waitForEvenAppBridge } from '@evenrealities/even_hub_sdk'
+import { AudioInputSource, waitForEvenAppBridge } from '@evenrealities/even_hub_sdk'
 import { createGlasses } from './glasses.ts'
 import { actionOf, createInputFilter } from './input.ts'
 import { createPhone } from './phone.ts'
 import { shouldAsk } from './polling.ts'
-import { completeTask, getTasks } from './relay.ts'
+import { addTask, completeTask, getTasks, hearSpeech, warmSpeech } from './relay.ts'
+import { fitsBody } from './text.ts'
 import { inTurn } from './turn.ts'
-import { glassesView, initial, loaded, move, press } from './view.ts'
+import { added, glassesView, initial, loaded, move, press } from './view.ts'
+import { createVoice } from './voice.ts'
 
 async function start() {
   const bridge = inTurn(await waitForEvenAppBridge())
@@ -40,35 +42,53 @@ async function start() {
     if (failed) { state = { ...state, error: failed }; render() }
   }
 
+  const voice = createVoice({
+    mic: (on) => void bridge.audioControl(on, AudioInputSource.Glasses).catch(() => console.error('마이크를 바꾸지 못함')),
+    warm: () => void warmSpeech().catch(console.error),
+    hear: hearSpeech,
+    add: addTask,
+    // ask는 앞서 보낸 목록 요청의 답을 버리게 한다.
+    added: (id, title) => { state = added(state, id, title); void ask() },
+    unsure: () => void ask(),
+    changed: () => render(),
+    fits: (text) => fitsBody(text).ok,
+    now: Date.now,
+  })
+
   function render() {
+    voice.tick()
     // 폰 화면이 꺼져도 안경은 보고 있을 수 있어, 가려져 있어도 받는다.
     if (shouldAsk(Date.now(), askedAt, touchedAt, false)) void ask()
-    const view = glassesView(state, Date.now())
+    const view = glassesView(state, Date.now(), voice.state)
     glasses?.show(view)
     phone.render(state.tasks, view)
   }
 
   function tap() {
     touchedAt = Date.now()
-    if (!state.tasks?.length || state.error) {
+    if (voice.state) return voice.tap()
+    if (!state.tasks || state.error) {
       if (shouldAsk(touchedAt, askedAt, touchedAt, true)) void ask()
-      if (!state.tasks?.length) return render()
+      if (!state.tasks) return render()
     }
     const next = press(state)
     state = next.state
     if (next.complete) void complete(next.complete)
+    else if (next.listen) voice.start()
     else render()
   }
 
   const phone = createPhone({ complete: (id) => { touchedAt = Date.now(); void complete(id) }, refresh: () => { touchedAt = Date.now(); void ask() } })
   const accept = createInputFilter()
   bridge.onEvenHubEvent((event) => {
+    if (event.audioEvent) return voice.audio(event.audioEvent.audioPcm)
     const action = actionOf(event)
     if (!action || !accept(action, Date.now())) return
-    if (action === 'exit') return void bridge.shutDownPageContainer(1)
+    if (action === 'exit') { voice.cancel(); return void bridge.shutDownPageContainer(1) }
     if (action === 'tap') return tap()
     touchedAt = Date.now()
-    if (action === 'refresh') { glasses?.invalidate(); void ask() }
+    if (action === 'refresh') { glasses?.invalidate(); voice.resume(); void ask() }
+    else if (voice.state) voice.swipe()
     else state = move(state, action === 'next' ? 1 : -1)
     render()
   })
@@ -82,7 +102,7 @@ async function start() {
   render()
 
   try {
-    glasses = await createGlasses(bridge, glassesView(state, Date.now()))
+    glasses = await createGlasses(bridge, glassesView(state, Date.now(), voice.state))
     render()
   } catch (error) {
     console.error('안경 화면을 만들지 못함', error)

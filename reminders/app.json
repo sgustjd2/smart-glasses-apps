@@ -5,7 +5,9 @@
   "version": "0.1.0",
   "min_sdk_version": "0.0.16",
   "entrypoint": "index.html",
-  "permissions": [],
+  "permissions": [
+    { "name": "g2-microphone", "desc": "할 일을 말로 적을 때만 듣습니다. 소리는 내 맥에서 글로 바꿉니다." }
+  ],
   "supported_languages": [
     "ko"
   ]

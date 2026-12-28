@@ -21,6 +21,7 @@ import { transcribe } from '../../meeting-notes/local/speech.ts'
 import { createStore as meetingStore } from '../../meeting-notes/local/store.ts'
 import { summarize } from '../../meeting-notes/local/summary.ts'
 import { createApp as talkApp, talkApi } from '../../speak-abroad/local/server.ts'
+import { createSpeech } from '../../speak-abroad/local/speech.ts'
 import { createApi as nextApi } from '../../next-event/local/api.ts'
 import { createApp as nextApp } from '../../next-event/local/server.ts'
 import { createSource } from '../../next-event/local/source.ts'
@@ -63,16 +64,18 @@ function plainApp(dir: string): Server {
     } catch { res.writeHead(404).end() }
   })
 }
+// 큰 음성 모델을 두 번 올리지 않도록 통역과 미리 알림이 하나를 나눠 쓴다.
+const speech = createSpeech()
 const make: Record<string, (dir: string) => Server> = {
   'ai-board': (dir) => { const board = createBoard(); watch(board); return boardApp(boardApi(board), dir) },
   'rain-alert': (dir) => rainApp(rainRelay(), dir),
-  'reminders': (dir) => remindersApp(remindersApi(), dir),
+  'reminders': (dir) => remindersApp(remindersApi(undefined, Date.now, speech), dir),
   'exchange-rate': (dir) => rateApp(rateRelay(), dir),
   'daily-words': (dir) => wordsApp(wordsApi(wordsStore(join(DATA, 'words.json'), (lang, turn, known) => makeWords(askOllama, lang, turn, known))), dir),
   'meeting-notes': (dir) => meetingApp(meetingApi(meetingStore(join(DATA, 'meetings'), { transcribe, summarize })), dir),
   'parcel-track': (dir) => parcelApp(parcelApi({ store: parcelStore(join(DATA, 'parcels.json')) }), dir),
   'split-bill': (dir) => billApp(billApi(join(DATA, 'payments.json')), dir),
-  'speak-abroad': (dir) => talkApp(talkApi(), dir),
+  'speak-abroad': (dir) => talkApp(talkApi(speech), dir),
   'next-event': (dir) => nextApp(nextApi(createSource({ file: join(DATA, 'calendar-url.txt'), fixed: process.env.CALENDAR_ICS_URL })), dir),
 }
 
