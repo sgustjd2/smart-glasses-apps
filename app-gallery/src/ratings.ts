@@ -52,7 +52,7 @@ function form(id: string, mine: Rating | undefined, again: () => void) {
 /** box에 리뷰를 그린다. 올리거나 지우면 다시 받는다. */
 export async function drawRatings(box: HTMLElement, id: string, state: State | null) {
   const found = await read<Ratings>(`ratings/${id}`)
-  if (!found) return box.replaceChildren()
+  if (!found) return box.replaceChildren(el('h2', {}, '리뷰'), el('p', { role: 'alert' }, '지금은 불러오지 못했습니다. 잠시 뒤에 새로 고쳐 주세요.'))
   const { list, write, maker, admin } = found
   const again = () => void drawRatings(box, id, state)
   const average = list.length ? { n: list.length, average: list.reduce((sum, one) => sum + one.stars, 0) / list.length } : undefined

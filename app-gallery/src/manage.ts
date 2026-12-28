@@ -82,7 +82,7 @@ function sharedRow(app: Entry, { counts }: State) {
 }
 
 const refresh = () => location.reload()
-const rows = (items: HTMLElement[], empty: string) => (items.length ? el('ul', { className: 'rows' }, ...items) : el('p', {}, empty))
+const rows = (items: HTMLElement[], empty: string) => (items.length ? el('ul', { className: 'rows' }, ...items) : el('p', { className: 'empty' }, empty))
 const lost = () => el('p', { role: 'alert' }, '지금은 불러오지 못했습니다. 잠시 뒤에 새로 고쳐 주세요.')
 const button = (label: string, action: () => Promise<Answer>) => twice(label, `한 번 더 누르면 ${label}`, action, refresh)
 
@@ -199,7 +199,7 @@ function inviteRow({ id, login, email, at }: InviteRequest) {
 async function invitations() {
   const items = await read<InviteRequest[]>('invites')
   if (!items) return [lost()]
-  if (!items.length) return [el('p', {}, '기다리는 초대 요청이 없습니다.')]
+  if (!items.length) return [el('p', { className: 'empty' }, '기다리는 초대 요청이 없습니다.')]
   return [
     el('p', {}, 'Even Hub에서 직접 초대한 뒤 "초대 보냈음"을 누르세요. 이 단추는 메일을 보내지 않고, 누르면 이메일이 지워집니다.'),
     ...[...new Set(items.map((item) => item.app))].flatMap((app) => {

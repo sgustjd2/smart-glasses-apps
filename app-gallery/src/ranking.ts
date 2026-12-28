@@ -62,7 +62,7 @@ function draw() {
                 ),
               ),
             )
-          : el('p', {}, '아직 순위가 없습니다.'),
+          : el('p', { className: 'empty' }, '아직 순위가 없습니다.'),
       )
     }),
     ...(apps.some((app) => BOARDS.some(([key]) => counts[app.id]?.[key])) ? [] : [el('p', {}, el('a', { className: 'button', href: './' }, '앱 둘러보기'))]),

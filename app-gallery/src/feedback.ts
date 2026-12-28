@@ -16,7 +16,7 @@ function item({ login, kind, body, at, reply, replied }: Feedback) {
 async function drawList(box: HTMLElement) {
   const items = await read<Feedback[]>('feedback')
   if (!items) return box.replaceChildren(el('p', { role: 'alert' }, '지금은 불러오지 못했습니다.'))
-  box.replaceChildren(items.length ? el('ul', { className: 'rows' }, ...items.map(item)) : el('p', {}, '아직 보낸 의견이 없습니다.'))
+  box.replaceChildren(items.length ? el('ul', { className: 'rows' }, ...items.map(item)) : el('p', { className: 'empty' }, '아직 보낸 의견이 없습니다.'))
 }
 
 function form(list: HTMLElement) {

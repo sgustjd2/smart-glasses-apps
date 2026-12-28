@@ -86,12 +86,9 @@ order.onchange = () => {
 
 const rows = new Map(BUILT_IN.map(row))
 
-// 첫 화면 둘레에 흩어 놓는 안경 화면. 꾸밈이라 읽어 주지 않는다.
-// 작은 조각에서도 읽히게 글자 자리가 좁고 낮은(크게 보이는) 화면 네 개만 고른다.
-$('#tiles').append(...BUILT_IN.filter((app) => app.screen.crop.w <= 260 && app.screen.crop.h <= 190).slice(0, 4).map((app) => el('div', { className: 'tile' }, peek(app))))
-// 검색은 화면 위에 있고 목록은 아래에 있어, Enter를 누르면 목록으로 간다.
+// Enter를 누르면 폰 자판을 내려 목록이 보이게 한다.
 input.onkeydown = (event) => {
-  if (event.key === 'Enter' && !event.isComposing) $('#store').scrollIntoView()
+  if (event.key === 'Enter' && !event.isComposing) input.blur()
 }
 
 /** 진열대의 앱 하나 */
@@ -101,11 +98,15 @@ function row(app: Entry) {
     'a',
     { href: `app?id=${encodeURIComponent(app.id)}` },
     peek(app),
-    el('h2', {}, app.name),
-    el('p', {}, app.summary),
-    el('p', { className: 'small' }, `${INSTALLS[defaultInstall(app).kind].short} · ${app.status}`),
-    app.maker !== undefined && el('p', { className: 'small' }, `만든 사람 ${app.maker}`),
-    counts,
+    el(
+      'div',
+      {},
+      el('h2', {}, app.name),
+      el('p', { className: 'summary' }, app.summary),
+      el('p', { className: 'small' }, INSTALLS[defaultInstall(app).kind].short, el('span', { className: 'status' }, ` · ${app.status}`)),
+      app.maker !== undefined && el('p', { className: 'small' }, `만든 사람 ${app.maker}`),
+      counts,
+    ),
   )
   return [app, { row: el('li', {}, link), counts }] as const
 }
@@ -117,7 +118,10 @@ function countText(app: Entry) {
 }
 
 function update() {
-  $('#notice').hidden = !apps.every((app) => app.unchecked.includes('실제 안경'))
+  // 모두 안경에서 확인 전이면 위의 한 줄로 알리고, 카드마다 되풀이하지 않는다.
+  const none = apps.every((app) => app.unchecked.includes('실제 안경'))
+  $('#notice').hidden = !none
+  $('#list').classList.toggle('none-checked', none)
   const counts = scores(state)
   filter.counted(categories.map((name) => apps.filter((app) => !name || app.category === name).length))
   const onlyMine = Boolean(state?.me) && mine.checked
@@ -140,8 +144,6 @@ function update() {
         : ''
   $('#rank-note').hidden = !state || !$('#rank-note').textContent
   $('#count').textContent = `앱 ${found.length}개`
-  $('#found').hidden = !input.value.trim()
-  $('#found').textContent = found.length ? `앱 ${found.length}개를 찾았습니다. Enter를 누르면 목록으로 갑니다.` : '맞는 앱이 없습니다.'
   $('#empty').hidden = found.length > 0
   const words = input.value.trim()
   const place = [onlyMine && '즐겨찾기', category].filter(Boolean).join(', ')
@@ -167,12 +169,9 @@ $('#reset').onclick = () => {
 let returnTo = sessionStorage.getItem('return') ? Number(sessionStorage.getItem('listY')) : 0
 sessionStorage.removeItem('return')
 let waiting = 2
-// 검색이나 분류가 담긴 주소로 들어오면 목록을 먼저 보여 준다.
-const toList = !returnTo && ['q', 'category', 'sort', 'mine'].some((key) => params.has(key))
 function settled() {
   if (--waiting) return
   if (returnTo) scrollTo(0, returnTo)
-  else if (toList) $('#store').scrollIntoView()
 }
 $('#list').addEventListener('click', () => sessionStorage.setItem('listY', String(scrollY)))
 

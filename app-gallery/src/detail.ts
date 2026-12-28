@@ -16,6 +16,9 @@ const withLinks = (text: string, maker?: string) =>
 const list = (tag: 'ul' | 'ol', items: string[], maker?: string) => el(tag, {}, ...items.map((item) => el('li', {}, ...withLinks(item, maker))))
 export const section = (title: string, ...children: Parameters<typeof el>[2][]) => el('section', {}, el('h2', {}, title), ...children)
 
+/** 상세 화면의 탭에 속하는 구역 */
+const tabbed = <T extends HTMLElement>(tab: 'usage' | 'install' | 'ratings', node: T) => (node.setAttribute('data-tab', tab), node)
+
 function outLink(label: string, url: string) {
   const href = https(url)
   return href && el('a', { href, className: 'link' }, label)
@@ -35,7 +38,7 @@ function checks(app: Entry) {
 }
 
 function controls(app: Entry) {
-  return section('안경 조작', table(app.controls.map(([key, action]) => [key, action])))
+  return tabbed('usage', section('안경 조작', table(app.controls.map(([key, action]) => [key, action]))))
 }
 
 /** 흰 바탕에 둘레 4칸을 둔 QR */
@@ -95,6 +98,7 @@ function installs(app: Entry, full: boolean, invite?: HTMLElement) {
   const chosen = app.installs.find((install) => install.kind === asked) ?? defaultInstall(app)
   const box = section('설치 방법')
   box.id = 'install'
+  tabbed('install', box)
   if (full || app.installs.length === 1) {
     for (const install of app.installs) {
       const { name, condition } = INSTALLS[install.kind]
@@ -147,13 +151,13 @@ export function detail(app: Entry, full = false, invite?: HTMLElement) {
         checks(app),
         app.caution && section('주의', el('p', {}, app.caution)),
         controls(app),
-        Object.assign(section('쓰는 방법', list('ol', app.usage, app.maker)), { id: 'usage' }),
+        tabbed('usage', Object.assign(section('쓰는 방법', list('ol', app.usage, app.maker)), { id: 'usage' })),
       ),
-      phone || undefined,
+      phone ? tabbed('usage', phone) : undefined,
     ),
     installs(app, full, invite),
-    app.changes && section(`버전 ${app.version}에서 바뀐 점`, list('ul', app.changes, app.maker)),
-    app.troubles.length > 0 && Object.assign(section('막힐 때', ...app.troubles.map(([problem, fix]) => fold(problem, fix))), { id: 'troubles' }),
+    app.changes && tabbed('usage', section(`버전 ${app.version}에서 바뀐 점`, list('ul', app.changes, app.maker))),
+    app.troubles.length > 0 && tabbed('install', Object.assign(section('막힐 때', ...app.troubles.map(([problem, fix]) => fold(problem, fix))), { id: 'troubles' })),
     Object.assign(section('개인정보', list('ul', app.privacy, app.maker)), { className: 'privacy' }),
     Object.assign(section(
       '앱 정보',

@@ -16,17 +16,11 @@
     </div>
     <main class="home">
       <header class="intro">
-        <div id="tiles" class="tiles" aria-hidden="true"></div>
         <h1>안경으로 보는 앱</h1>
-        <p class="lead-text"><span class="wide">남은 강의 시간이나 버스 도착 시간을 </span>폰을 꺼내지 않고 확인합니다.</p>
         <div class="field">
           <label for="q">앱 찾기</label>
           <input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="앱 찾기" />
         </div>
-        <p id="found" class="small" hidden></p>
-        <a class="button" href="guide">설치 방법 보기</a>
-        <p id="notice" class="small" hidden>아직 실제 안경에서 확인한 앱은 없습니다.<span class="wide"> 앱마다 어디까지 확인했는지 적어 두었습니다.</span></p>
-        <a class="down" href="#store" aria-label="앱 목록으로"></a>
       </header>
       <div class="store" id="store">
         <aside>
@@ -41,6 +35,7 @@
           <label id="mine-label" hidden><input id="mine" type="checkbox" autocomplete="off" /><span><span class="rest">내 </span>즐겨찾기만<span class="rest"> 보기</span></span></label>
         </aside>
         <div>
+          <p id="notice" class="small" hidden>아직 실제 안경에서 확인한 앱은 없습니다.</p>
           <p id="rank-note" class="small" hidden></p>
           <p id="shared-failed" class="small" hidden>다른 사람이 올린 앱은 지금 불러오지 못했습니다.</p>
           <div id="empty" hidden>

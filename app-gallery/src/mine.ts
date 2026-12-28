@@ -40,7 +40,7 @@ const appLink = (id: string, name: string, hash = '') => el('a', { className: 'l
 
 /** 즐겨찾기한 앱. shared가 null이면 올라온 앱의 이름을 받지 못한 것이다. */
 function favoriteRows(shared: Awaited<ReturnType<typeof loadShared>>) {
-  if (!favorites.length) return el('p', {}, '아직 즐겨찾기한 앱이 없습니다.')
+  if (!favorites.length) return el('p', { className: 'empty' }, '아직 즐겨찾기한 앱이 없습니다.')
   const all = [...BUILT_IN, ...(shared ?? [])]
   return el(
     'ul',
@@ -93,12 +93,12 @@ async function load() {
   $('#own').replaceChildren(
     ...(banned ? [el('p', { role: 'alert' }, `이용이 정지되어 올린 앱이 목록에서 숨겨졌고, 새로 올리거나 고칠 수 없습니다. 사유: ${banned}`)] : []),
     el('section', {}, el('h2', {}, '즐겨찾기'), favoriteRows(shared)),
-    el('section', {}, el('h2', {}, '내 리뷰'), mine.reviews.length ? el('ul', { className: 'rows' }, ...mine.reviews.map(reviewRow)) : el('p', {}, '아직 쓴 리뷰가 없습니다.')),
+    el('section', {}, el('h2', {}, '내 리뷰'), mine.reviews.length ? el('ul', { className: 'rows' }, ...mine.reviews.map(reviewRow)) : el('p', { className: 'empty' }, '아직 쓴 리뷰가 없습니다.')),
     el(
       'section',
       {},
       el('h2', {}, '내가 올린 앱'),
-      ids.length ? el('ul', { className: 'rows' }, ...rows) : el('p', {}, '아직 올린 앱이 없습니다.'),
+      ids.length ? el('ul', { className: 'rows' }, ...rows) : el('p', { className: 'empty' }, '아직 올린 앱이 없습니다.'),
       el('p', {}, el('a', { className: 'button', href: 'submit' }, '앱 올리기')),
     ),
     ways(),

@@ -100,48 +100,53 @@ function shareButton(app: Entry) {
   return button
 }
 
-/** 긴 화면에서 구역으로 바로 간다. */
-function jumps() {
-  const parts: [string, string][] = [['usage', '쓰는 방법'], ['install', '설치'], ['troubles', '막힐 때'], ['ratings', '리뷰']]
-  return el('nav', { className: 'jumps menu', ariaLabel: '이 화면 안에서 이동' }, ...parts.filter(([id]) => document.getElementById(id)).map(([id, label]) => el('a', { href: `#${id}` }, label)))
+const TABS = [['usage', '쓰는 법'], ['install', '설치'], ['ratings', '리뷰']] as const
+let tab = 'usage'
+
+/** 고른 탭의 구역만 보인다. */
+function showTab(name: string) {
+  tab = name
+  for (const part of document.querySelectorAll<HTMLElement>('#app [data-tab]')) part.hidden = part.dataset.tab !== name
+  for (const button of document.querySelectorAll<HTMLButtonElement>('.tabbar button')) button.ariaPressed = String(button.value === name)
 }
 
-const narrow = matchMedia('(max-width: 767px)')
-/** 좁은 화면에서는 미리 보기 아래에 두어야 화면에 붙어 따라온다. */
-function placeJumps(nav = document.querySelector('.jumps')) {
-  if (!nav) return
-  if (narrow.matches) $('#app .about').before(nav)
-  else $('#app header').append(nav)
+function tabbar() {
+  const buttons = TABS.map(([value, label]) => {
+    const button = el('button', { type: 'button', value }, label)
+    button.onclick = () => showTab(value)
+    return button
+  })
+  return el('div', { className: 'tabbar', role: 'group', ariaLabel: '볼 내용' }, ...buttons)
 }
-narrow.addEventListener('change', () => placeJumps())
+
+/** #install처럼 접힌 탭 안을 가리키면 그 탭을 먼저 연다. */
+function reveal(hash: string) {
+  const target = hash && document.getElementById(hash.slice(1))
+  const part = target && target.closest<HTMLElement>('[data-tab]')
+  if (!part) return
+  showTab(part.dataset.tab!)
+  target.scrollIntoView()
+}
+addEventListener('hashchange', () => reveal(location.hash))
+// 주소가 이미 그 #이면 hashchange가 없어, 누를 때도 연다.
+document.addEventListener('click', (event) => {
+  const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#"]')
+  if (link) reveal(link.hash)
+})
 
 const wide = matchMedia('(min-width: 1024px)')
-/** 넓은 화면에서는 확인 상태와 앱 정보를 오른쪽 칸에 모은다. */
+/** 확인 상태와 앱 정보는 넓은 화면에서 오른쪽 칸에, 좁은 화면에서는 탭 내용 뒤에 둔다. 좁은 화면에서 위에 두면 탭이 한참 아래로 밀린다. */
 function placeSide() {
   const detail = document.querySelector<HTMLElement>('#app > .detail')
   if (!detail) return
   const side = detail.querySelector(':scope > .side')
-  if (wide.matches && !side) detail.append(el('aside', { className: 'side' }, ...['.checks', '.info', '.privacy'].map((name) => detail.querySelector<HTMLElement>(name)!)))
-  if (!wide.matches && side) {
-    detail.querySelector('.about > div')!.prepend(side.querySelector('.checks')!)
-    detail.append(side.querySelector('.privacy')!, side.querySelector('.info')!)
-    side.remove()
-  }
+  const [checks, info, privacy] = ['.checks', '.info', '.privacy'].map((name) => detail.querySelector<HTMLElement>(name)!)
+  if (!wide.matches) {
+    detail.append(checks, privacy, info)
+    side?.remove()
+  } else if (!side) detail.append(el('aside', { className: 'side' }, checks, info, privacy))
 }
 wide.addEventListener('change', placeSide)
-
-/** 지금 읽는 구역의 탭을 표시한다. */
-function mark() {
-  const links = [...document.querySelectorAll<HTMLAnchorElement>('.jumps a')]
-  const passed = links.filter((link) => document.querySelector(link.hash)!.getBoundingClientRect().top < 75)
-  const end = innerHeight + scrollY >= document.documentElement.scrollHeight - 2
-  const now = end && passed.length ? links.at(-1) : passed.at(-1)
-  for (const link of links) {
-    if (link === now) link.setAttribute('aria-current', 'location')
-    else link.removeAttribute('aria-current')
-  }
-}
-addEventListener('scroll', mark, { passive: true })
 
 /** 로그인한 사람에게 보이는 신고 칸 */
 function reportBox(app: Entry) {
@@ -155,7 +160,7 @@ function reportBox(app: Entry) {
     submit.disabled = ok
     message.textContent = ok ? '신고를 보냈습니다. 관리자가 확인합니다.' : (error ?? '보내지 못했습니다. 잠시 뒤에 다시 눌러 주세요.')
   }
-  return el(
+  const box = el(
     'details',
     { id: 'report' },
     el('summary', {}, '이 앱에 문제가 있나요?'),
@@ -164,13 +169,18 @@ function reportBox(app: Entry) {
     el('div', { className: 'actions' }, submit),
     message,
   )
+  box.setAttribute('data-tab', 'ratings')
+  return box
 }
 
 function drawReport(app: Entry, state: State | null) {
   const open = document.querySelector('#report')
   // 적는 중인 칸은 다시 그리지 않는다.
   if (!state?.me || state.me.banned) open?.remove()
-  else if (!open) $('#app').append(reportBox(app))
+  else if (!open) {
+    $('#ratings').after(reportBox(app))
+    showTab(tab)
+  }
 }
 
 const reload = connect((next) => {
@@ -187,9 +197,12 @@ function show(entry: Entry, others: Entry[] = []) {
   document.title = `${entry.name} · 글래스 스토어`
   $('#app').replaceChildren(detail(entry, false, invite))
   if (others.length) $('#app').append(section('만든 사람의 다른 앱', el('ul', {}, ...others.map((item) => el('li', {}, el('a', { href: `app?id=${item.id}` }, item.name))))))
-  $('#app').append(el('div', { className: 'detail' }, el('section', { id: 'ratings' })))
+  const ratings = el('section', { id: 'ratings' })
+  ratings.setAttribute('data-tab', 'ratings')
+  // 리뷰는 설치 구역 바로 뒤, 첫 묶음 안에 둔다.
+  ;($('#app').querySelector('#troubles') ?? $('#app').querySelector('#install')!).after(ratings)
   $('#share').replaceChildren(shareButton(entry))
-  placeJumps(jumps())
+  $('#app .about [data-tab]').before(tabbar())
   placeSide()
   reviewer = undefined
   drawFavorite(entry, state)
@@ -198,6 +211,8 @@ function show(entry: Entry, others: Entry[] = []) {
   // 상태를 받기 전이면 받은 뒤에 그린다.
   if (state) drawReviews(entry, state)
   drawReport(entry, state)
+  showTab(new URLSearchParams(location.search).has('install') ? 'install' : 'usage')
+  reveal(location.hash)
   // 다른 사람이 올린 앱은 늦게 그려져서 브라우저가 #install로 가지 못한다.
   if (['#install', '#usage', '#troubles'].includes(location.hash)) document.querySelector(location.hash)?.scrollIntoView()
 }
