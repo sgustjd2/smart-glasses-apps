@@ -27,7 +27,7 @@ const kit = (needs: string[] = [], after: string[] = [], before: string[] = []):
   note: '내 컴퓨터를 켜 둔 동안 쓸 수 있습니다. 폰을 잠그거나 다른 앱으로 바꾸면 안경 화면이 멈출 수 있습니다. 맥에서 켜지는 것까지만 확인했고, 윈도우와 실제 폰 연결은 확인하지 않았습니다.',
   needs: [GLASSES, '켜 둘 수 있는 컴퓨터와 Node.js 24 이상 (https://nodejs.org)', '컴퓨터와 폰에 같은 계정으로 로그인한 Tailscale (https://tailscale.com/download)', ...needs],
   steps: [
-    '위 링크에서 my-glasses-apps.zip을 받아 압축을 풉니다. 앱 25개가 함께 들어 있습니다.',
+    '위 링크에서 my-glasses-apps.zip을 받아 압축을 풉니다. 앱 26개가 함께 들어 있습니다.',
     'my-glasses-apps 폴더에서 맥은 start-mac.command, 윈도우는 start-windows.cmd를 두 번 누릅니다.',
     '실행이 막히면 맥은 시스템 설정 → 개인정보 보호 및 보안에서 그래도 열기, 윈도우는 추가 정보 → 실행을 누릅니다.',
     ...before,
@@ -37,7 +37,7 @@ const kit = (needs: string[] = [], after: string[] = [], before: string[] = []):
     ...after,
     '쓰는 동안 검은 창을 닫지 말고, 컴퓨터가 잠들지 않게 합니다.',
   ],
-  link: { label: '내 안경 앱 묶음 0.15.0 받는 곳', url: release('home-kit-v0.15.0') },
+  link: { label: '내 안경 앱 묶음 0.16.0 받는 곳', url: release('home-kit-v0.16.0') },
 })
 
 const BETA_TROUBLES: App['troubles'] = [
@@ -797,5 +797,30 @@ export const APPS: App[] = [
       ...KIT_TROUBLES,
     ],
     privacy: ['작업 이름, 폴더 이름, 상태만 내 컴퓨터에서 내 폰으로 보냅니다. 대화 기록은 읽지 않습니다.', '폰에서 여는 주소를 아는 Tailscale 기기는 작업 이름과 폴더 이름을 볼 수 있습니다.'],
+  },
+  {
+    ...common('daily-brief'), updated: on('2026-12-29'),
+    name: '오늘 브리핑',
+    summary: '날씨, 다음 일정, 할 일, AI 작업을 한 화면에서 봅니다',
+    category: '외출·모임',
+    version: '0.1.0',
+    status: '가상 데이터로 시뮬레이터 확인',
+    checked: [...SIM],
+    unchecked: [...REAL, '실제 캘린더와 미리 알림을 이 화면에서 이어 보기', '윈도우'],
+    caution: '폰에서 여는 주소를 아는 Tailscale 기기는 일정 제목, 할 일, 작업 이름을 볼 수 있습니다.',
+    controls: [['누르기', '바로 새로 고침'], ['두 번 누르기', '종료']],
+    usage: [
+      '앱을 열면 날씨, 다음 일정, 할 일, AI 작업이 한 화면에 나옵니다. 적어야 하는 것은 없습니다.',
+      '일정은 \'다음 일정\' 앱에 캘린더 비공개 주소를 연결했을 때, 할 일은 맥의 미리 알림에서, AI 작업은 Claude Code가 있을 때 나옵니다. 쓰지 않는 줄은 빠집니다.',
+      '할 일 수에는 지난 것, 오늘 것, 기한 없는 것이 들어갑니다.',
+      '보기만 합니다. 할 일 완료와 적기는 \'미리 알림\' 앱에서 합니다.',
+    ],
+    installs: [kit([], ['위치를 물으면 허용합니다. 날씨에만 씁니다.', '맥에서 미리 알림 접근을 물으면, 할 일을 보려면 허용합니다.'])],
+    troubles: [
+      ['"위치 못 받음"이 나와요', '폰의 설정에서 Even 앱의 위치 권한을 켜세요.'],
+      ['일정 줄이 안 나와요', '\'다음 일정\' 앱에서 캘린더 주소를 연결하세요.'],
+      ...KIT_TROUBLES,
+    ],
+    privacy: ['위치는 1km쯤으로 줄여 내 컴퓨터를 거쳐 예보 서버(Open-Meteo)에 보내며 저장하지 않습니다.', '일정(장소와 메모 포함), 할 일, 작업 이름은 내 컴퓨터에서 내 폰으로만 보냅니다. 캘린더는 내 컴퓨터가 캘린더 서비스에서 읽어 옵니다.', '날씨 자료: https://open-meteo.com (CC BY 4.0). 무료 사용은 비상업 용도입니다.'],
   },
 ]
