@@ -69,6 +69,15 @@ const field = input.closest('.field')!
 const place = () => $(narrow.matches ? 'main' : '.store aside').prepend(field)
 narrow.addEventListener('change', place)
 place()
+// 검색칸이 화면 밖으로 나가면 상단 막대의 돋보기로 돌아간다.
+const find = el('button', { type: 'button', className: 'plain find', ariaLabel: '앱 찾기', hidden: true })
+find.onclick = () => {
+  // 아이폰은 누른 자리에서 바로 초점을 줘야 자판이 뜬다.
+  input.focus({ preventScroll: true })
+  scrollTo(0, 0)
+}
+$('#account').before(find)
+addEventListener('scroll', () => (find.hidden = input.getBoundingClientRect().bottom > $('.bar').offsetHeight), { passive: true })
 // 고정된 분류 줄이 붙을 자리
 new ResizeObserver(() => document.documentElement.style.setProperty('--bar', `${$('.bar').offsetHeight}px`)).observe($('.bar'))
 // 목록 중간에서 분류를 바꾸면 목록의 처음으로 간다.

@@ -317,6 +317,7 @@ footer .menu { margin-bottom: 8px; }
 /* 상세 위쪽 */
 .detail header .actions { margin-top: 16px; }
 .jumps { margin-top: 8px; }
+@media (min-width: 768px) { .bar .find { display: none; } }
 .detail #usage, .detail #troubles, #ratings { scroll-margin-top: 16px; }
 #own section { margin-top: var(--section); max-width: 640px; }
 #own h3 { font-size: 20px; }
@@ -535,7 +536,21 @@ main.manage, body:has(> main.manage) > footer { max-width: calc(960px + var(--gu
   .home .intro { gap: 8px; }
   .home .lead-text { line-height: 1.5; }
   #app .detail header { text-align: left; }
-  #app .detail header .jumps { justify-content: flex-start; margin-inline: -12px; }
+  /* 구역 탭: 상단 막대 아래에 붙어 따라온다. */
+  #app > .detail { display: contents; }
+  #app .jumps { position: sticky; top: var(--bar, 57px); z-index: 5; display: flex; margin: 16px calc(var(--gutter) * -1) 0; padding: 0 var(--gutter); background: var(--bg); box-shadow: inset 0 -1px 0 var(--line); }
+  #app .jumps a { flex: 1; justify-content: center; min-height: 48px; padding: 0; border-bottom: 2px solid transparent; border-radius: 0; color: var(--muted); font-size: 15px; white-space: nowrap; text-decoration: none; }
+  #app .jumps a[aria-current] { border-bottom-color: var(--text); background: none; color: var(--text); font-weight: 700; }
+  #app .detail #usage, #app .detail #install, #app .detail #troubles, #app #ratings { scroll-margin-top: 44px; }
+  .wear .lens { padding: 24px 16px 40px; }
+  .wear .lens-view { width: min(100%, calc(var(--w) * 2px), calc(230px * var(--w) / var(--h))); }
+  .wear { margin-top: 12px; }
+  /* 상단 돋보기. 막대는 한 줄로 두고 넘치면 계정 칸 안에서 감긴다. */
+  .bar { flex-wrap: nowrap; gap: 0 8px; }
+  .bar .brand { flex: none; }
+  #account { min-width: 0; }
+  .bar .find { margin-left: auto; width: 44px; min-height: 44px; padding: 0; background: url('/images/search.svg') center / 22px no-repeat; }
+  .bar .find[hidden] { display: none; }
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .segment, .demo .plain, .wear .actions { -webkit-backdrop-filter: none; backdrop-filter: none; }

@@ -102,9 +102,31 @@ function shareButton(app: Entry) {
 
 /** 긴 화면에서 구역으로 바로 간다. */
 function jumps() {
-  const parts: [string, string][] = [['install', '설치'], ['usage', '쓰는 방법'], ['troubles', '막힐 때'], ['ratings', '리뷰']]
+  const parts: [string, string][] = [['usage', '쓰는 방법'], ['install', '설치'], ['troubles', '막힐 때'], ['ratings', '리뷰']]
   return el('nav', { className: 'jumps menu', ariaLabel: '이 화면 안에서 이동' }, ...parts.filter(([id]) => document.getElementById(id)).map(([id, label]) => el('a', { href: `#${id}` }, label)))
 }
+
+const narrow = matchMedia('(max-width: 767px)')
+/** 좁은 화면에서는 미리 보기 아래에 두어야 화면에 붙어 따라온다. */
+function placeJumps(nav = document.querySelector('.jumps')) {
+  if (!nav) return
+  if (narrow.matches) $('#app .about').before(nav)
+  else $('#app header').append(nav)
+}
+narrow.addEventListener('change', () => placeJumps())
+
+/** 지금 읽는 구역의 탭을 표시한다. */
+function mark() {
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.jumps a')]
+  const passed = links.filter((link) => document.querySelector(link.hash)!.getBoundingClientRect().top < 130)
+  const end = innerHeight + scrollY >= document.documentElement.scrollHeight - 2
+  const now = end && passed.length ? links.at(-1) : passed.at(-1)
+  for (const link of links) {
+    if (link === now) link.setAttribute('aria-current', 'location')
+    else link.removeAttribute('aria-current')
+  }
+}
+addEventListener('scroll', mark, { passive: true })
 
 /** 로그인한 사람에게 보이는 신고 칸 */
 function reportBox(app: Entry) {
@@ -152,7 +174,7 @@ function show(entry: Entry, others: Entry[] = []) {
   if (others.length) $('#app').append(section('만든 사람의 다른 앱', el('ul', {}, ...others.map((item) => el('li', {}, el('a', { href: `app?id=${item.id}` }, item.name))))))
   $('#app').append(el('div', { className: 'detail' }, el('section', { id: 'ratings' })))
   $('#share').replaceChildren(shareButton(entry))
-  $('#app header').append(jumps())
+  placeJumps(jumps())
   reviewer = undefined
   drawFavorite(entry, state)
   asker = undefined
