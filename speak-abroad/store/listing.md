@@ -8,7 +8,7 @@ Say it in Japanese or English with saved phrases
 한글 발음을 보고 말하거나, 폰이 대신 읽어 줍니다
 
 ## description (en)
-Pick a saved travel phrase, read how to say it on the glasses, or let your phone say it aloud. For Korean speakers. Japanese phrases show the pronunciation in Hangul; English phrases show the English sentence. This app does not translate live speech.
+Pick a saved travel phrase, read how to say it on the glasses, or let your phone say it aloud. For Korean speakers. Japanese phrases show the pronunciation in Hangul; English phrases show the English sentence. Live conversation translation is available only when you run the app from your own Apple silicon Mac; the Hub build shows saved phrases.
 
 How to use
 - On your phone, choose Japanese or English and tap the sound test once each time you open the app.
@@ -23,7 +23,7 @@ What you need
 - No account, server or extra cost. The phrases are stored in the app. Sound uses your phone's built-in voice, so a Japanese or English voice must be available on the phone.
 
 Permissions
-- None
+- Glasses microphone: used only for conversation mode, sent only to your own computer, not stored.
 
 Beta note
 - The translations and pronunciations were written by AI and have not been reviewed by a native speaker.
@@ -33,7 +33,7 @@ Beta note
 Contact: https://github.com/sgustjd2/smart-glasses-apps/issues
 
 ## description (ko)
-저장된 여행 문장을 골라 안경에서 발음을 보고 직접 말하거나, 폰이 소리 내어 읽게 합니다. 일본어는 한글 발음으로, 영어는 영어 문장으로 보여 줍니다. 말한 내용을 번역하는 앱은 아닙니다.
+저장된 여행 문장을 골라 안경에서 발음을 보고 직접 말하거나, 폰이 소리 내어 읽게 합니다. 일본어는 한글 발음으로, 영어는 영어 문장으로 보여 줍니다. 대화 번역은 내 Apple 칩 맥에서 앱을 켤 때만 됩니다.
 
 사용법
 - 폰에서 언어를 고르고, 앱을 열 때마다 "소리 시험"을 한 번 누릅니다.
@@ -45,7 +45,8 @@ Contact: https://github.com/sgustjd2/smart-glasses-apps/issues
 - 폰에서 내 문장을 추가할 수 있습니다.
 
 권한
-- 없음. 회원가입, 서버, 추가 비용도 없습니다.
+- 안경 마이크: 대화하기에서만 쓰고 내 컴퓨터로만 보냅니다. 저장하지 않습니다.
+- 회원가입과 추가 비용은 없습니다.
 
 시험판 안내
 - 번역과 발음은 AI가 썼고 원어민이 검수하지 않았습니다.

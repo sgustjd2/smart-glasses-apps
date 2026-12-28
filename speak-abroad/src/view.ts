@@ -1,7 +1,7 @@
 // 안경에 띄울 글을 만든다.
 import { getTextWidth } from '@evenrealities/pretext'
 import { FOREIGN_LINES, KOREAN_LINES, LINE_WIDTH, MAIN_LINES, SUB_LINES } from './device.ts'
-import type { SpeakEnd, State } from './flow.ts'
+import type { SpeakEnd, State, Talk } from './flow.ts'
 import { type Card, LANG_NAME } from './phrases.ts'
 
 export type GlassesView = { head: string; main: string; sub: string; hint: string }
@@ -56,6 +56,9 @@ function partsOf(card: Card) {
 export const pagesOf = (card: Card) =>
   Math.max(1, ...partsOf(card).map(({ lines, size }) => Math.ceil(lines.length / size)))
 
+export const talkPages = (talk: Talk) => talk.said ? pagesOf(talk.said)
+  : Math.max(1, Math.ceil(wrap(talk.heard).length / MAIN_LINES))
+
 /** 짧은 쪽은 마지막 내용을 계속 보여 준다 */
 function pageText({ lines, size }: { lines: string[]; size: number }, page: number): string {
   const last = Math.max(0, Math.ceil(lines.length / size) - 1)
@@ -83,13 +86,16 @@ export function glassesView(s: State, lang: Card['lang']): GlassesView {
   switch (screen.name) {
     case 'menu': {
       const head = `내 말 통역 · ${LANG_NAME[lang]}`
-      if (!s.groups.length) return { head, main: '저장된 문장이 없습니다', sub: '폰에서 문장을 추가하세요', hint: '두 번 누르기 종료' }
+      const names = [...(s.talk ? ['대화하기'] : []), ...s.groups.map((g) => `${g.name} ${g.phrases.length}개`)]
+      if (!names.length) return { head, main: '저장된 문장이 없습니다', sub: '폰에서 문장을 추가하세요', hint: '두 번 누르기 종료' }
       return {
         head,
-        ...listing(s.groups.map((g) => `${g.name} ${g.phrases.length}개`), screen.index),
+        ...listing(names, screen.index),
         hint: '누르기 선택 · 밀기 이동 · 두 번 종료',
       }
     }
+    case 'talk':
+      return talkView(screen)
     case 'list': {
       const { name, phrases } = s.groups[screen.group]
       return {
@@ -114,5 +120,36 @@ export function glassesView(s: State, lang: Card['lang']): GlassesView {
               : `누르기 폰이 읽기${turnPage} · 두 번 뒤로`,
       }
     }
+  }
+}
+
+function talkView(talk: Talk): GlassesView {
+  const { phase, heard, said, failed, page } = talk
+  const pages = talkPages(talk)
+  const turnPage = pages > 1 ? ' · 밀기 넘기기' : ''
+  const partner = { lines: wrap(heard), size: MAIN_LINES }
+  if (phase === 'answer') {
+    if (!said) {
+      return {
+        head: '대화하기',
+        main: failed === 'server' ? '옮기지 못했습니다' : '말을 알아듣지 못했습니다',
+        sub: failed === 'server' ? '컴퓨터와 연결을 확인하세요' : '마이크 가까이에서 다시 말해 주세요',
+        hint: '누르기 다시 듣기 · 두 번 뒤로',
+      }
+    }
+    const [main, foreign, korean] = partsOf(said)
+    return {
+      head: pages > 1 ? `읽어 보세요 · ${page + 1}/${pages}쪽` : '읽어 보세요',
+      main: pageText(main, page),
+      sub: [pageText(foreign, page), pageText(korean, page)].filter(Boolean).join('\n'),
+      hint: `누르기 다시 듣기${turnPage} · 두 번 뒤로`,
+    }
+  }
+  return {
+    head: phase === 'listening' ? `듣는 중 · 누르고 말하기${turnPage}`
+      : phase === 'speaking' ? '● 말하세요 · 누르면 끝' : '바꾸는 중…',
+    main: heard ? pageText(partner, page) : failed === 'server' ? '상대 말을 옮기지 못했습니다' : ' ',
+    sub: ' ',
+    hint: phase === 'listening' ? '누르기 내가 말하기 · 두 번 뒤로' : '두 번 누르기 취소',
   }
 }

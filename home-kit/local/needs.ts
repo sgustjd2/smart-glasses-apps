@@ -16,8 +16,14 @@ async function speech(): Promise<string> {
   const missing = [[await has('uvx', '--version'), 'uv'], [await has('ffmpeg', '-version'), 'ffmpeg']].filter(([ok]) => !ok).map(([, name]) => name)
   return missing.length ? `${missing.join('와 ')}를 설치하세요.` : ''
 }
+/** '내 말 통역'의 대화하기에 필요한 것. 저장 문장은 없어도 된다 */
+async function talk(model: string): Promise<string> {
+  const missing = process.platform !== 'darwin' || process.arch !== 'arm64' ? 'Apple 칩이 들어간 맥에서만 됩니다.'
+    : !(await has('uv', '--version')) ? 'uv를 설치하세요.' : model
+  return missing && `저장 문장은 그대로 쓸 수 있습니다. 대화하기: ${missing}`
+}
 /** 부족한 것. 다 있으면 빈 글 */
 export async function checkNeeds(): Promise<Partial<Record<Need, string>>> {
   const [a, b] = await Promise.all([ollama(), speech()])
-  return { ollama: a, speech: b }
+  return { ollama: a, speech: b, talk: await talk(a) }
 }

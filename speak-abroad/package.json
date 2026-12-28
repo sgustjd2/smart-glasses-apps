@@ -1,10 +1,11 @@
 {
   "name": "speak-abroad",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "server": "npm run build && node local/server.ts",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "pack": "npm run build && evenhub pack app.json dist --sdk-ver 0.0.16 -o speak-abroad.ehpk",

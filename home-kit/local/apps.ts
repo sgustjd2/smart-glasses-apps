@@ -1,5 +1,5 @@
 // 묶음에 든 앱. port는 이 컴퓨터 안의 포트, https는 폰에서 여는 Tailscale 주소의 포트다.
-export type Need = 'ollama' | 'speech' | 'buskey' | 'ytkey' | 'sms'
+export type Need = 'ollama' | 'speech' | 'talk' | 'buskey' | 'ytkey' | 'sms'
 export type App = { id: string; name: string; what: string; port: number; https: number; needs: Need[] }
 
 /** 켤 때 각자 받은 키를 넣어야 하는 앱 */
@@ -15,7 +15,7 @@ export const APPS: App[] = [
   { id: 'live-chat', name: '방송 채팅', what: '내 유튜브 생방송의 채팅을 봅니다', port: 5385, https: 8450, needs: ['ytkey'] },
   { id: 'lecture-timer', name: '강의 타이머', what: '남은 시간과 강의 진도를 봅니다', port: 5401, https: 8451, needs: [] },
   { id: 'lecture-prompter', name: '강의 프롬프터', what: '말하는 속도에 맞춰 대본을 넘깁니다', port: 5402, https: 8452, needs: [] },
-  { id: 'speak-abroad', name: '내 말 통역', what: '일본어와 영어 문장을 한글 발음으로 봅니다', port: 5403, https: 8453, needs: [] },
+  { id: 'speak-abroad', name: '내 말 통역', what: '일본어와 영어를 한글 발음으로 보고 대화를 옮깁니다', port: 5403, https: 8453, needs: ['talk'] },
   { id: 'cooking-guide', name: '요리 도우미', what: '레시피를 한 단계씩 보고 타이머를 켭니다', port: 5404, https: 8454, needs: [] },
   { id: 'shopping-list', name: '장보기 계산', what: '담은 상품의 합계를 봅니다', port: 5405, https: 8455, needs: [] },
   { id: 'trip-plan', name: '여행 일정', what: '지금 할 일과 다음 일정을 봅니다', port: 5406, https: 8456, needs: [] },

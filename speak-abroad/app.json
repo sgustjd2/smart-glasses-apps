@@ -2,9 +2,14 @@
   "package_id": "com.hsmin.speakabroad",
   "edition": "202601",
   "name": "내 말 통역",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "min_sdk_version": "0.0.16",
   "entrypoint": "index.html",
-  "permissions": [],
+  "permissions": [
+    {
+      "name": "g2-microphone",
+      "desc": "대화를 듣고 내 컴퓨터에서 옮깁니다."
+    }
+  ],
   "supported_languages": ["ko"]
 }

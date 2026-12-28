@@ -29,3 +29,8 @@ export const SOUND_GUARD_MS = 1500
 export const SCREEN_GUARD_MS = 700
 /** 누른 뒤 이 시간 안에 밀거나 두 번 누르면 소리를 내지 않는다 */
 export const ARM_MS = 700
+
+/** 대화에서 듣기만 하고 아무 일이 없으면 마이크를 끄기까지 */
+export const TALK_IDLE_MS = 180_000
+/** 내 말을 녹음하는 가장 긴 시간. 지나면 끝낸 것으로 본다 */
+export const SAY_MAX_MS = 30_000

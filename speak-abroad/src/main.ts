@@ -1,12 +1,12 @@
-import { waitForEvenAppBridge } from '@evenrealities/even_hub_sdk'
-import { HIDE_AFTER_MS } from './device.ts'
-import { type Effect, type Event, initialState, step } from './flow.ts'
+import { AudioInputSource, waitForEvenAppBridge } from '@evenrealities/even_hub_sdk'
+import { type Effect, type Event, initialState, step, type Talk } from './flow.ts'
 import { createGlasses } from './glasses.ts'
 import { toInput } from './input.ts'
 import { type SoundStatus, createPhone } from './phone.ts'
-import { type Lang, type Settings, groupsOf, parseSettings } from './phrases.ts'
+import { type Card, type Lang, type Settings, groupsOf, parseSettings } from './phrases.ts'
 import { createSpeaker } from './speaker.ts'
-import { glassesView, pagesOf } from './view.ts'
+import { createSegmenter, join } from './talk.ts'
+import { glassesView, pagesOf, talkPages } from './view.ts'
 
 const STORAGE_KEY = 'speakAbroad.v1'
 
@@ -23,8 +23,8 @@ async function start() {
     settings: () => settings,
     change,
     read(text, lang) {
-      // 안경에서 읽는 중이었다면 그쪽을 멈춘다
-      dispatch({ type: 'background' })
+      // 안경에서 읽는 중이었다면 그쪽을 멈춘다. 대화 화면은 그대로 둔다
+      if (state.screen.name === 'card') dispatch({ type: 'background' })
       void aloud(text, lang)
     },
   })
@@ -41,6 +41,74 @@ async function start() {
     })
     tell(result)
     return result
+  }
+
+  // '대화하기'. 소리는 이 앱을 띄워 준 컴퓨터로만 보내고 저장하지 않는다.
+  const segmenter = createSegmenter()
+  let said: Uint8Array[] = []
+  let micOn = false
+  let micBusy: Promise<unknown> = Promise.resolve()
+  /** 상대 말은 온 순서대로 옮긴다 */
+  let hearing: Promise<unknown> = Promise.resolve()
+
+  function mic(on: boolean) {
+    if (on === micOn) return
+    micOn = on
+    micBusy = micBusy.then(() => bridge.audioControl(on, AudioInputSource.Glasses)).catch(() => console.error('마이크를 바꾸지 못함'))
+  }
+
+  async function ask(path: 'say' | 'hear', body: Uint8Array<ArrayBuffer>) {
+    const res = await fetch(`/api/${path}?lang=${settings.lang}`, { method: 'POST', body, signal: AbortSignal.timeout(60_000) })
+    if (!res.ok) throw new Error(`서버 ${res.status}`)
+    return (await res.json()) as { ko: string; text?: string; pron?: string }
+  }
+
+  function audio(pcm: Uint8Array) {
+    const { screen } = state
+    if (screen.name !== 'talk') return
+    if (screen.phase === 'speaking') said.push(pcm.slice())
+    if (screen.phase !== 'listening') return
+    const heard = segmenter.push(pcm)
+    if (heard) hear(screen.round, heard)
+  }
+
+  function hear(round: number, bytes: Uint8Array<ArrayBuffer>) {
+    hearing = hearing.then(() => ask('hear', bytes)).then(
+      ({ ko }) => dispatch({ type: 'heard', round, ko }),
+      () => dispatch({ type: 'hearFailed', round }),
+    )
+  }
+
+  async function convert(round: number) {
+    const bytes = join(said)
+    said = []
+    const lang = settings.lang
+    try {
+      const { ko, text, pron } = await ask('say', bytes)
+      const card: Card | null = ko && text ? { lang, ko, text, pron: pron ?? null } : null
+      if (card) phone.answer(card)
+      dispatch({ type: 'said', round, said: card })
+    } catch {
+      dispatch({ type: 'said', round, said: null, failed: 'server' })
+    }
+  }
+
+  /** 컴퓨터의 서버가 준비됐는지 본다. 대화 중에는 화면이 바뀌지 않게 묻지 않는다 */
+  async function check() {
+    if (state.screen.name === 'talk') return
+    let ready: boolean | null = null
+    let failed = false
+    try {
+      const res = await fetch('/api/status', { signal: AbortSignal.timeout(4000) })
+      const status = await res.json()
+      ready = status.talk === true
+      failed = status.failed === true
+    } catch { /* 서버 없이 연 것 */ }
+    phone.talk(ready ? '준비됐습니다. 안경 첫 화면에서 대화하기를 고르세요.'
+      : failed ? '준비하지 못했습니다. 컴퓨터에 Ollama와 uv가 있는지 확인하세요. 1분 뒤에 다시 해 봅니다.'
+      : ready === false ? '컴퓨터에서 준비하는 중입니다. 처음에는 몇 분 걸릴 수 있습니다.'
+        : '지금은 쓸 수 없습니다. Apple 칩 맥에서 켠 서버로 앱을 열어야 합니다.')
+    dispatch({ type: 'talk', ready: ready === true })
   }
 
   function loadLibrary() {
@@ -89,7 +157,29 @@ async function start() {
         speaker.stop()
         break
       case 'idleTimer':
-        later(HIDE_AFTER_MS, { type: 'idle', turn: effect.turn })
+        later(effect.ms, { type: 'idle', turn: effect.turn })
+        break
+      case 'listen':
+        segmenter.reset()
+        said = []
+        mic(true)
+        break
+      case 'record': {
+        // 상대 말이 끝나자마자 눌렀으면 남은 말을 마저 옮긴다
+        const rest = segmenter.flush()
+        if (rest && state.screen.name === 'talk') hear(state.screen.round, rest)
+        said = []
+        mic(true)
+        break
+      }
+      case 'convert':
+        mic(false)
+        void convert(effect.round)
+        break
+      case 'micOff':
+        mic(false)
+        said = []
+        segmenter.reset()
         break
       case 'exit':
         void bridge.shutDownPageContainer(1)
@@ -97,7 +187,11 @@ async function start() {
     }
   }
 
+  const pages = () => state.screen.name === 'card' ? pagesOf(state.screen.card)
+    : state.screen.name === 'talk' ? talkPages(state.screen as Talk) : 1
+
   bridge.onEvenHubEvent((event) => {
+    if (event.audioEvent) return audio(event.audioEvent.audioPcm)
     const input = toInput(event)
     switch (input) {
       case 'press':
@@ -107,7 +201,7 @@ async function start() {
         break
       case 'next':
       case 'prev':
-        dispatch({ type: 'swipe', direction: input, pages: state.screen.name === 'card' ? pagesOf(state.screen.card) : 1 })
+        dispatch({ type: 'swipe', direction: input, pages: pages() })
         break
       case 'doublePress':
       case 'background':
@@ -122,6 +216,8 @@ async function start() {
 
   loadLibrary()
   phone.ready()
+  void check()
+  setInterval(() => void check(), 5000)
   // 안경 화면은 맨 끝에 만든다. 안경이 없거나 응답이 늦어도 폰에서 문장을 고칠 수 있어야 한다.
   glasses = await createGlasses(bridge, glassesView(state, settings.lang))
   render()

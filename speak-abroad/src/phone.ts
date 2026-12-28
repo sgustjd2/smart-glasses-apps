@@ -1,7 +1,7 @@
 // 폰 화면. 고치면 바로 저장한다.
 import type { SpeakResult } from './speaker.ts'
 import {
-  BUILT_IN, LANG_NAME, type Lang, MINE_GROUP, type Phrase, RATES, type Settings, groupsOf, mineCard,
+  BUILT_IN, type Card, LANG_NAME, type Lang, MINE_GROUP, type Phrase, RATES, type Settings, groupsOf, mineCard,
 } from './phrases.ts'
 
 type Host = {
@@ -151,7 +151,23 @@ export function createPhone(host: Host) {
   drawLang()
   drawList()
 
+  let last: Card | null = null
+  $('talk-read').addEventListener('click', () => { if (last) host.read(last.text, last.lang) })
+
   return {
+    talk(status: string) {
+      $('talk-status').textContent = status
+    },
+    /** 방금 옮긴 말 */
+    answer(card: Card) {
+      last = card
+      $('talk-ko').textContent = card.ko
+      const foreign = $('talk-text')
+      foreign.textContent = card.text
+      foreign.lang = card.lang
+      $('talk-pron').textContent = card.lang === 'ja' ? (card.pron ?? '발음 모름') : ''
+      $('talk-answer').hidden = false
+    },
     ready() {
       $('app').hidden = false
     },

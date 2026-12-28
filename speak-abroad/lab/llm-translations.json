@@ -1,0 +1,326 @@
+[
+ {
+  "n": 1,
+  "ko": "창가 자리로 바꿔 주실 수 있나요?",
+  "ja": "窓側の席に変更していただけますか？",
+  "pron": "마도가와 노 세키 니 헹코- 시테 이타다케마스 카?",
+  "jaSec": 1.11,
+  "en": "Could you please change my seat to a window seat?",
+  "enSec": 0.57
+ },
+ {
+  "n": 2,
+  "ko": "땅콩 알레르기가 있어서 땅콩은 빼 주세요",
+  "ja": "ピーナッツアレルギーがあるので、ピーナッツは抜いてください。",
+  "pron": "피-낫츠 아레루기- 가 아루노데,피-낫츠 와 누이테 쿠다사이.",
+  "jaSec": 1.42,
+  "en": "I have a peanut allergy, so please leave out the peanuts.",
+  "enSec": 0.54
+ },
+ {
+  "n": 3,
+  "ko": "아까 주문한 음식이 아직 안 나왔어요",
+  "ja": "さっき注文した料理がまだ出てきていません。",
+  "pron": "삿키 추-몬 시타 료-리 가 마다 데테키테 이마센.",
+  "jaSec": 1.14,
+  "en": "The food I ordered earlier has not come out yet.",
+  "enSec": 0.5
+ },
+ {
+  "n": 4,
+  "ko": "이 요리에 돼지고기가 들어가나요?",
+  "ja": "この料理に 豚肉は 入っていますか？",
+  "pron": "코노 료-리 니 토니쿠 와 하잇테 이마스카?",
+  "jaSec": 1.08,
+  "en": "Does this dish contain pork?",
+  "enSec": 0.41
+ },
+ {
+  "n": 5,
+  "ko": "저녁 일곱 시에 네 명 예약하고 싶어요",
+  "ja": "夜の七時に四名、予約したいです。",
+  "pron": "요루 노 시치지 니 요닌, 요야쿠 시타이 데스.",
+  "jaSec": 1.16,
+  "en": "I would like to make a reservation for four people at 7 PM.",
+  "enSec": 0.57
+ },
+ {
+  "n": 6,
+  "ko": "남은 음식은 포장해 주실 수 있나요?",
+  "ja": "残った食べ物は持ち帰りにできますか？",
+  "pron": "노콧타 타베모노 와 모치카에리 니 데키마스 카?",
+  "jaSec": 1.09,
+  "en": "Could you please pack the leftovers for me?",
+  "enSec": 0.45
+ },
+ {
+  "n": 7,
+  "ko": "저는 술을 못 마셔요",
+  "ja": "私はお酒が飲めません。",
+  "pron": "와타시 와 오사케 가 노메마센.",
+  "jaSec": 0.94,
+  "en": "I cannot drink alcohol.",
+  "enSec": 0.4
+ },
+ {
+  "n": 8,
+  "ko": "공항까지 가는 버스는 몇 시에 출발해요?",
+  "ja": "空港まで行くバスは何時に出発しますか？",
+  "pron": "쿠-코- 마데 이쿠 바 스 와 난지 니 슛파츠 시마스 카?",
+  "jaSec": 1.16,
+  "en": "What time does the bus to the airport depart?",
+  "enSec": 0.48
+ },
+ {
+  "n": 9,
+  "ko": "이 기차는 교토역에 서지 않나요?",
+  "ja": "この電車は京都駅に止まりませんか？",
+  "pron": "코노 덴샤 와 쿄-토 에키 니 토마리마셍카?",
+  "jaSec": 1.07,
+  "en": "Doesn't this train stop at Kyoto Station?",
+  "enSec": 0.5
+ },
+ {
+  "n": 10,
+  "ko": "왕복 표 두 장 주세요",
+  "ja": "往復切符を二枚ください。",
+  "pron": "오-후쿠 킷푸 오 니마이 쿠다사이.",
+  "jaSec": 0.91,
+  "en": "Two round-trip tickets, please.",
+  "enSec": 0.44
+ },
+ {
+  "n": 11,
+  "ko": "다음 정류장에서 내릴게요",
+  "ja": "次の停留所で降ります。",
+  "pron": "츠기 노 테-류-조 데 오리마스.",
+  "jaSec": 0.92,
+  "en": "I will get off at the next stop.",
+  "enSec": 0.45
+ },
+ {
+  "n": 12,
+  "ko": "교통카드를 충전하고 싶어요",
+  "ja": "交通カードをチャージしたいです。",
+  "pron": "코-츠- 카-도 오 차-지 시타이 데스.",
+  "jaSec": 0.96,
+  "en": "I would like to top up my transportation card.",
+  "enSec": 0.47
+ },
+ {
+  "n": 13,
+  "ko": "택시를 불러 주실 수 있나요?",
+  "ja": "タクシーを 呼んで いただけますか？",
+  "pron": "타쿠시- 오 욘데 이타다케마스카?",
+  "jaSec": 0.97,
+  "en": "Could you please call a taxi for me?",
+  "enSec": 0.47
+ },
+ {
+  "n": 14,
+  "ko": "삼십 분 안에 도착할 수 있을까요?",
+  "ja": "さんじゅっぷん 内に 到着できますか？",
+  "pron": "산줏푼 우치 니 토-차쿠 데키마스카?",
+  "jaSec": 1.23,
+  "en": "Can I arrive within thirty minutes?",
+  "enSec": 0.43
+ },
+ {
+  "n": 15,
+  "ko": "방에 에어컨이 안 켜져요",
+  "ja": "部屋の エアコンが つきません。",
+  "pron": "헤야 노 에아콘 가 츠키마센.",
+  "jaSec": 0.98,
+  "en": "The air conditioner in the room does not turn on.",
+  "enSec": 0.54
+ },
+ {
+  "n": 16,
+  "ko": "체크아웃 후에 짐을 맡겨도 될까요?",
+  "ja": "チェックアウトの後に荷物を預けてもいいですか。",
+  "pron": "쳇쿠아우토 노 아토 니 니모츠 오 아즈케테 모 이- 데스 카.",
+  "jaSec": 1.29,
+  "en": "May I leave my luggage here after checking out?",
+  "enSec": 0.48
+ },
+ {
+  "n": 17,
+  "ko": "방을 하루 더 연장하고 싶어요",
+  "ja": "部屋を一日延ばしたいです。",
+  "pron": "헤야 오 이치니치 노바시타이 데스.",
+  "jaSec": 0.91,
+  "en": "I would like to extend my stay for one more day.",
+  "enSec": 0.55
+ },
+ {
+  "n": 18,
+  "ko": "조용한 방으로 바꿔 주세요",
+  "ja": "静かな部屋に変えてください。",
+  "pron": "시즈카나 헤야 니 카에테 쿠다사이.",
+  "jaSec": 1.14,
+  "en": "Please change to a quiet room.",
+  "enSec": 0.43
+ },
+ {
+  "n": 19,
+  "ko": "아침 식사는 몇 시부터예요?",
+  "ja": "朝食は 何時から ですか？",
+  "pron": "초-쇼쿠 와 난지 카라 데스카?",
+  "jaSec": 0.93,
+  "en": "What time is breakfast served from?",
+  "enSec": 0.46
+ },
+ {
+  "n": 20,
+  "ko": "열쇠를 방 안에 두고 나왔어요",
+  "ja": "鍵を部屋の中に置いてきました。",
+  "pron": "카기 오 헤야 노 나카 니 오이테 키마시타.",
+  "jaSec": 1,
+  "en": "I left my keys in the room.",
+  "enSec": 0.45
+ },
+ {
+  "n": 21,
+  "ko": "내일 아침 여섯 시에 깨워 주세요",
+  "ja": "明日の朝、六時に起こしてください。",
+  "pron": "아시타 노 아사, 로쿠지 니 오코시테 쿠다사이.",
+  "jaSec": 1.04,
+  "en": "Please wake me up at six tomorrow morning.",
+  "enSec": 0.47
+ },
+ {
+  "n": 22,
+  "ko": "이거 다른 색깔도 있어요?",
+  "ja": "これ、他の色もありますか？",
+  "pron": "코레, 호카노 이로 모 아리마스카?",
+  "jaSec": 0.94,
+  "en": "Does this come in other colors?",
+  "enSec": 0.43
+ },
+ {
+  "n": 23,
+  "ko": "이천 엔보다 싼 것도 있나요?",
+  "ja": "にせんえんより 安いのも ありますか？",
+  "pron": "니셍엔 요리 야스이 노 모 아리마스카?",
+  "jaSec": 1.07,
+  "en": "Is there anything cheaper than 2,000 yen?",
+  "enSec": 0.58
+ },
+ {
+  "n": 24,
+  "ko": "선물용으로 포장해 주세요",
+  "ja": "プレゼント用に包装してください。",
+  "pron": "푸레젠토 요- 니 호-소- 시테 쿠다사이.",
+  "jaSec": 0.94,
+  "en": "Please wrap this for a gift.",
+  "enSec": 0.41
+ },
+ {
+  "n": 25,
+  "ko": "어제 산 옷을 환불하고 싶어요",
+  "ja": "昨日買った服を返品したいです。",
+  "pron": "키노- 캇타 후쿠 오 헴핀 시타이 데스.",
+  "jaSec": 0.99,
+  "en": "I would like to refund the clothes I bought yesterday.",
+  "enSec": 0.49
+ },
+ {
+  "n": 26,
+  "ko": "영수증은 필요 없어요",
+  "ja": "領収書は必要ありません。",
+  "pron": "료-슈-쇼 와 히츠요- 아리마센.",
+  "jaSec": 0.91,
+  "en": "I don't need a receipt.",
+  "enSec": 0.43
+ },
+ {
+  "n": 27,
+  "ko": "현금만 받으시나요?",
+  "ja": "現金のみですか？",
+  "pron": "겡킨 노미 데스 카?",
+  "jaSec": 0.84,
+  "en": "Do you only accept cash?",
+  "enSec": 0.39
+ },
+ {
+  "n": 28,
+  "ko": "조금만 깎아 주실 수 있어요?",
+  "ja": "もう少し安くしていただけますか？",
+  "pron": "모- 스코시 야스쿠 시테 이타다케 마스 카?",
+  "jaSec": 1,
+  "en": "Could you give me a little discount?",
+  "enSec": 0.43
+ },
+ {
+  "n": 29,
+  "ko": "가장 가까운 지하철역이 어디예요?",
+  "ja": "一番近い地下鉄の駅はどこですか？",
+  "pron": "이치반 치카이 치카테츠 노 에키 와 도코 데스 카?",
+  "jaSec": 1.1,
+  "en": "Where is the nearest subway station?",
+  "enSec": 0.43
+ },
+ {
+  "n": 30,
+  "ko": "여기서 박물관까지 걸어갈 수 있나요?",
+  "ja": "ここから博物館まで歩いて行けますか？",
+  "pron": "코코 카라 하쿠부츠칸 마데 아루이테 이케마스 카?",
+  "jaSec": 1.08,
+  "en": "Can I walk from here to the museum?",
+  "enSec": 0.47
+ },
+ {
+  "n": 31,
+  "ko": "이 길로 쭉 가면 되나요?",
+  "ja": "この道をまっすぐ行けばいいですか？",
+  "pron": "코노 미치 오 맛스구 이케바 이- 데스 카?",
+  "jaSec": 1.01,
+  "en": "Should I go straight this way?",
+  "enSec": 0.41
+ },
+ {
+  "n": 32,
+  "ko": "두 번째 신호등에서 왼쪽으로 가라고요?",
+  "ja": "二番目の信号を左に曲がれということですか？",
+  "pron": "니밤메 노 싱고- 오 히다리 니 마가레 루 토이우 코토 데스 카?",
+  "jaSec": 1.26,
+  "en": "You mean I should go left at the second traffic light?",
+  "enSec": 0.54
+ },
+ {
+  "n": 33,
+  "ko": "저는 이 동네 사람이 아니에요",
+  "ja": "私はこの町の人間ではありません。",
+  "pron": "와타시 와 코노 마치 노 닝겐 데와 아리마센.",
+  "jaSec": 1.02,
+  "en": "I am not from this neighborhood.",
+  "enSec": 0.56
+ },
+ {
+  "n": 34,
+  "ko": "지하철에 가방을 두고 내렸어요",
+  "ja": "地下鉄に鞄を置いて降りてしまいました。",
+  "pron": "치카테츠 니 카반 오 오이테 오리테 시마이마시타.",
+  "jaSec": 1.1,
+  "en": "I left my bag on the subway.",
+  "enSec": 0.49
+ },
+ {
+  "n": 35,
+  "ko": "친구를 잃어버렸는데 방송해 주실 수 있나요?",
+  "ja": "友達を失くしてしまったのですが、放送していただけますか？",
+  "pron": "토모다치 오 나쿠시테 시맛타 노 데스 가, 호-소- 시테 이타다케 마스 카?",
+  "jaSec": 1.34,
+  "en": "I have lost my friend. Could you please make an announcement?",
+  "enSec": 0.55
+ },
+ {
+  "n": 36,
+  "ko": "휴대폰을 잠깐 충전할 수 있을까요?",
+  "ja": "携帯電話を少し充電してもいいですか？",
+  "pron": "케-타이뎅와 오 스코시 주-덴 시테모 이-데스카?",
+  "jaSec": 1.17,
+  "en": "Could I charge my phone for a moment?",
+  "enSec": 0.47
+ }
+]
