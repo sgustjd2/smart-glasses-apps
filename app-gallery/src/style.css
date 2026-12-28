@@ -225,7 +225,7 @@ details p { padding-bottom: 16px; }
 .button { border-radius: 999px; }
 .second { border: 0; background: var(--surface); }
 .button, .plain, .choose label, #filters label { transition: transform .28s var(--spring), background-color .2s, color .2s; }
-.button:active:not(:disabled), .plain:active, #filters label:active { transform: scale(.95); }
+.button:active:not(:disabled), .plain:active, #filters label:active { transform: scale(.96); }
 
 #q, .field input:not([type='file']), .field textarea, .field select { background: var(--card); }
 #q::placeholder { color: var(--muted); opacity: 1; }
@@ -580,8 +580,11 @@ main.manage, body:has(> main.manage) > footer { max-width: calc(960px + var(--gu
 .me, .me:last-child { position: relative; border: 0; }
 .me summary { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; font-weight: 400; }
 .me summary::after { content: ''; width: 7px; height: 7px; margin-top: -4px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; rotate: 45deg; }
-.me > div { position: absolute; top: 100%; right: 0; z-index: 1; display: grid; justify-items: start; min-width: 180px; padding: 4px 16px; border-radius: 16px; background: var(--card); box-shadow: var(--rim), var(--lift); }
-.me .plain { padding: 0; }
+.me > div { position: absolute; top: 100%; right: 0; z-index: 1; display: grid; min-width: 180px; padding: 6px; border-radius: 16px; background: var(--card); box-shadow: var(--rim), var(--lift); }
+/* 항목은 글자가 아니라 줄 전체가 눌린다. */
+.me > div > * { display: flex; align-items: center; width: 100%; min-height: 48px; padding: 0 12px; border-radius: 10px; text-align: left; }
+.me > div > *:hover, .me > div > *:active { background: var(--surface); }
+.me > div .plain { text-decoration: none; }
 .bar-end { display: flex; align-items: center; justify-content: flex-end; gap: 0 12px; min-width: 0; margin-left: auto; }
 @media (min-width: 768px) {
   .bar { gap: 0 16px; }
@@ -617,8 +620,9 @@ main.home { padding-top: 8px; }
 /* 맨 아래 메뉴는 상단 메뉴와 겹쳐 보이지 않게 작은 글자 링크로 둔다. */
 @media (min-width: 768px) {
   footer { margin-top: 40px; }
-  footer .menu { gap: 0 20px; padding-top: 16px; border-top: 1px solid var(--line); }
-  footer .menu a, footer .menu a[aria-current='page'] { padding: 0; background: none; color: var(--muted); font-weight: 400; }
+  footer .menu { gap: 0; padding-top: 16px; border-top: 1px solid var(--line); }
+  footer .menu a:first-child { margin-left: -10px; }
+  footer .menu a, footer .menu a[aria-current='page'] { padding: 0 10px; background: none; color: var(--muted); font-weight: 400; }
   footer .menu a[aria-current='page'] { color: var(--text); font-weight: 700; }
 }
 footer details, footer details:last-of-type { border: 0; }
@@ -648,3 +652,26 @@ footer details, footer details:last-of-type { border: 0; }
   #app .detail header .actions > a { font-size: 17px; font-weight: 600; }
   body:has(#app .detail header .actions) { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
 }
+
+/* 작은 디테일(Jakub Krehel, "Details that make interfaces feel better") */
+body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; font-variant-numeric: tabular-nums; }
+h1, h2, h3 { text-wrap: balance; }
+p, li, figcaption { text-wrap: pretty; }
+/* 겹친 모서리: 바깥 = 안쪽 + 여백 */
+#list a { border-radius: 20px; }
+.peek { border-radius: 10px; }
+/* 그림 가장자리의 옅은 선 */
+.phone img { outline: 1px solid rgb(0 0 0 / .1); outline-offset: -1px; }
+/* 누르는 동안 살짝 줄어든다. 넓은 면은 덜 줄인다. */
+.tabbar button, .board-tabs button { transition: transform .15s; }
+.tabbar button:active, .board-tabs button:active { transform: scale(.96); }
+#list a { transition: background-color .2s, transform .15s; }
+#list a:active { transform: scale(.99); }
+@media (max-width: 767px) { #list a { border-radius: 0; } }
+@media (prefers-reduced-motion: reduce) { .tabbar button:active, .board-tabs button:active, #list a:active { transform: none; } }
+
+/* 누를 때 브라우저가 그리는 네모 대신, 눌리는 영역 모양 그대로 칠한다. */
+html { -webkit-tap-highlight-color: transparent; }
+.menu a:active, #filters label:active, summary:active { background: rgb(0 0 0 / .07); }
+
+#account .me > div > * { font-size: 16px; }
