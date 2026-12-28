@@ -27,7 +27,7 @@ const kit = (needs: string[] = [], after: string[] = [], before: string[] = []):
   note: '내 컴퓨터를 켜 둔 동안 쓸 수 있습니다. 맥에서 켜지는 것까지만 확인했고, 윈도우와 실제 폰 연결은 확인하지 않았습니다.',
   needs: [GLASSES, '켜 둘 수 있는 컴퓨터와 Node.js 24 이상 (https://nodejs.org)', '컴퓨터와 폰에 같은 계정으로 로그인한 Tailscale (https://tailscale.com/download)', ...needs],
   steps: [
-    '위 링크에서 my-glasses-apps.zip을 받아 압축을 풉니다. 앱 24개가 함께 들어 있습니다.',
+    '위 링크에서 my-glasses-apps.zip을 받아 압축을 풉니다. 앱 25개가 함께 들어 있습니다.',
     'my-glasses-apps 폴더에서 맥은 start-mac.command, 윈도우는 start-windows.cmd를 두 번 누릅니다.',
     '실행이 막히면 맥은 시스템 설정 → 개인정보 보호 및 보안에서 그래도 열기, 윈도우는 추가 정보 → 실행을 누릅니다.',
     ...before,
@@ -37,7 +37,7 @@ const kit = (needs: string[] = [], after: string[] = [], before: string[] = []):
     ...after,
     '쓰는 동안 검은 창을 닫지 말고, 컴퓨터가 잠들지 않게 합니다.',
   ],
-  link: { label: '내 안경 앱 묶음 0.12.0 받는 곳', url: release('home-kit-v0.12.0') },
+  link: { label: '내 안경 앱 묶음 0.13.0 받는 곳', url: release('home-kit-v0.13.0') },
 })
 
 const BETA_TROUBLES: App['troubles'] = [
@@ -771,5 +771,30 @@ export const APPS: App[] = [
       ...KIT_TROUBLES,
     ],
     privacy: ['할 일은 내 맥의 서버와 내 폰 사이에서만 오갑니다. 앱은 파일로 저장하지 않습니다.'],
+  },
+  {
+    ...common('ai-board'), updated: on('2026-12-28'),
+    name: 'AI 작업 현황',
+    summary: '내 컴퓨터의 Claude Code 작업이 답을 기다리는지 봅니다',
+    category: '강의·회의',
+    version: '0.1.0',
+    status: '맥에서 작업 목록 받기까지 확인',
+    checked: [...SIM, '맥의 실제 작업 목록 받기', '질문 창이 뜬 작업 알아보기'],
+    unchecked: [...REAL, '승인 창이 뜬 작업 알아보기', '터미널에서 연 작업', '윈도우'],
+    caution: '"답 필요"는 질문 창처럼 창이 떠 있을 때만 나옵니다. 글로 물어보고 끝낸 작업은 "멈춤"으로 보입니다.',
+    controls: [['밀기', '작업 고르기'], ['누르기', '자세히 보기. 다시 누르면 목록'], ['두 번 누르기', '종료']],
+    usage: [
+      '앱을 열면 켜 둔 작업을 답 필요, 작업 중, 멈춤 순서로 보여 줍니다. 적어야 하는 것은 없습니다.',
+      '방금 멈춘 작업은 골라서 보여 줍니다.',
+      '보기만 합니다. 승인하거나 답을 보내지 않습니다.',
+      '안경 앱을 켜 둔 동안에만 보입니다. 먼저 알림을 띄우지 못합니다.',
+    ],
+    installs: [kit(['Claude Code (https://claude.com/claude-code)를 쓰는 컴퓨터'])],
+    troubles: [
+      ['"Claude Code를 찾지 못했습니다"가 나와요', '묶음을 켠 컴퓨터의 터미널에서 claude --version이 되는지 확인하세요.'],
+      ['물어보고 기다리는데 "멈춤"이에요', '창 없이 글로 물은 것은 끝난 작업과 구분하지 못합니다.'],
+      ...KIT_TROUBLES,
+    ],
+    privacy: ['작업 이름, 폴더 이름, 상태만 내 컴퓨터에서 내 폰으로 보냅니다. 대화 기록은 읽지 않습니다.', '폰에서 여는 주소를 아는 Tailscale 기기는 작업 이름과 폴더 이름을 볼 수 있습니다.'],
   },
 ]
