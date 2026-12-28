@@ -23,6 +23,7 @@ export const APPS: App[] = [
   { id: 'sing-along', name: '따라 부르기', what: '노래 가사를 한 소절씩 봅니다', port: 5408, https: 8458, needs: [] },
   { id: 'exhibit-guide', name: '전시관 안내', what: '전시 설명을 약도와 함께 봅니다', port: 5409, https: 8459, needs: [] },
   { id: 'speaking-coach', name: '말하기 코치', what: '말이 빨라지거나 오래 쉬지 않으면 알립니다', port: 5410, https: 8460, needs: [] },
+  { id: 'next-event', name: '다음 일정', what: '내 캘린더의 다음 일정과 남은 시간을 봅니다', port: 5425, https: 8462, needs: [] },
 ]
 /** 안내 화면의 포트. 이 컴퓨터에서만 열린다 */
 export const HOME_PORT = 5400

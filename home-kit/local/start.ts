@@ -19,6 +19,9 @@ import { transcribe } from '../../meeting-notes/local/speech.ts'
 import { createStore as meetingStore } from '../../meeting-notes/local/store.ts'
 import { summarize } from '../../meeting-notes/local/summary.ts'
 import { createApp as talkApp, talkApi } from '../../speak-abroad/local/server.ts'
+import { createApi as nextApi } from '../../next-event/local/api.ts'
+import { createApp as nextApp } from '../../next-event/local/server.ts'
+import { createSource } from '../../next-event/local/source.ts'
 import { createApi as parcelApi } from '../../parcel-track/local/api.ts'
 import { createApp as parcelApp } from '../../parcel-track/local/server.ts'
 import { createStore as parcelStore } from '../../parcel-track/local/store.ts'
@@ -54,6 +57,7 @@ const make: Record<string, (dir: string) => Server> = {
   'parcel-track': (dir) => parcelApp(parcelApi({ store: parcelStore(join(DATA, 'parcels.json')) }), dir),
   'split-bill': (dir) => billApp(billApi(join(DATA, 'payments.json')), dir),
   'speak-abroad': (dir) => talkApp(talkApi(), dir),
+  'next-event': (dir) => nextApp(nextApi(createSource({ file: join(DATA, 'calendar-url.txt'), fixed: process.env.CALENDAR_ICS_URL })), dir),
 }
 
 const listen = (server: Server, port: number) => new Promise<string>((done) => {

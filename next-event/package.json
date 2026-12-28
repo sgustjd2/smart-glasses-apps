@@ -1,0 +1,26 @@
+{
+  "name": "next-event",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "simulate": "evenhub-simulator http://localhost:5423 --automation-port 9985",
+    "test": "node --test \"test/*.test.ts\"",
+    "start": "npm run build && node local/server.ts",
+    "demo": "npm run build && node local/server.ts --demo"
+  },
+  "dependencies": {
+    "@evenrealities/even_hub_sdk": "0.0.16",
+    "@evenrealities/pretext": "^0.1.4",
+    "ical.js": "^2.2.1"
+  },
+  "devDependencies": {
+    "@evenrealities/evenhub-cli": "^0.3.1",
+    "@evenrealities/evenhub-simulator": "^0.9.5",
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.6"
+  }
+}
