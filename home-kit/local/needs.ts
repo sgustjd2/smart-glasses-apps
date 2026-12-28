@@ -25,5 +25,5 @@ async function talk(model: string): Promise<string> {
 /** 부족한 것. 다 있으면 빈 글 */
 export async function checkNeeds(): Promise<Partial<Record<Need, string>>> {
   const [a, b] = await Promise.all([ollama(), speech()])
-  return { ollama: a, speech: b, talk: await talk(a), mac: process.platform === 'darwin' ? '' : '맥에서만 됩니다.' }
+  return { ollama: a, speech: b, talk: await talk(a), mac: process.platform === 'darwin' ? '' : '맥에서만 됩니다.', claude: await has('claude', '--version') ? '' : 'Claude Code가 필요합니다.' }
 }

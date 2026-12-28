@@ -1,0 +1,64 @@
+// 안경에 띄울 글과, 조작에 따른 상태 바뀜.
+import { getTextWidth } from '@evenrealities/pretext'
+import { BODY_LINES } from './device.ts'
+import { ago, type Job, LABEL } from './jobs.ts'
+import { oneLine } from './text.ts'
+
+/** 고르지 않은 줄을 '> '만큼 들여 글머리를 맞춘다 */
+const INDENT = ' '.repeat(Math.round(getTextWidth('> ') / getTextWidth(' ')))
+
+export type GlassesView = { status: string; body: string; hint: string; hintBright: boolean }
+
+/** id가 없으면 맨 위를 따라간다 */
+export type Board = { jobs: Job[] | null; id: string | null; detail: boolean; error: string; at: number }
+export const initial: Board = { jobs: null, id: null, detail: false, error: '', at: 0 }
+
+/** 이보다 오래 새로 받지 못하면 지금 상태로 보이지 않게 한다 */
+const STALE_MS = 30_000
+export const isStale = (b: Board, now: number) => !!b.jobs && now - b.at > STALE_MS
+
+export const indexOf = (b: Board) => Math.max(0, b.jobs?.findIndex((j) => j.id === b.id) ?? 0)
+
+export function loaded(b: Board, jobs: Job[], now: number): Board {
+  const next = { ...b, jobs, error: '', at: now }
+  const before = new Map(b.jobs?.map((j) => [j.id, j.state]))
+  // 새로 답을 기다리는 것이 생기면 맨 위로 돌아가 보여 준다.
+  if (b.jobs && jobs.some((j) => j.state === 'waiting' && before.get(j.id) !== 'waiting')) return { ...next, id: null, detail: false }
+  // 방금 멈춘 것은 순서상 아래로 가므로 골라서 보여 준다. 자세히 보는 중에는 옮기지 않는다.
+  const stopped = b.detail ? undefined : jobs.find((j) => j.state === 'idle' && before.get(j.id) === 'busy')
+  if (stopped) return { ...next, id: stopped.id }
+  if (!jobs.some((j) => j.id === b.id)) return { ...next, id: null, detail: false }
+  return next
+}
+
+export function move(b: Board, step: number): Board {
+  if (b.detail) return { ...b, detail: false }
+  if (!b.jobs?.length) return b
+  return { ...b, id: b.jobs[(indexOf(b) + step + b.jobs.length) % b.jobs.length].id }
+}
+
+export const press = (b: Board): Board => (b.jobs?.length ? { ...b, id: b.jobs[indexOf(b)].id, detail: !b.detail } : b)
+
+export function glassesView(b: Board, now: number): GlassesView {
+  const view = (status: string, body: string[], hint: string, hintBright = false) =>
+    ({ status: oneLine(status), body: body.join('\n'), hint: oneLine(hint) || ' ', hintBright })
+  if (!b.jobs) return view('AI 작업', [oneLine(b.error || '상태를 받는 중입니다')], b.error ? '누르면 다시 받기' : ' ')
+  if (!b.jobs.length) return view('AI 작업', ['켜 둔 작업이 없습니다'], b.error || ' ', !!b.error)
+  const i = indexOf(b)
+  const job = b.jobs[i]
+  const waiting = b.jobs.filter((j) => j.state === 'waiting').length
+  const stale = isStale(b, now)
+  const warning = b.error || (stale ? '예전 상태 · 누르면 새로' : '')
+  const title = `AI 작업 ${i + 1}/${b.jobs.length}${waiting ? ` · 답 필요 ${waiting}` : ''}`
+  if (b.detail) {
+    const state = [job.state === 'waiting' ? job.reason : LABEL[job.state], ago(job.since, now)].filter(Boolean).join(' · ')
+    return view(title, [job.name, job.folder, state].map(oneLine), warning || '누르면 목록', !!warning)
+  }
+  const first = Math.min(Math.max(0, i - 1), Math.max(0, b.jobs.length - BODY_LINES))
+  const lines = b.jobs.slice(first, first + BODY_LINES).map((j) => {
+    // 다듬으면 앞 빈칸이 없어지므로 표시를 붙여 자른 뒤 빈칸으로 바꾼다.
+    const line = oneLine(`> ${LABEL[j.state]} · ${j.name}`)
+    return j.id === job.id ? line : INDENT + line.slice(2)
+  })
+  return view(title, lines, warning || '밀면 이동 · 누르면 자세히', !!warning)
+}

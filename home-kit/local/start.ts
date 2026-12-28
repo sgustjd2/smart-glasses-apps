@@ -4,6 +4,8 @@ import { readFile } from 'node:fs/promises'
 import { createServer, type Server } from 'node:http'
 import { homedir } from 'node:os'
 import { extname, join, normalize, sep } from 'node:path'
+import { createApi as boardApi, createBoard, watch } from '../../ai-board/local/api.ts'
+import { createApp as boardApp } from '../../ai-board/local/server.ts'
 import { createRelay } from '../../bus-arrival/local/relay.ts'
 import { createApp as busApp } from '../../bus-arrival/local/server.ts'
 import { createApi as wordsApi } from '../../daily-words/local/api.ts'
@@ -62,6 +64,7 @@ function plainApp(dir: string): Server {
   })
 }
 const make: Record<string, (dir: string) => Server> = {
+  'ai-board': (dir) => { const board = createBoard(); watch(board); return boardApp(boardApi(board), dir) },
   'rain-alert': (dir) => rainApp(rainRelay(), dir),
   'reminders': (dir) => remindersApp(remindersApi(), dir),
   'exchange-rate': (dir) => rateApp(rateRelay(), dir),

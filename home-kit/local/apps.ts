@@ -1,5 +1,5 @@
 // 묶음에 든 앱. port는 이 컴퓨터 안의 포트, https는 폰에서 여는 Tailscale 주소의 포트다.
-export type Need = 'ollama' | 'speech' | 'talk' | 'buskey' | 'subwaykey' | 'bikekey' | 'ytkey' | 'sms' | 'mac'
+export type Need = 'ollama' | 'speech' | 'talk' | 'buskey' | 'subwaykey' | 'bikekey' | 'ytkey' | 'sms' | 'mac' | 'claude'
 export type App = { id: string; name: string; what: string; port: number; https: number; needs: Need[] }
 
 /** 켤 때 각자 받은 키를 넣어야 하는 앱 */
@@ -31,6 +31,7 @@ export const APPS: App[] = [
   { id: 'workout-timer', name: '운동 타이머', what: '운동과 휴식의 남은 시간을 봅니다', port: 5475, https: 8467, needs: [] },
   { id: 'nearby-places', name: '주변 찾기', what: '가까운 편의점, 화장실, 카페, 약국을 찾습니다', port: 5485, https: 8468, needs: [] },
   { id: 'reminders', name: '미리 알림', what: '맥의 미리 알림에 남은 할 일을 보고 완료합니다', port: 5495, https: 8469, needs: ['mac'] },
+  { id: 'ai-board', name: 'AI 작업 현황', what: '내 컴퓨터의 Claude Code 작업이 답을 기다리는지 봅니다', port: 5515, https: 8470, needs: ['claude'] },
 ]
 /** 안내 화면의 포트. 이 컴퓨터에서만 열린다 */
 export const HOME_PORT = 5400
