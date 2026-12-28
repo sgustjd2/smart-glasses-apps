@@ -29,7 +29,7 @@ function form(id: string, mine: Rating | undefined, again: () => void) {
     'form',
     { className: 'write' },
     el('fieldset', {}, el('legend', {}, '별점'), ...radios.map((radio, i) => el('label', {}, radio, `${i + 1}점`))),
-    el('div', { className: 'field' }, el('label', { htmlFor: text.id }, '리뷰', el('span', { className: 'small' }, ' (선택, GitHub 아이디와 함께 공개됩니다)')), text),
+    el('div', { className: 'field' }, el('label', { htmlFor: text.id }, '리뷰', el('span', { className: 'small' }, ' (선택, 닉네임과 함께 공개됩니다)')), text),
     el('div', { className: 'actions' }, submit),
     message,
   )
@@ -61,7 +61,7 @@ export async function drawRatings(box: HTMLElement, id: string, state: State | n
     el('p', { className: 'small', role: 'status' }, rated(average) || '아직 리뷰가 없습니다.'),
     write && form(id, list.find((one) => one.mine), again),
     maker && el('p', { className: 'small' }, '내가 만든 앱에는 별점을 줄 수 없습니다.'),
-    !state?.me && Boolean(state?.login) && el('p', {}, loginLink('로그인하고 리뷰 쓰기', 'button second', '', '#ratings')),
+    !state?.me && Boolean(state) && el('p', {}, loginLink('로그인하고 리뷰 쓰기', 'button second', '', '#ratings')),
     list.length > 0 && el('ul', { className: 'rows' }, ...list.map((one) => item(one, admin, id, again))),
   ]
   box.replaceChildren(...nodes.filter((node) => node !== false))

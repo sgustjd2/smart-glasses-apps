@@ -12,7 +12,7 @@ const MAX_BODY = Math.ceil(((GLASSES_LIMIT + PHONE_LIMIT) * 4) / 3) + 100_000
 type Row = { app_id: string; rev: string; login: string; data: string; has_phone: number; status: Submission['status']; reason: string; hidden?: number; updated_at?: number | null }
 const FIELDS = 'app_id, rev, login, data, phone IS NOT NULL AS has_phone'
 /** 올린 사람의 아이디가 그대로인 앱만 공개한다. */
-const SAME_LOGIN = 'EXISTS (SELECT 1 FROM users WHERE users.id = user_id AND users.login = published.login COLLATE NOCASE)'
+const SAME_LOGIN = 'EXISTS (SELECT 1 FROM users WHERE users.id = user_id AND users.github_login = published.login COLLATE NOCASE)'
 const banned = (table: string) => `EXISTS (SELECT 1 FROM bans WHERE bans.user_id = ${table}.user_id)`
 /** 누구에게나 보이는 앱. 정지된 회원의 앱은 숨긴다. */
 export const VISIBLE = `${SAME_LOGIN} AND NOT ${banned('published')}`
@@ -42,7 +42,7 @@ type ReviewRow = { app_id: string; stars: number; body: string; at: number; data
 const toReview = ({ app_id, stars, body, at, data }: ReviewRow) => ({ app: app_id, name: APPS.find((app) => app.id === app_id)?.name ?? (data ? (JSON.parse(data) as Draft).name : null), stars, body, at })
 
 /** 승인 전 그림은 올린 사람과 관리자만 본다. */
-export async function image(db: D1Database, id: string, kind: 'glasses' | 'phone', rev: string, viewer: () => Promise<User | null>, isAdmin: (user: User) => boolean) {
+export async function image<T extends User>(db: D1Database, id: string, kind: 'glasses' | 'phone', rev: string, viewer: () => Promise<T | null>, isAdmin: (user: T) => boolean) {
   const open = await db.prepare(`SELECT ${kind} FROM published WHERE app_id = ? AND rev = ? AND ${VISIBLE}`).bind(id, rev).first<string | null>(kind)
   let text = open
   // 숨긴 공개본과 승인 전 그림은 올린 사람과 관리자에게만 준다. 고치기 화면이 다시 불러온다.
@@ -87,11 +87,13 @@ export async function readBody(request: Request) {
 }
 
 /** 새 앱을 올리거나, id가 있으면 내 앱을 고쳐 올린다. 고칠 때도 다시 승인을 받는다. */
-export async function submit(db: D1Database, user: User, request: Request, id?: string) {
+export async function submit(db: D1Database, user: User & { github: string | null }, request: Request, id?: string) {
+  const { github } = user
+  if (!github) return fail(403, '앱을 올리려면 GitHub를 연결해 주세요')
   const body = await readBody(request)
   let draft: Draft
   try {
-    draft = cleanDraft(body.data, user.login)
+    draft = cleanDraft(body.data, github)
   } catch (error) {
     if (error instanceof DraftError) throw new ApiError(400, error.message, error.field)
     throw error
@@ -111,7 +113,7 @@ export async function submit(db: D1Database, user: User, request: Request, id?: 
        ON CONFLICT (app_id) DO UPDATE SET login = excluded.login, rev = excluded.rev, data = excluded.data, glasses = excluded.glasses, phone = excluded.phone, status = 'pending', reason = ''
        WHERE submissions.user_id = excluded.user_id`,
     )
-    .bind(app, user.id, rev, JSON.stringify(draft), glasses, phone, user.login)
+    .bind(app, user.id, rev, JSON.stringify(draft), glasses, phone, github)
     .run()
   if (meta.changes) return json({ id: app }, 201)
   if (id) {
@@ -175,7 +177,7 @@ export async function decide(db: D1Database, request: Request, id: string) {
         .prepare(
           `INSERT INTO published (app_id, user_id, login, rev, data, glasses, phone, updated_at)
            SELECT app_id, user_id, login, rev, data, glasses, phone, ?3 FROM submissions WHERE app_id = ?1 AND rev = ?2 AND status = 'pending' AND NOT ${banned('submissions')}
-             AND EXISTS (SELECT 1 FROM users WHERE users.id = user_id AND users.login = submissions.login COLLATE NOCASE)
+             AND EXISTS (SELECT 1 FROM users WHERE users.id = user_id AND users.github_login = submissions.login COLLATE NOCASE)
            ON CONFLICT (app_id) DO UPDATE SET login = excluded.login, rev = excluded.rev, data = excluded.data, glasses = excluded.glasses, phone = excluded.phone, updated_at = excluded.updated_at`,
         )
         .bind(id, rev, now()),

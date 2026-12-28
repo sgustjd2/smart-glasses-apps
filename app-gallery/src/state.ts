@@ -15,7 +15,7 @@ export type InviteRequest = { id: number; app: string; name: string; login: stri
 
 /** 서버와 화면이 주고받는 상태 */
 export type State = {
-  me: { login: string; admin: boolean; /** 정지 사유 */ banned: string | null } | null
+  me: { /** 닉네임 */ login: string; /** 연결한 GitHub 아이디 */ github: string | null; admin: boolean; /** 정지 사유 */ banned: string | null } | null
   /** 쓸 수 있는 로그인. 준비되지 않았으면 null */
   login: 'github' | 'test' | null
   favorites: string[]
@@ -49,7 +49,7 @@ export const isDownload = (kind: string) => kind === 'kit' || kind === 'laptop'
 export const hasDownload = (app: Pick<App, 'installs'> | Draft) => app.installs.some((install) => isDownload(install.kind))
 
 export const REPORT_REASONS = ['작동하지 않아요', '설명과 달라요', '위험한 링크나 파일이 있어요', '개인정보가 드러나요', '남의 것을 가져왔어요', '그 밖의 문제']
-export type Member = { id: number; login: string; joined: number | null; seen: number | null; apps: number; banned: string | null; /** 계정은 지웠고 정지 기록만 남음 */ left: boolean; admin: boolean }
+export type Member = { id: number; login: string; github: string | null; joined: number | null; seen: number | null; apps: number; banned: string | null; /** 계정은 지웠고 정지 기록만 남음 */ left: boolean; admin: boolean }
 export type Members = { list: Member[]; more: boolean }
 /** hidden은 지금 목록에 보이지 않는 올린 앱 */
 export type Report = { id: string; name: string; builtIn: boolean; hidden: boolean; login: string; reason: string; detail: string; at: number }

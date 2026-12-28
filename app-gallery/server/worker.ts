@@ -5,6 +5,7 @@ import * as community from './community.ts'
 import { ApiError, done, fail, HEADERS, json, now, random, sha256, type User } from './common.ts'
 import * as gallery from './gallery.ts'
 import * as invites from './invites.ts'
+import * as passkey from './passkey.ts'
 import { checkLogins } from './logins.ts'
 
 export type Env = {
@@ -21,7 +22,7 @@ export type Env = {
 const SESSION_SECONDS = 30 * 24 * 60 * 60
 const VISITOR_SECONDS = 365 * 24 * 60 * 60
 const LOGIN_SECONDS = 10 * 60
-// GitHub 번호는 양수라서 겹치지 않는다.
+// GitHub 번호와 패스키 계정 번호는 양수라서 겹치지 않는다.
 const TEST_USER: User = { id: -1, login: 'test-maker' }
 const TEST_ADMIN: User = { id: -2, login: 'test-admin' }
 
@@ -49,9 +50,9 @@ export function safeBack(back: string | null, origin: string) {
 }
 
 /** 로그인하지 못했다고 화면에 알린다. */
-const failed = (back: string) => {
+const failed = (back: string, why = 'failed') => {
   const [path, hash] = back.split('#')
-  return `${path}${path.includes('?') ? '&' : '?'}login=failed${hash ? `#${hash}` : ''}`
+  return `${path}${path.includes('?') ? '&' : '?'}login=${why}${hash ? `#${hash}` : ''}`
 }
 
 const redirect = (location: string) => new Response(null, { status: 302, headers: { ...HEADERS, Location: location } })
@@ -61,36 +62,48 @@ function loginKind(env: Env, url: URL): State['login'] {
   return env.DEV_LOGIN === '1' && url.hostname === '127.0.0.1' ? 'test' : null
 }
 
-function isAdmin(env: Env, url: URL, user: Pick<User, 'id'> | null) {
+type Who = { id: number; githubId: number | null }
+
+/** 관리자는 연결한 GitHub 번호로 정한다. */
+function isAdmin(env: Env, url: URL, user: Who | null) {
   if (!user) return false
-  return loginKind(env, url) === 'test' ? user.id === TEST_ADMIN.id : user.id > 0 && String(user.id) === env.ADMIN_ID
+  return loginKind(env, url) === 'test' ? user.id === TEST_ADMIN.id : user.githubId !== null && user.githubId > 0 && String(user.githubId) === env.ADMIN_ID
 }
 
 async function currentUser(request: Request, env: Env, url: URL) {
   const token = readCookie(request, url, 'session')
   if (!token) return null
-  return env.DB.prepare('SELECT users.id, users.login, bans.reason AS banned FROM sessions JOIN users ON users.id = sessions.user_id LEFT JOIN bans ON bans.user_id = users.id WHERE hash = ? AND expires_at > ?')
+  return env.DB.prepare('SELECT users.id, users.login, users.github_id AS githubId, users.github_login AS github, bans.reason AS banned FROM sessions JOIN users ON users.id = sessions.user_id LEFT JOIN bans ON bans.user_id = users.id WHERE hash = ? AND expires_at > ?')
     .bind(await sha256(token), now())
-    .first<User & { banned: string | null }>()
+    .first<User & Who & { github: string | null; banned: string | null }>()
 }
 
-async function startSession(env: Env, url: URL, user: User, back: string) {
+/** 로그인 상태를 만들고 쿠키를 붙인다. */
+async function startSession(env: Env, url: URL, userId: number, response: Response) {
   const token = random()
   await env.DB.batch([
-    // 다른 사람이 쓰던 아이디를 넘겨받았으면 예전 주인의 앱을 내려 둔다.
-    env.DB.prepare("UPDATE users SET login = '' WHERE login = ? COLLATE NOCASE AND id <> ?").bind(user.login, user.id),
-    env.DB.prepare("DELETE FROM sessions WHERE user_id IN (SELECT id FROM users WHERE login = '')"),
-    env.DB.prepare('INSERT INTO users (id, login, joined_at, seen_at) VALUES (?1, ?2, ?3, ?3) ON CONFLICT (id) DO UPDATE SET login = excluded.login, seen_at = excluded.seen_at').bind(user.id, user.login, now()),
+    env.DB.prepare('UPDATE users SET seen_at = ? WHERE id = ?').bind(now(), userId),
     env.DB.prepare('DELETE FROM sessions WHERE expires_at <= ?').bind(now()),
-    env.DB.prepare('INSERT INTO sessions (hash, user_id, expires_at) VALUES (?, ?, ?)').bind(await sha256(token), user.id, now() + SESSION_SECONDS),
+    env.DB.prepare('INSERT INTO sessions (hash, user_id, expires_at) VALUES (?, ?, ?)').bind(await sha256(token), userId, now() + SESSION_SECONDS),
   ])
-  return setCookie(redirect(back), url, 'session', token, SESSION_SECONDS)
+  return setCookie(response, url, 'session', token, SESSION_SECONDS)
+}
+
+/** GitHub 아이디를 계정에 적는다. 그 아이디를 쓰던 다른 계정에서는 지워 예전 주인의 앱을 내려 둔다. */
+const linkGithub = (db: D1Database, userId: number, github: User) => [
+  db.prepare("UPDATE users SET github_login = '' WHERE github_login = ? COLLATE NOCASE AND id <> ?").bind(github.login, userId),
+  db.prepare('UPDATE users SET github_id = ?, github_login = ? WHERE id = ?').bind(github.id, github.login, userId),
+]
+
+async function testSession(env: Env, url: URL, user: User, back: string) {
+  await env.DB.prepare('INSERT INTO users (id, login, github_id, github_login, joined_at) VALUES (?1, ?2, ?1, ?2, ?3) ON CONFLICT (id) DO NOTHING').bind(user.id, user.login, now()).run()
+  return startSession(env, url, user.id, redirect(back))
 }
 
 async function login(env: Env, url: URL) {
   const back = safeBack(url.searchParams.get('back'), url.origin)
   const kind = loginKind(env, url)
-  if (kind === 'test') return startSession(env, url, url.searchParams.get('as') === 'admin' ? TEST_ADMIN : TEST_USER, back)
+  if (kind === 'test') return testSession(env, url, url.searchParams.get('as') === 'admin' ? TEST_ADMIN : TEST_USER, back)
   if (kind !== 'github') return fail(404, '로그인을 쓸 수 없습니다')
   const state = random()
   const verifier = random()
@@ -133,9 +146,21 @@ async function callback(request: Request, env: Env, url: URL) {
   // 다른 탭에서 시작한 로그인일 수 있으니 쿠키는 지우지 않는다.
   if (loginKind(env, url) !== 'github' || !state || !verifier || url.searchParams.get('state') !== state) return redirect(failed('/'))
   const target = safeBack(back ? decodeURIComponent(back) : null, url.origin)
+  // 로그인한 사람은 GitHub를 연결한다. 아니면 예전에 GitHub로 가입한 계정에만 들어간다.
   const session = async () => {
-    const user = await githubUser(env, url, code!, verifier)
-    return user && startSession(env, url, user, target)
+    const github = await githubUser(env, url, code!, verifier)
+    if (!github) return null
+    const user = await currentUser(request, env, url)
+    const owner = await env.DB.prepare('SELECT id FROM users WHERE github_id = ?').bind(github.id).first<number>('id')
+    if (user) {
+      if (owner !== null && owner !== user.id) return redirect(failed(target, 'taken'))
+      if (await env.DB.prepare('SELECT 1 FROM bans WHERE github_id = ? AND user_id <> ?').bind(github.id, user.id).first()) return redirect(failed(target, 'banned'))
+      await env.DB.batch(linkGithub(env.DB, user.id, github))
+      return redirect(target)
+    }
+    if (owner === null) return redirect(failed(target, 'unknown'))
+    await env.DB.batch(linkGithub(env.DB, owner, github))
+    return startSession(env, url, owner, redirect(target))
   }
   // 직접 취소했으면 조용히 돌아가고, 실패했으면 화면에 알린다.
   const cancelled = url.searchParams.get('error') === 'access_denied'
@@ -157,7 +182,7 @@ async function state(request: Request, env: Env, url: URL) {
     invites.waiting(env.DB),
   ])
   const body: State = {
-    me: user && { login: user.login, admin: manager, banned: user.banned },
+    me: user && { login: user.login, github: user.github || null, admin: manager, banned: user.banned },
     login: loginKind(env, url),
     favorites: favorites.results.map((row) => row.app_id as string),
     invites: invites.byApp(asked.results),
@@ -175,6 +200,18 @@ async function logout(request: Request, env: Env, url: URL) {
   const token = readCookie(request, url, 'session')
   if (token) await env.DB.prepare('DELETE FROM sessions WHERE hash = ?').bind(await sha256(token)).run()
   return setCookie(done(), url, 'session', '', 0)
+}
+
+async function passkeys(request: Request, env: Env, url: URL, route: string) {
+  const user = await currentUser(request, env, url)
+  if (route === 'POST /api/passkey/register/options') return json(await passkey.registerOptions(env.DB, url, request, user))
+  if (route === 'POST /api/passkey/register') {
+    const created = await passkey.register(env.DB, url, request, user)
+    return created ? startSession(env, url, created.id, done()) : done()
+  }
+  if (route === 'POST /api/passkey/login/options') return json(await passkey.loginOptions(env.DB, url))
+  if (route === 'POST /api/passkey/login') return startSession(env, url, await passkey.login(env.DB, url, request), done())
+  return fail(404, '없는 주소입니다')
 }
 
 async function favorite(request: Request, env: Env, user: User, id: string) {
@@ -202,8 +239,8 @@ async function handle(request: Request, env: Env): Promise<Response> {
   const { pathname } = url
   const route = `${method} ${pathname}`
   const image = /^\/api\/images\/([\w-]+)\/(glasses|phone)$/.exec(pathname)
-  const manager = (user: User | null) => isAdmin(env, url, user)
-  const managerId = (id: number) => isAdmin(env, url, { id })
+  const manager = (user: Who | null) => isAdmin(env, url, user)
+  const managerOf = (who: Who) => isAdmin(env, url, who)
 
   if (method === 'GET') {
     if (route === 'GET /api/state') return state(request, env, url)
@@ -232,6 +269,8 @@ async function handle(request: Request, env: Env): Promise<Response> {
     const viewer = await currentUser(request, env, url)
     return community.ratings(env.DB, rated[1], viewer, manager(viewer))
   }
+
+  if (method === 'POST' && pathname.startsWith('/api/passkey/')) return passkeys(request, env, url, route)
 
   const [, kind, id = ''] = /^\/api\/([a-z]+)(?:\/([\w-]+))?$/.exec(pathname) ?? []
   if (kind === 'downloads' && method === 'POST') {
@@ -265,8 +304,8 @@ async function handle(request: Request, env: Env): Promise<Response> {
   if ((['review', 'members', 'reports', 'log', 'comments'].includes(kind) || (kind === 'feedback' && id) || route === 'GET /api/invites' || (kind === 'invites' && method === 'PUT')) && !manager(user)) return fail(403, '관리자만 볼 수 있습니다')
   if (route === 'GET /api/invites') return invites.list(env.DB)
   if (kind === 'invites' && id && method === 'PUT') return invites.close(env.DB, request, Number(id))
-  if (route === 'GET /api/members') return admin.members(env.DB, url, managerId)
-  if (kind === 'members' && id && method === 'POST') return admin.setBan(env.DB, request, Number(id), managerId)
+  if (route === 'GET /api/members') return admin.members(env.DB, url, managerOf)
+  if (kind === 'members' && id && method === 'POST') return admin.setBan(env.DB, request, Number(id), managerOf)
   if (route === 'GET /api/reports') return admin.reports(env.DB)
   if (kind === 'reports' && id && method === 'PUT') return admin.closeReports(env.DB, request, id)
   if (route === 'GET /api/log') return admin.logs(env.DB)

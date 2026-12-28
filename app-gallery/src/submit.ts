@@ -364,11 +364,15 @@ async function open() {
 connect((state) => {
   // 쓰는 중에 로그인이 바뀌어도 적던 양식은 지우지 않는다.
   if (login) return
-  if (state?.me) {
-    login = state.me.login
+  if (state?.me?.github) {
+    login = state.me.github
     open()
+  } else if (state?.me) {
+    // 받기·소스 링크가 올린 사람의 것인지 확인하는 데 GitHub 아이디를 쓴다.
+    const link = state.login === 'github' ? [loginLink('GitHub 연결', 'button', '', '', '/api/login')] : []
+    $('#form').replaceChildren(el('p', {}, '앱을 올리려면 GitHub를 한 번 연결해 주세요. 받기·소스 링크가 내 것인지 확인하는 데만 씁니다.'), ...link)
   } else {
-    const text = state?.login ? '앱을 올리려면 로그인해 주세요.' : '지금은 앱을 올릴 수 없습니다. 잠시 뒤에 다시 와 주세요.'
-    $('#form').replaceChildren(el('p', {}, text), ...(state?.login ? [loginLink('로그인하고 앱 올리기', 'button')] : []))
+    const text = state ? '앱을 올리려면 로그인해 주세요.' : '지금은 앱을 올릴 수 없습니다. 잠시 뒤에 다시 와 주세요.'
+    $('#form').replaceChildren(el('p', {}, text), ...(state ? [loginLink('로그인하고 앱 올리기', 'button')] : []))
   }
 })

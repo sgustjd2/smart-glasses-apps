@@ -57,7 +57,7 @@ connect((state: State | null) => {
   const box = $('#feedback')
   if (!state?.me) {
     const text = !state ? '지금은 불러오지 못했습니다. 잠시 뒤에 새로 고쳐 주세요.' : '의견을 보내려면 로그인해 주세요. 답을 여기에서 볼 수 있습니다.'
-    return box.replaceChildren(el('p', {}, text), ...(state?.login ? [el('p', {}, loginLink('로그인하기', 'button'))] : []))
+    return box.replaceChildren(el('p', {}, text), ...(state ? [el('p', {}, loginLink('로그인하기', 'button'))] : []))
   }
   const list = el('div', {})
   box.replaceChildren(

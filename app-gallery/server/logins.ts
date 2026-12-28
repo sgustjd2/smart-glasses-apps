@@ -10,28 +10,27 @@ export const PER_RUN = 40
 export async function checkLogins(env: Env, hour: number) {
   if (!env.GITHUB_CLIENT_ID || !env.GITHUB_CLIENT_SECRET) return
   // 처음 올려 승인을 기다리는 사람도 본다. 아이디가 바뀌었으면 승인되지 않는다.
-  const makers = "FROM users WHERE id > 0 AND id IN (SELECT user_id FROM published UNION SELECT user_id FROM submissions WHERE status = 'pending')"
+  const makers = "FROM users WHERE github_id > 0 AND github_login <> '' AND id IN (SELECT user_id FROM published UNION SELECT user_id FROM submissions WHERE status = 'pending')"
   const total = (await env.DB.prepare(`SELECT COUNT(*) AS n ${makers}`).first<number>('n')) ?? 0
   if (!total) return
   const from = total > PER_RUN ? (hour * PER_RUN) % total : 0
   const { results } = await env.DB.prepare(
-    `SELECT * FROM (SELECT id, login ${makers} ORDER BY id LIMIT ?1 OFFSET ?2) UNION SELECT * FROM (SELECT id, login ${makers} ORDER BY id LIMIT ?3)`,
+    `SELECT * FROM (SELECT id, github_id, github_login AS login ${makers} ORDER BY id LIMIT ?1 OFFSET ?2) UNION SELECT * FROM (SELECT id, github_id, github_login ${makers} ORDER BY id LIMIT ?3)`,
   )
     // 끝까지 가면 처음부터 채운다.
     .bind(PER_RUN, from, Math.max(0, from + Math.min(PER_RUN, total) - total))
-    .all<{ id: number; login: string }>()
+    .all<{ id: number; github_id: number; login: string }>()
   const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'app-gallery', Authorization: `Basic ${btoa(`${env.GITHUB_CLIENT_ID}:${env.GITHUB_CLIENT_SECRET}`)}` }
-  for (const { id, login } of results) {
-    const answer = await fetch(`https://api.github.com/user/${id}`, { headers })
+  for (const { id, github_id, login } of results) {
+    const answer = await fetch(`https://api.github.com/user/${github_id}`, { headers })
     // 없어진 계정은 404. 그 밖의 실패(횟수 제한, 장애)에는 아무것도 바꾸지 않고 다음에 다시 한다.
     if (!answer.ok && answer.status !== 404) return console.error('GitHub 아이디 확인 실패', answer.status)
     const now = answer.ok ? (await answer.json<{ login?: unknown }>()).login : ''
     if (typeof now !== 'string' || now.toLowerCase() === login.toLowerCase()) continue
-    // users의 아이디가 바뀌면 승인 때의 아이디와 달라져 그 사람의 앱이 숨는다.
+    // users의 GitHub 아이디가 바뀌면 승인 때의 아이디와 달라져 그 사람의 앱이 숨는다.
     await env.DB.batch([
-      env.DB.prepare("UPDATE users SET login = '' WHERE login = ? COLLATE NOCASE AND id <> ?").bind(now, id),
-      env.DB.prepare('UPDATE users SET login = ? WHERE id = ?').bind(now, id),
-      env.DB.prepare("DELETE FROM sessions WHERE user_id IN (SELECT id FROM users WHERE login = '')"),
+      env.DB.prepare("UPDATE users SET github_login = '' WHERE github_login = ? COLLATE NOCASE AND id <> ?").bind(now, id),
+      env.DB.prepare('UPDATE users SET github_login = ? WHERE id = ?').bind(now, id),
       ...(login ? [record(env.DB, now ? 'GitHub 아이디 바뀜' : 'GitHub 계정 없어짐', login, now && `새 아이디 ${now}`)] : []),
     ])
   }

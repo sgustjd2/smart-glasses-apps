@@ -20,18 +20,25 @@ export const read = <T>(path: string) =>
     .then((response) => (response.ok ? (response.json() as Promise<T>) : null))
     .catch(() => null)
 
-export const loginUrl = (hash = '') => `/api/login?back=${encodeURIComponent(location.pathname + location.search + hash)}`
+const loginUrl = (page: string, back: string) => `${page}?back=${encodeURIComponent(back)}`
 
 /** 보던 화면으로 돌아오는 로그인 링크 */
-export function loginLink(label: string, className: string, extra = '', hash = '') {
-  const link = el('a', { className, href: loginUrl(hash) + extra }, label)
+export function loginLink(label: string, className: string, extra = '', hash = '', page = 'login', back = '') {
+  const href = () => loginUrl(page, back || location.pathname + location.search + hash) + extra
+  const link = el('a', { className, href: href() }, label)
   // 검색이나 설치 방법을 바꾼 뒤에도 보던 그대로 돌아온다.
-  link.onclick = () => void (link.href = loginUrl(hash) + extra)
+  link.onclick = () => void (link.href = href())
   return link
 }
 
-const loginFailed = new URLSearchParams(location.search).has('login')
-if (loginFailed) setParams({ login: '' })
+const FAILURES: Record<string, string> = {
+  failed: '로그인하지 못했습니다. 다시 해 주세요.',
+  unknown: '그 GitHub로 가입한 계정이 없습니다. 패스키로 새로 만들어 주세요.',
+  taken: '다른 계정에 연결된 GitHub입니다. 로그아웃하고 GitHub로 들어가 주세요.',
+  banned: '이용이 정지된 GitHub 계정은 연결할 수 없습니다.',
+}
+const failure = new URLSearchParams(location.search).get('login')
+if (failure !== null) setParams({ login: '' })
 
 const MENU: [string, string][] = [['./', '앱'], ['ranking', '순위'], ['guide', '설치 안내'], ['feedback', '의견'], ['submit', '앱 올리기']]
 
@@ -66,7 +73,9 @@ export function connect(draw: (state: State | null) => void) {
   narrow.addEventListener('change', () => drawAccount(last, logout, ''))
   // 뒤로 와서 예전 화면이 그대로 나오면 다시 받는다.
   addEventListener('pageshow', (event) => event.persisted && load())
-  read<State>('state').then((state) => show(state, loginFailed && !state?.me ? '로그인하지 못했습니다. 다시 해 주세요.' : ''))
+  // 로그인한 사람의 실패는 GitHub 연결에 실패한 것이다.
+  read<State>('state').then((state) =>
+    show(state, failure === null ? '' : state?.me && failure === 'failed' ? 'GitHub를 연결하지 못했습니다. 다시 해 주세요.' : (FAILURES[failure] ?? FAILURES.failed)))
   return load
 }
 
@@ -85,8 +94,10 @@ function drawAccount(state: State | null, logout: () => void, message: string) {
       const name = state.me.admin && todo ? `${state.me.login} (${todo})` : state.me.login
       nodes.push(el('details', { className: 'me' }, el('summary', {}, name), el('div', {}, ...[manage, mine, out].filter((node) => node !== false))))
     } else nodes.push(manage, mine, el('span', {}, state.me.login), out)
-  } else if (state?.login === 'github') nodes.push(loginLink('GitHub로 로그인', 'link'))
-  else if (state?.login) nodes.push(loginLink('시험 계정으로 로그인', 'link'), loginLink('시험 관리자로 로그인', 'link', '&as=admin'))
+  } else if (state && !/^\/login(\.html)?$/.test(location.pathname)) {
+    nodes.push(loginLink('로그인', 'link'))
+    if (state.login === 'test') nodes.push(loginLink('시험 계정으로 로그인', 'link', '', '', '/api/login'), loginLink('시험 관리자로 로그인', 'link', '&as=admin', '', '/api/login'))
+  }
   $('#account').replaceChildren(...nodes.filter((node) => node !== false))
 }
 

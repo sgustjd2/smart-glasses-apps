@@ -121,13 +121,14 @@ async function reports() {
   return [rows([...groups.values()].map(reported), '처리할 신고가 없습니다.')]
 }
 
-function member({ id, login, joined, seen, apps, banned, left, admin }: Member) {
+function member({ id, login, github, joined, seen, apps, banned, left, admin }: Member) {
   const reason = el('input', { type: 'text', maxLength: 300, id: `ban-${id}` })
   const set = (ban: boolean) => () => send('POST', `members/${id}`, { ban, reason: reason.value })
   return el(
     'li',
     {},
-    el('h3', {}, login || '(아이디를 넘겨준 계정)'),
+    el('h3', {}, login),
+    github !== null && el('p', { className: 'small' }, `GitHub ${github}`),
     el('p', {}, left ? '계정은 지웠고 정지 기록만 남아 있습니다.' : `가입 ${day(joined)} · 최근 로그인 ${day(seen)} · 공개한 앱 ${apps}개`),
     admin && el('p', { className: 'small' }, '관리자'),
     banned !== null && el('p', {}, `정지됨: ${banned}`),
@@ -148,7 +149,7 @@ async function members() {
     'form',
     { action: 'manage', role: 'search' },
     el('input', { type: 'hidden', name: 'tab', value: 'members' }),
-    el('div', { className: 'field' }, el('label', { htmlFor: 'member-q' }, 'GitHub 아이디로 찾기'), el('input', { type: 'search', name: 'q', id: 'member-q', value: query })),
+    el('div', { className: 'field' }, el('label', { htmlFor: 'member-q' }, '닉네임이나 GitHub 아이디로 찾기'), el('input', { type: 'search', name: 'q', id: 'member-q', value: query })),
     el('div', { className: 'actions' }, el('button', { type: 'submit', className: 'button second' }, '찾기')),
   )
   return [

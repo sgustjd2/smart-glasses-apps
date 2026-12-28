@@ -33,7 +33,7 @@ export function drawInvite(box: HTMLElement, app: string, state: State | null, a
   const say = (text: string) => el('p', { role: 'status' }, text)
   const nodes: Node[] = [el('h3', {}, '초대 요청')]
   if (!state?.me) {
-    nodes.push(state?.login ? loginLink('로그인하고 초대 요청하기', 'button second', '', '#install') : say('지금은 초대를 요청할 수 없습니다. 잠시 뒤에 새로 고쳐 주세요.'))
+    nodes.push(state ? loginLink('로그인하고 초대 요청하기', 'button second', '', '#install') : say('지금은 초대를 요청할 수 없습니다. 잠시 뒤에 새로 고쳐 주세요.'))
   } else if (state.me.banned) {
     nodes.push(say('이용이 정지되어 초대를 요청할 수 없습니다.'), ...(status ? [cancel('요청 지우기')] : []))
   } else if (status === 'waiting') {

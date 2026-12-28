@@ -46,7 +46,7 @@ function drawFavorite(app: Entry, state: State | null) {
   }
   counted()
   if (!state?.me) {
-    box.replaceChildren(...(state?.login ? [loginLink('로그인하고 즐겨찾기', 'button second')] : []))
+    box.replaceChildren(...(state ? [loginLink('로그인하고 즐겨찾기', 'button second')] : []))
     return
   }
   const saved = state.favorites.includes(app.id)

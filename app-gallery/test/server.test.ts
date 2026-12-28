@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test, { after, before, beforeEach } from 'node:test'
@@ -30,7 +30,7 @@ after(async () => {
 beforeEach(async () => {
   allowed = true
   globalThis.fetch = realFetch
-  await base.DB.batch(['favorites', 'downloads', 'sessions', 'submissions', 'published', 'users', 'counts', 'bans', 'reports', 'log', 'ratings', 'feedback', 'invites'].map((table) => base.DB.prepare(`DELETE FROM ${table}`)))
+  await base.DB.batch(['passkeys', 'challenges', 'favorites', 'downloads', 'sessions', 'submissions', 'published', 'users', 'counts', 'bans', 'reports', 'log', 'ratings', 'feedback', 'invites'].map((table) => base.DB.prepare(`DELETE FROM ${table}`)))
 })
 
 /** 쿠키를 기억하는 브라우저 하나 */
@@ -83,7 +83,7 @@ test('즐겨찾기를 넣고 빼고, 두 번 해도 한 번만 센다', async ()
   assert.equal((await page.send('PUT', '/api/favorites/checklist')).status, 401)
   await page.send('GET', '/api/login')
   for (let i = 0; i < 2; i++) assert.equal((await page.send('PUT', '/api/favorites/checklist')).status, 204)
-  await base.DB.batch([base.DB.prepare("INSERT INTO users (id, login) VALUES (9, 'other')"), base.DB.prepare("INSERT INTO favorites VALUES (9, 'checklist')")])
+  await base.DB.batch([base.DB.prepare("INSERT INTO users (id, login, github_id, github_login) VALUES (9, 'other', 9, 'other')"), base.DB.prepare("INSERT INTO favorites VALUES (9, 'checklist')")])
   let state = await page.state()
   assert.deepEqual(state.favorites, ['checklist'])
   assert.equal(state.counts.checklist.favorites, 2)
@@ -139,6 +139,8 @@ test('GitHub로 로그인하고 보던 화면으로 돌아간다', async () => {
   assert.equal(sent.get('redirect_uri'), `${SITE}/api/callback`)
   assert.equal(sent.get('code_challenge_method'), 'S256')
   assert.equal(sent.has('scope'), false)
+  // 패스키로 바꾼 뒤에는 예전에 GitHub로 가입한 계정만 GitHub로 들어온다.
+  await base.DB.prepare("INSERT INTO users (id, login, github_id, github_login) VALUES (7, 'someone', 7, 'someone')").run()
   const response = await page.send('GET', `/api/callback?code=abc&state=${sent.get('state')}`)
   assert.equal(response.headers.get('Location'), '/app.html?id=checklist')
   assert.deepEqual([...page.jar.keys()], ['__Host-session'])
@@ -218,7 +220,7 @@ async function people() {
 
 /** 시험 계정이 아닌 다른 사람으로 로그인한 브라우저 */
 async function stranger() {
-  await base.DB.prepare("INSERT INTO users (id, login) VALUES (9, 'other')").run()
+  await base.DB.prepare("INSERT INTO users (id, login, github_id, github_login) VALUES (9, 'other', 9, 'other')").run()
   const page = browser()
   await page.send('GET', '/api/login')
   await base.DB.prepare('UPDATE sessions SET user_id = 9 WHERE rowid = (SELECT MAX(rowid) FROM sessions)').run()
@@ -308,6 +310,7 @@ test('남의 앱은 고치거나 보거나 내릴 수 없다', async () => {
 
 test('ADMIN_ID가 없으면 아무도 관리자가 아니다', async () => {
   fakeGithub()
+  await base.DB.prepare("INSERT INTO users (id, login, github_id, github_login) VALUES (7, 'someone', 7, 'someone')").run()
   const admin = async (extra: Partial<Env>) => {
     const page = browser(SITE, { ...GITHUB, ...extra })
     await page.send('GET', `/api/callback?code=abc&state=${(await start(page)).get('state')}`)
@@ -399,7 +402,7 @@ test('GitHub 아이디가 바뀌면 다시 승인받을 때까지 내려 둔다'
   const approve = async (id: string) => (await admin.write('POST', `/api/review/${id}`, { rev: (await review(admin, id)).rev, approve: true })).status
   const id = await submitted(maker)
   await approve(id)
-  const rename = (login: string) => base.DB.prepare('UPDATE users SET login = ? WHERE id = -1').bind(login).run()
+  const rename = (login: string) => base.DB.prepare('UPDATE users SET github_login = ? WHERE id = -1').bind(login).run()
   const shown = async () => (await guest.read<Published[]>('/api/apps')).length
   await rename('Test-Maker')
   assert.equal(await shown(), 1)
@@ -419,16 +422,17 @@ test('GitHub 아이디가 바뀌면 다시 승인받을 때까지 내려 둔다'
   assert.equal((await guest.read<Published[]>('/api/apps'))[0].login, 'new-name')
 })
 
-test('같은 아이디를 넘겨받은 사람이 로그인하면 예전 주인의 앱을 내린다', async () => {
+test('같은 아이디를 넘겨받은 사람이 GitHub를 연결하면 예전 주인의 앱을 내린다', async () => {
   const { maker, admin, guest } = await people()
   const id = await submitted(maker)
   await admin.write('POST', `/api/review/${id}`, { rev: (await review(admin, id)).rev, approve: true })
   fakeGithub({ id: 77, login: 'Test-maker' })
+  await base.DB.prepare("INSERT INTO users (id, login, github_id, github_login) VALUES (77, 'next', 77, 'before')").run()
   const next = browser(SITE, GITHUB)
   await next.send('GET', `/api/callback?code=abc&state=${(await start(next)).get('state')}`)
   assert.deepEqual(await guest.read('/api/apps'), [])
   assert.deepEqual((await next.read<Mine>('/api/mine')).apps, [])
-  assert.equal((await maker.state()).me, null)
+  assert.equal((await maker.state()).me?.github, null)
 })
 
 test('다시 보낸 신청은 하나로 남고, 고친 신청만 취소하면 공개본은 그대로다', async () => {
@@ -537,7 +541,7 @@ test('숨긴 앱의 그림은 올린 사람이 고칠 때 다시 받고, 다른 
   const { maker, guest } = await approved()
   const [app] = await guest.read<Published[]>('/api/apps')
   const picture = `/api/images/${app.id}/glasses?rev=${app.rev}`
-  await base.DB.prepare("UPDATE users SET login = 'renamed' WHERE id = -1").run()
+  await base.DB.prepare("UPDATE users SET github_login = 'renamed' WHERE id = -1").run()
   assert.equal((await guest.send('GET', picture)).status, 404)
   const own = await maker.send('GET', picture)
   assert.deepEqual([own.status, own.headers.get('Cache-Control')], [200, 'no-store'])
@@ -615,7 +619,7 @@ test('의견은 본인과 관리자만 보고, 관리자만 답한다', async ()
   assert.equal((await page.write('PUT', `/api/feedback/${first.id}`, { reply: '내가 답' })).status, 403)
   assert.equal((await admin.write('PUT', `/api/feedback/${first.id}`, { reply: '고칠게요' })).status, 204)
   assert.equal((await page.read<Feedback[]>('/api/feedback')).find((item) => item.id === first.id)!.reply, '고칠게요')
-  await base.DB.prepare("INSERT INTO users (id, login) VALUES (9, 'other')").run()
+  await base.DB.prepare("INSERT INTO users (id, login, github_id, github_login) VALUES (9, 'other', 9, 'other')").run()
   await base.DB.prepare("INSERT INTO feedback (user_id, kind, body, at) VALUES (9, '그 밖의 의견', '남의 글', 1)").run()
   assert.equal((await page.read<Feedback[]>('/api/feedback')).length, 5)
   assert.equal((await page.read<Feedback[]>('/api/feedback?all')).length, 5)
@@ -625,9 +629,9 @@ test('의견은 본인과 관리자만 보고, 관리자만 답한다', async ()
 
 test('올린 앱은 올린 사람이 별점을 주지 못하고, 내리면 리뷰도 지워진다', async () => {
   await base.DB.batch([
-    base.DB.prepare("INSERT INTO users (id, login) VALUES (-1, 'test-maker')"),
+    base.DB.prepare("INSERT INTO users (id, login, github_id, github_login) VALUES (-1, 'test-maker', -1, 'test-maker')"),
     base.DB.prepare("INSERT INTO published (app_id, user_id, login, rev, data, glasses) VALUES ('umine', -1, 'test-maker', 'r', '{\"name\":\"내 앱\"}', '')"),
-    base.DB.prepare("INSERT INTO users (id, login) VALUES (9, 'other')"),
+    base.DB.prepare("INSERT INTO users (id, login, github_id, github_login) VALUES (9, 'other', 9, 'other')"),
     base.DB.prepare("INSERT INTO ratings (app_id, user_id, stars, at) VALUES ('umine', 9, 5, 1)"),
   ])
   const page = await signIn()
@@ -637,9 +641,9 @@ test('올린 앱은 올린 사람이 별점을 주지 못하고, 내리면 리�
 })
 
 const APP = "INSERT INTO published (app_id, user_id, login, rev, data, glasses) VALUES (?, ?, ?, 'r', '{\"name\":\"앱\"}', '')"
-const maker = (id: number, login: string) => [base.DB.prepare('INSERT INTO users (id, login) VALUES (?, ?)').bind(id, login), base.DB.prepare(APP).bind(`u${id}`, id, login)]
+const maker = (id: number, login: string) => [base.DB.prepare('INSERT INTO users (id, login, github_id, github_login) VALUES (?1, ?2, ?1, ?2)').bind(id, login), base.DB.prepare(APP).bind(`u${id}`, id, login)]
 const check = (hour = 0) => worker.scheduled({ scheduledTime: hour * 3_600_000 } as ScheduledController, { ...base, ...GITHUB })
-const logins = async () => (await base.DB.prepare('SELECT login FROM users ORDER BY id').all<{ login: string }>()).results.map((row) => row.login)
+const logins = async () => (await base.DB.prepare('SELECT github_login AS login FROM users ORDER BY id').all<{ login: string }>()).results.map((row) => row.login)
 const listed = async () => (await browser().read<Published[]>('/api/apps')).map((app) => app.id).sort()
 
 /** 번호마다 정한 답을 주는 GitHub */
@@ -691,7 +695,7 @@ test('사람이 많으면 시간마다 이어서 확인해 모두 돈다', async
 
 test('승인을 기다리는 동안 아이디를 바꾸면 승인되지 않는다', async () => {
   await base.DB.batch([
-    base.DB.prepare("INSERT INTO users (id, login) VALUES (5, 'before')"),
+    base.DB.prepare("INSERT INTO users (id, login, github_id, github_login) VALUES (5, 'before', 5, 'before')"),
     base.DB.prepare("INSERT INTO submissions (app_id, user_id, login, rev, data, glasses) VALUES ('unew', 5, 'before', 'r', '{}', '')"),
   ])
   accounts({ 5: 'after' })
@@ -726,7 +730,7 @@ test('올린 앱이 숨으면 내 활동에서 이름이 빠지고, 즐겨찾기
   assert.equal((await page.write('PUT', '/api/favorites/u9', undefined)).status, 204)
   assert.equal((await page.write('PUT', '/api/ratings/u9', { stars: 4 })).status, 204)
   assert.deepEqual((await page.read<Mine>('/api/mine')).reviews.map((one) => one.name), ['앱'])
-  await base.DB.prepare("UPDATE users SET login = 'renamed' WHERE id = 9").run()
+  await base.DB.prepare("UPDATE users SET github_login = 'renamed' WHERE id = 9").run()
   assert.deepEqual((await page.read<Mine>('/api/mine')).reviews.map((one) => one.name), [null])
   assert.equal((await page.send('DELETE', '/api/favorites/u9')).status, 204)
   assert.equal((await page.send('DELETE', '/api/ratings/u9')).status, 204)
@@ -776,4 +780,159 @@ test('초대를 처리하면 이메일이 지워지고, 옛 번호로는 새 요
   await ask('bye@example.com')
   assert.equal((await page.send('DELETE', '/api/me')).status, 204)
   assert.deepEqual(await stored(), [])
+})
+
+// 패스키
+
+const b64 = (value: ArrayBuffer | Uint8Array | string) => Buffer.from(value as Uint8Array).toString('base64url')
+const sha = async (data: Uint8Array | string) => new Uint8Array(await crypto.subtle.digest('SHA-256', Buffer.from(data)))
+/** DER 모양의 서명. 진짜 인증기처럼 보낸다. */
+function der(raw: Uint8Array) {
+  const part = (bytes: Uint8Array) => {
+    let value = Buffer.from(bytes)
+    while (value.length > 1 && value[0] === 0) value = value.subarray(1)
+    if (value[0] & 0x80) value = Buffer.concat([Buffer.from([0]), value])
+    return Buffer.concat([Buffer.from([2, value.length]), value])
+  }
+  const body = Buffer.concat([part(raw.slice(0, 32)), part(raw.slice(32))])
+  return Buffer.concat([Buffer.from([0x30, body.length]), body])
+}
+
+/** 진짜 키로 서명하는 가짜 기기 */
+async function device() {
+  const pair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify'])
+  const id = Buffer.from(crypto.getRandomValues(new Uint8Array(16)))
+  const client = (type: string, challenge: string, origin: string) => Buffer.from(JSON.stringify({ type, challenge, origin, crossOrigin: false }))
+  const auth = async (flags: number, extra = Buffer.alloc(0)) => Buffer.concat([await sha(new URL(SITE).hostname), Buffer.from([flags, 0, 0, 0, 0]), extra])
+  return {
+    async created(challenge: string) {
+      const attested = Buffer.concat([Buffer.alloc(16), Buffer.from([0, id.length]), id])
+      return { id: b64(id), publicKey: b64(await crypto.subtle.exportKey('spki', pair.publicKey)), alg: -7, authData: b64(await auth(0x45, attested)), clientData: b64(client('webauthn.create', challenge, SITE)) }
+    },
+    async used(challenge: string, { from = SITE, flags = 0x05 } = {}) {
+      const data = client('webauthn.get', challenge, from)
+      const authData = await auth(flags)
+      const signature = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, pair.privateKey, Buffer.concat([authData, await sha(data)]))
+      return { id: b64(id), authData: b64(authData), clientData: b64(data), signature: b64(der(new Uint8Array(signature))) }
+    },
+  }
+}
+
+type Browser = ReturnType<typeof browser>
+type Device = Awaited<ReturnType<typeof device>>
+const options = async (page: Browser, path: string, body: unknown = {}) => ((await (await page.write('POST', `/api/passkey/${path}`, body)).json()) as { challenge: string }).challenge
+const signUp = async (page: Browser, name: string, key: Device) => (await page.write('POST', '/api/passkey/register', await key.created(await options(page, 'register/options', { name })))).status
+const enter = async (page: Browser, key: Device) => (await page.write('POST', '/api/passkey/login', await key.used(await options(page, 'login/options')))).status
+const visit = () => browser(SITE, GITHUB)
+
+test('패스키로 계정을 만들고, 다른 브라우저에서 다시 들어온다', async () => {
+  const key = await device()
+  const page = visit()
+  assert.equal(await signUp(page, '새사람', key), 204)
+  assert.deepEqual((await page.state()).me, { login: '새사람', github: null, admin: false, banned: null })
+  const again = visit()
+  assert.equal(await enter(again, key), 204)
+  assert.equal((await again.state()).me?.login, '새사람')
+  // 처음 보는 키는 들어올 수 없다.
+  assert.equal(await enter(visit(), await device()), 404)
+  // GitHub를 연결하지 않으면 앱을 올릴 수 없다.
+  assert.equal((await again.write('POST', '/api/submissions', form())).status, 403)
+  // 계정을 지우면 패스키도 함께 지워진다.
+  assert.equal((await again.send('DELETE', '/api/me')).status, 204)
+  assert.equal(await enter(visit(), key), 404)
+})
+
+test('다시 보낸 값, 지난 값, 다른 곳의 값, 본인 확인이 없는 패스키는 받지 않는다', async () => {
+  const key = await device()
+  await signUp(visit(), 'someone', key)
+  const guest = visit()
+  const sent = await key.used(await options(guest, 'login/options'))
+  assert.equal((await guest.write('POST', '/api/passkey/login', sent)).status, 204)
+  const other = visit()
+  assert.equal((await other.write('POST', '/api/passkey/login', sent)).status, 400)
+  const tries: [string, (challenge: string) => Promise<unknown>][] = [
+    ['다른 곳', (challenge) => key.used(challenge, { from: 'https://evil.example' })],
+    ['본인 확인 없음', (challenge) => key.used(challenge, { flags: 0x01 })],
+    ['틀린 서명', async (challenge) => ({ ...(await key.used(challenge)), signature: (await key.used('x')).signature })],
+    ['꾸민 값', () => key.used('made-up')],
+  ]
+  for (const [what, make] of tries) assert.equal((await other.write('POST', '/api/passkey/login', await make(await options(other, 'login/options')))).status, 400, what)
+  const old = await options(other, 'login/options')
+  await base.DB.prepare('UPDATE challenges SET expires_at = 0').run()
+  assert.equal((await other.write('POST', '/api/passkey/login', await key.used(old))).status, 400)
+  assert.equal((await other.state()).me, null)
+  // 다른 사이트에서 보낸 요청은 막는다.
+  assert.equal((await other.send('POST', '/api/passkey/login/options', { Origin: 'https://evil.example' })).status, 403)
+})
+
+test('쓰는 닉네임, 남의 GitHub 아이디, 정지된 이름으로는 만들 수 없다', async () => {
+  await base.DB.batch([
+    base.DB.prepare("INSERT INTO users (id, login, github_id, github_login) VALUES (7, 'Taken', 7, 'octo')"),
+    base.DB.prepare("INSERT INTO bans (user_id, login, reason, at) VALUES (8, 'banned', '광고', 1)"),
+  ])
+  for (const name of ['taken', 'OCTO', 'Banned', 'a', '빈 칸', '<b>']) {
+    const { status } = await visit().write('POST', '/api/passkey/register/options', { name })
+    assert.ok([400, 409].includes(status), name)
+  }
+  // 같은 이름을 두 곳에서 동시에 만들면 하나만 된다.
+  const [first, second] = [visit(), visit()]
+  const [one, two] = [await device(), await device()]
+  const asked = [await options(first, 'register/options', { name: 'same' }), await options(second, 'register/options', { name: 'SAME' })]
+  assert.equal((await first.write('POST', '/api/passkey/register', await one.created(asked[0]))).status, 204)
+  assert.equal((await second.write('POST', '/api/passkey/register', await two.created(asked[1]))).status, 409)
+})
+
+test('GitHub로 가입한 관리자는 패스키를 더해도 관리자다', async () => {
+  fakeGithub()
+  await base.DB.prepare("INSERT INTO users (id, login, github_id, github_login) VALUES (7, 'someone', 7, 'someone')").run()
+  const extra = { ...GITHUB, ADMIN_ID: '7' }
+  const page = browser(SITE, extra)
+  await page.send('GET', `/api/callback?code=abc&state=${(await start(page)).get('state')}`)
+  const key = await device()
+  assert.equal((await page.write('POST', '/api/passkey/register', await key.created(await options(page, 'register/options')))).status, 204)
+  const again = browser(SITE, extra)
+  assert.equal(await enter(again, key), 204)
+  assert.deepEqual((await again.state()).me, { login: 'someone', github: 'someone', admin: true, banned: null })
+  // 로그아웃한 사이에는 그 계정에 패스키를 더할 수 없다.
+  const asked = await options(page, 'register/options')
+  await page.write('POST', '/api/logout', undefined)
+  assert.equal((await page.write('POST', '/api/passkey/register', await (await device()).created(asked))).status, 401)
+})
+
+test('GitHub는 가입한 계정에만 들어가고, 연결은 겹치거나 정지된 것을 받지 않는다', async () => {
+  fakeGithub()
+  const callback = async (page: Browser) => (await page.send('GET', `/api/callback?code=abc&state=${(await start(page)).get('state')}`)).headers.get('Location')
+  assert.equal(await callback(visit()), '/app?id=checklist&login=unknown')
+
+  const page = visit()
+  await signUp(page, 'fresh', await device())
+  await base.DB.prepare("INSERT INTO bans (user_id, login, reason, at, github_id) VALUES (7, 'someone', '광고', 1, 7)").run()
+  assert.equal(await callback(page), '/app?id=checklist&login=banned')
+  await base.DB.batch([base.DB.prepare('DELETE FROM bans'), base.DB.prepare("INSERT INTO users (id, login, github_id, github_login) VALUES (7, 'someone', 7, 'someone')")])
+  assert.equal(await callback(page), '/app?id=checklist&login=taken')
+  assert.equal((await page.state()).me?.github, null)
+  await base.DB.prepare('DELETE FROM users WHERE id = 7').run()
+  assert.equal(await callback(page), '/app?id=checklist')
+  assert.deepEqual((await page.state()).me, { login: 'fresh', github: 'someone', admin: false, banned: null })
+})
+
+test('마이그레이션은 GitHub로 가입한 계정의 앱과 정지를 그대로 둔다', () => {
+  const old = mkdtempSync(join(tmpdir(), 'app-gallery-old-'))
+  const run = (...args: string[]) => execFileSync('npx', ['wrangler', 'd1', 'execute', 'DB', '--local', '--persist-to', old, '--json', ...args], { stdio: 'pipe', encoding: 'utf8' })
+  try {
+    for (const name of readdirSync('migrations').sort().filter((name) => name < '0006')) run('--file', `migrations/${name}`)
+    run('--command', "INSERT INTO users (id, login) VALUES (5, 'maker'); INSERT INTO published (app_id, user_id, login, rev, data, glasses) VALUES ('u', 5, 'maker', 'r', '{}', ''); INSERT INTO bans (user_id, login, reason, at) VALUES (6, 'bad', 'x', 1)")
+    run('--file', 'migrations/0006_passkeys.sql')
+    const rows = (sql: string) => JSON.parse(run('--command', sql))[0].results
+    assert.equal(rows('SELECT COUNT(*) AS n FROM published JOIN users ON users.id = user_id AND users.github_login = published.login')[0].n, 1)
+    assert.equal(rows('SELECT github_id FROM bans')[0].github_id, 6)
+  } finally {
+    rmSync(old, { recursive: true, force: true })
+  }
+})
+
+test('관리자는 닉네임과 다른 GitHub 아이디로도 회원을 찾는다', async () => {
+  await base.DB.prepare("INSERT INTO users (id, login, github_id, github_login) VALUES (7, '별명', 7, 'octo')").run()
+  const admin = await signIn('?as=admin')
+  for (const q of ['별명', 'OCT']) assert.deepEqual((await admin.read<Members>(`/api/members?q=${encodeURIComponent(q)}`)).list.map((one) => [one.login, one.github]), [['별명', 'octo']], q)
 })

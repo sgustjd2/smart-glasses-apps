@@ -139,7 +139,9 @@ Cloudflare Worker 하나와 D1 하나입니다. 화면 파일과 `/api`를 같�
 
 | 표 | 열 | 뜻 |
 |---|---|---|
-| `users` | `id`(GitHub 번호), `login` | 이메일과 이름은 받지 않는다 |
+| `users` | `id`, `login`(닉네임), `github_id`, `github_login` | 이메일과 이름은 받지 않는다. GitHub 열은 연결한 사람만 |
+| `passkeys` | `id`, `user_id`, `public_key`, `alg`, `at` | 공개 키만 둔다. 지문·얼굴 정보는 기기 밖으로 나오지 않는다 |
+| `challenges` | `challenge`, `kind`, `user_id`, `name`, `expires_at` | 패스키 요청마다 만드는 값. 5분, 한 번만 |
 | `sessions` | `hash`, `user_id`, `expires_at` | 쿠키 값의 SHA-256만 둔다. 30일 |
 | `favorites` | `user_id`, `app_id` | 둘을 합쳐 하나만 |
 | `downloads` | `visitor`, `app_id` | 둘을 합쳐 하나만. `visitor`는 임의 번호이고 계정과 잇지 않는다 |
@@ -147,15 +149,21 @@ Cloudflare Worker 하나와 D1 하나입니다. 화면 파일과 `/api`를 같�
 
 | 주소 | 하는 일 |
 |---|---|
-| `GET /api/state` | 내 계정, 로그인 방법, 내 즐겨찾기, 앱별 수 |
-| `GET /api/login?back=`, `GET /api/callback` | GitHub 로그인(state, PKCE) |
+| `GET /api/state` | 내 닉네임과 연결한 GitHub, 로그인 방법, 내 즐겨찾기, 앱별 수 |
+| `POST /api/passkey/register/options`, `register` | 새 계정 만들기. 로그인한 상태면 패스키 더하기 |
+| `POST /api/passkey/login/options`, `login` | 패스키로 로그인 |
+| `GET /api/login?back=`, `GET /api/callback` | 로그인한 사람은 GitHub 연결, 아니면 예전에 GitHub로 가입한 계정에 들어가기(state, PKCE) |
 | `POST /api/logout` | 로그아웃 |
 | `PUT`, `DELETE /api/favorites/:id` | 즐겨찾기 |
 | `POST /api/downloads/:id` | 받기 누른 수 |
 
+- **패스키:** 로그인 화면은 `login`입니다. 외부 서비스나 API 키를 쓰지 않습니다. 본인 확인(지문, 얼굴, 화면 잠금)을 요구하고, 보낸 주소와 사이트 이름, 한 번만 쓰는 값, 서명을 확인합니다(`server/passkey.ts`). 기기 증명은 받지 않습니다.
+- **주소에 묶인다:** 패스키는 `store.onglass.workers.dev`에서만 씁니다. 도메인을 바꾸면 쓸 수 없게 됩니다.
+- **되찾기 없음:** 패스키를 모두 잃고 GitHub도 연결하지 않은 계정은 들어올 방법이 없습니다.
+- **닉네임:** 2~20자의 글자, 숫자, `-`, `_`. 다른 사람의 닉네임이나 GitHub 아이디, 정지된 이름은 쓸 수 없습니다. 계정을 새로 만들기 쉬워 정지와 순위는 GitHub만 받을 때보다 약합니다.
 - GitHub 권한(scope)을 요청하지 않습니다. 받은 토큰은 번호와 아이디를 읽는 데 한 번 쓰고 저장하지 않습니다.
 - 쿠키는 `HttpOnly`, `SameSite=Lax`이고 https에서는 `__Host-`와 `Secure`를 붙입니다. 바꾸는 요청은 `Origin`이 같은 주소일 때만 받습니다. `back`은 같은 사이트만 됩니다.
-- **시험 계정:** GitHub 앱을 등록하기 전에 써 보는 용도입니다. `--var DEV_LOGIN:1`로 켜고 주소가 `127.0.0.1`일 때만 됩니다. 둘 중 하나라도 아니면 없는 기능입니다.
+- **시험 계정:** GitHub 앱을 등록하기 전에 써 보는 용도입니다. `--var DEV_LOGIN:1`로 켜고 주소가 `127.0.0.1`일 때만 됩니다. 둘 중 하나라도 아니면 없는 기능입니다. 패스키는 IP 주소에서 되지 않으므로 `localhost`로 열어 써 봅니다.
 - **받기 누른 수:** 받는 링크(내 컴퓨터, 노트북 묶음)를 처음 누를 때 임의 번호 쿠키를 만들고 앱마다 한 번만 셉니다. IP는 저장하지 않고, 너무 잦은 요청을 막는 데만 씁니다. 설치한 수가 아닙니다.
 - 순위는 1 이상인 앱에만 매깁니다. 서버가 답하지 않으면 로그인과 순위만 숨기고 앱 설명은 그대로 보입니다.
 
@@ -166,7 +174,7 @@ Cloudflare Worker 하나와 D1 하나입니다. 화면 파일과 `/api`를 같�
 | `submissions` | `app_id`, `user_id`, `login`, `rev`, `data`, `glasses`, `phone`, `status`, `reason` | 승인을 기다리거나 돌려보낸 신청. 앱마다 하나 |
 | `published` | `app_id`, `user_id`, `login`, `rev`, `data`, `glasses`, `phone` | 공개된 앱 |
 
-- **흐름:** 로그인 → 양식 → 승인 대기 → 관리자가 실제로 보일 화면을 보고 승인하거나 이유를 적어 돌려보냄 → 공개. 고칠 때도 같은 길을 지나고, 승인 전까지는 예전 내용이 공개됩니다.
+- **흐름:** 로그인 → GitHub 연결(올리는 사람만) → 양식 → 승인 대기 → 관리자가 실제로 보일 화면을 보고 승인하거나 이유를 적어 돌려보냄 → 공개. 고칠 때도 같은 길을 지나고, 승인 전까지는 예전 내용이 공개됩니다.
 - **본 것만 승인한다:** 신청이 바뀔 때마다 `rev`를 새로 만들고, 승인할 때 관리자가 본 `rev`와 같아야 합니다. 보는 사이에 내용을 바꿔치기할 수 없습니다.
 - **아이디가 바뀌면 내려 둔다:** GitHub 아이디는 바꿀 수 있고 다른 사람이 이어받을 수 있습니다. 보낼 때의 아이디를 함께 저장해 두고, 로그인이나 매시간 확인(아래 "아이디 확인")에서 바뀐 것이 보이면 다시 승인받을 때까지 공개하지 않습니다.
 - **앱 번호는 서버가 만든다.** 올린 사람만 고치고 내릴 수 있고, 관리자는 내릴 수 있습니다.

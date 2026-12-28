@@ -534,3 +534,14 @@ footer .menu { margin-bottom: 8px; }
 }
 @media (min-width: 768px) { .board-tabs { display: none; } }
 @media (forced-colors: active) { #app #favorite .button::before, #app #share .button::before { background: ButtonText; } .board-tabs [aria-pressed='true'] { border-bottom-color: Highlight; } }
+
+/* 로그인 화면: 단추, 제목, 입력칸 사이를 띄운다. */
+#login h2 {
+  margin-top: 40px;
+}
+#login form .button {
+  margin-top: 12px;
+}
+#login [role='alert']:empty {
+  display: none;
+}

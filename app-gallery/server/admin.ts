@@ -10,49 +10,53 @@ const PAGE = 30
 export const record = (db: D1Database, action: string, target: string, reason = '') =>
   db.prepare('INSERT INTO log (at, action, target, reason) VALUES (?, ?, ?, ?)').bind(now(), action, target, reason)
 
-export async function members(db: D1Database, url: URL, isAdmin: (id: number) => boolean) {
+type IsAdmin = (who: { id: number; githubId: number | null }) => boolean
+
+export async function members(db: D1Database, url: URL, isAdmin: IsAdmin) {
   const query = (url.searchParams.get('q') ?? '').trim().slice(0, 40)
   const page = Math.max(0, Math.trunc(Number(url.searchParams.get('page'))) || 0)
   const { results } = await db
     .prepare(
       // 계정을 지운 정지 회원도 해제할 수 있게 함께 보여 준다.
       `SELECT * FROM (
-         SELECT u.id, u.login, u.joined_at, u.seen_at, (SELECT COUNT(*) FROM published WHERE user_id = u.id) AS apps, b.reason AS banned, 0 AS left
+         SELECT u.id, u.login, u.joined_at, u.seen_at, (SELECT COUNT(*) FROM published WHERE user_id = u.id) AS apps, b.reason AS banned, 0 AS left, u.github_id AS githubId, u.github_login AS github
          FROM users u LEFT JOIN bans b ON b.user_id = u.id
          UNION ALL
-         SELECT user_id, login, NULL, NULL, 0, reason, 1 FROM bans WHERE user_id NOT IN (SELECT id FROM users)
-       ) WHERE instr(lower(login), lower(?1)) > 0 OR ?1 = ''
+         SELECT user_id, login, NULL, NULL, 0, reason, 1, github_id, NULL FROM bans WHERE user_id NOT IN (SELECT id FROM users)
+       ) WHERE instr(lower(login), lower(?1)) > 0 OR instr(lower(github), lower(?1)) > 0 OR ?1 = ''
        ORDER BY banned IS NULL, seen_at DESC, id LIMIT ?2 OFFSET ?3`,
     )
     .bind(query, PAGE + 1, page * PAGE)
-    .all<{ id: number; login: string; joined_at: number | null; seen_at: number | null; apps: number; banned: string | null; left: number }>()
+    .all<{ id: number; login: string; joined_at: number | null; seen_at: number | null; apps: number; banned: string | null; left: number; githubId: number | null; github: string | null }>()
   const list = results.slice(0, PAGE).map((row): Member => ({
     id: row.id,
     login: row.login,
+    github: row.github || null,
     joined: row.joined_at,
     seen: row.seen_at,
     apps: row.apps,
     banned: row.banned,
     left: Boolean(row.left),
-    admin: isAdmin(row.id),
+    admin: isAdmin(row),
   }))
   return json({ list, more: results.length > PAGE } satisfies Members)
 }
 
-export async function setBan(db: D1Database, request: Request, id: number, isAdmin: (id: number) => boolean) {
+export async function setBan(db: D1Database, request: Request, id: number, isAdmin: IsAdmin) {
   const { ban, reason } = await readBody(request)
   if (typeof ban !== 'boolean') return fail(400, '보낸 내용을 읽을 수 없습니다')
-  const login = await db.prepare('SELECT login FROM users WHERE id = ?1 UNION ALL SELECT login FROM bans WHERE user_id = ?1 LIMIT 1').bind(id).first<string>('login')
-  if (login === null) return fail(404, '없는 회원입니다')
+  const member = await db.prepare('SELECT login, github_id AS githubId FROM users WHERE id = ?1 UNION ALL SELECT login, github_id FROM bans WHERE user_id = ?1 LIMIT 1').bind(id).first<{ login: string; githubId: number | null }>()
+  if (!member) return fail(404, '없는 회원입니다')
+  const { login, githubId } = member
   if (!ban) {
     await db.batch([db.prepare('DELETE FROM bans WHERE user_id = ?').bind(id), record(db, '정지 해제', login)])
     return done()
   }
-  if (isAdmin(id)) return fail(400, '관리자는 정지할 수 없습니다')
+  if (isAdmin({ id, githubId })) return fail(400, '관리자는 정지할 수 없습니다')
   const why = typeof reason === 'string' ? reason.trim().slice(0, 300) : ''
   if (!why) return fail(400, '정지하는 이유를 적어 주세요')
   await db.batch([
-    db.prepare('INSERT INTO bans (user_id, login, reason, at) VALUES (?, ?, ?, ?) ON CONFLICT (user_id) DO UPDATE SET reason = excluded.reason').bind(id, login, why, now()),
+    db.prepare('INSERT INTO bans (user_id, login, reason, at, github_id) VALUES (?, ?, ?, ?, ?) ON CONFLICT (user_id) DO UPDATE SET reason = excluded.reason').bind(id, login, why, now(), githubId),
     record(db, '정지', login, why),
   ])
   return done()

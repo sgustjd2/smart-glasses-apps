@@ -1,6 +1,7 @@
 import { connect, loginLink, read, send, twice } from './account.ts'
 import { BUILT_IN, loadShared } from './catalog.ts'
 import { $, el, setParams } from './dom.ts'
+import { createPasskey, supported } from './passkey.ts'
 import { day, type Mine, type MyReview, type Submission } from './state.ts'
 
 const sent = new URLSearchParams(location.search).has('sent')
@@ -8,6 +9,8 @@ if (sent) setParams({ sent: '' })
 $('#sent').hidden = !sent
 
 let banned: string | null = null
+let github: string | null = null
+let linkable = false
 let favorites: string[] = []
 
 function row(id: string, app: Mine['apps'][number] | undefined, submission: Submission | undefined) {
@@ -61,6 +64,27 @@ function reviewRow({ app, name, stars, body, at }: MyReview) {
   )
 }
 
+/** 패스키를 더하고 GitHub를 연결한다. */
+function ways() {
+  const note = el('p', { role: 'status' })
+  const add = el('button', { type: 'button', className: 'button second' }, '이 기기에 패스키 추가')
+  add.onclick = async () => {
+    add.disabled = true
+    note.textContent = ''
+    const { ok, error } = await createPasskey()
+    add.disabled = false
+    note.textContent = ok ? '패스키를 추가했습니다.' : (error ?? '하지 못했습니다. 잠시 뒤에 다시 해 주세요.')
+  }
+  return el(
+    'section',
+    {},
+    el('h2', {}, '로그인 수단'),
+    el('p', {}, github ? `GitHub ${github} 연결됨` : '앱을 올리려면 GitHub를 연결해야 합니다.'),
+    el('div', { className: 'actions' }, supported() && add, !github && linkable && loginLink('GitHub 연결', 'button second', '', '', '/api/login')),
+    note,
+  )
+}
+
 async function load() {
   const [mine, shared] = await Promise.all([read<Mine>('mine'), loadShared()])
   if (!mine) return $('#own').replaceChildren(el('p', { role: 'alert' }, '지금은 불러오지 못했습니다. 잠시 뒤에 새로 고쳐 주세요.'))
@@ -77,11 +101,12 @@ async function load() {
       ids.length ? el('ul', { className: 'rows' }, ...rows) : el('p', {}, '아직 올린 앱이 없습니다.'),
       el('p', {}, el('a', { className: 'button', href: 'submit' }, '앱 올리기')),
     ),
+    ways(),
     el(
       'section',
       { className: 'danger' },
       el('h2', {}, '계정 지우기'),
-      el('p', {}, '이 사이트에 저장된 GitHub 번호와 아이디, 즐겨찾기, 올린 앱, 보낸 신고, 리뷰, 의견, 초대 요청을 모두 지웁니다. 정지 기록과 관리 기록은 남습니다. 되돌릴 수 없습니다. GitHub 계정은 그대로입니다.'),
+      el('p', {}, '이 사이트에 저장된 닉네임, 패스키, GitHub 연결, 즐겨찾기, 올린 앱, 보낸 신고, 리뷰, 의견, 초대 요청을 모두 지웁니다. 정지 기록과 관리 기록은 남습니다. 되돌릴 수 없습니다. 기기에 남은 패스키는 암호 앱에서 지워 주세요.'),
       twice('계정 지우기', '한 번 더 누르면 모두 지웁니다', () => send('DELETE', 'me'), () => location.assign('./')),
     ),
   )
@@ -90,6 +115,8 @@ async function load() {
 connect((state) => {
   banned = state?.me?.banned ?? null
   favorites = state?.favorites ?? []
+  github = state?.me?.github ?? null
+  linkable = state?.login === 'github'
   if (state?.me) load()
-  else $('#own').replaceChildren(el('p', {}, state?.login ? '로그인하면 즐겨찾기, 리뷰, 올린 앱을 볼 수 있습니다.' : '지금은 불러오지 못했습니다. 잠시 뒤에 새로 고쳐 주세요.'), ...(state?.login ? [loginLink('로그인', 'button')] : []))
+  else $('#own').replaceChildren(el('p', {}, state ? '로그인하면 즐겨찾기, 리뷰, 올린 앱을 볼 수 있습니다.' : '지금은 불러오지 못했습니다. 잠시 뒤에 새로 고쳐 주세요.'), ...(state ? [loginLink('로그인', 'button')] : []))
 })
