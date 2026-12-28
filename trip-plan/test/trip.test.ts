@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { act, FOLLOW, settle } from '../src/flow.ts'
 import { parsePlan } from '../src/plan.ts'
 import { deleteTrip, EMPTY, focusOf, parseState, saveTrip } from '../src/trip.ts'
-import { glassesView, itemPages, leftText } from '../src/view.ts'
+import { glassesView, hasMore, itemPages, leftText } from '../src/view.ts'
 
 const TODAY = { y: 2026, m: 12, d: 24 }
 const plan = parsePlan(`오사카 여행
@@ -43,10 +43,10 @@ test('시각이 없는 날과 여행이 끝난 뒤', () => {
 
 test('안경 화면: 남은 시간, 자세히, 다음 일정', () => {
   const v = glassesView(plan, FOLLOW, t(27, 14, 40))
-  assert.deepEqual([v.status, v.statusBright, v.next], ['1일차 12/27(일) · 20분 뒤', true, '누르면 자세히 · 다음: 18:30 저녁 식사'])
-  assert.match(v.body, /^15:00 호텔 체크인\n난바역 5번 출구\n/)
-  assert.equal(v.body.split('\n').length, 4)
-  assert.match(glassesView(plan, FOLLOW, t(27, 19)).next, /다음: 2일차 09:00 교토 이동/)
+  assert.deepEqual([v.status, v.hintBright, v.body.split('\n').at(-1)], ['1일차 12/27(일) · 20분 뒤', true, '다음: 18:30 저녁 식사'])
+  assert.match(v.body, /^15:00 호텔 체크인\n난바역 5번 출구 …\n/)
+  assert.equal(v.body.split('\n').length, 3)
+  assert.match(glassesView(plan, FOLLOW, t(27, 19)).body, /다음: 2일차 09:00 교토 이동/)
   assert.match(glassesView(plan, FOLLOW, t(27, 12)).status, /지금/)
   assert.match(glassesView(null, FOLLOW, 0).body, /붙여넣으세요/)
 })
@@ -81,4 +81,12 @@ test('끝난 마지막 일정에는 지금이라고 하지 않는다', () => {
   const p = parsePlan('12/27\n18:00~20:00 저녁 식사', TODAY)
   assert.match(glassesView(p, FOLLOW, t(27, 19)).status, /지금/)
   assert.doesNotMatch(glassesView(p, FOLLOW, t(27, 21)).status, /지금/)
+})
+test('세 줄인 일정도 눌러서 마지막 줄까지 본다', () => {
+  const p = parsePlan('12/27\n15:00 호텔 체크인\n난바역 5번 출구\n예약번호 A1234', TODAY)
+  assert.equal(itemPages(p, 0).length, 1)
+  assert.doesNotMatch(glassesView(p, FOLLOW, t(27, 9)).body, /예약번호/)
+  const open = act(FOLLOW, 'tap', 0, 1, 1, 1, hasMore(p, 0))
+  assert.match(glassesView(p, open, t(27, 9)).body, /예약번호/)
+  assert.equal(act(open, 'tap', 0, 1, 1, 2, hasMore(p, 0)).page, null)
 })

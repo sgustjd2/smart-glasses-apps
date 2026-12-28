@@ -6,11 +6,13 @@ export const SCREEN_HEIGHT = 288
 export const BOX_PADDING = 4
 export const LINE_HEIGHT = 27
 /** 한 줄에 쓰는 글의 최대 폭(px) */
-export const LINE_WIDTH = 560
-/** 채팅을 한 번에 보여 주는 줄 수 */
-export const BODY_LINES = 6
+export const LINE_WIDTH = 544
+/** 채팅을 한 번에 보여 주는 글 수. 글마다 상자를 따로 둔다 */
+export const MESSAGE_BOXES = 3
 /** 채팅 하나에 쓰는 가장 많은 줄 수 */
 export const MESSAGE_LINES = 2
+/** 상자의 왼쪽 여백 */
+export const ROW_X = 8
 export const boxHeight = (lines: number) => lines * LINE_HEIGHT + BOX_PADDING * 2
 
 /** 글자 밝기(0~4) */

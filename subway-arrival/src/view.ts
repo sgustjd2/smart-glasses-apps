@@ -4,7 +4,8 @@ import { oneLine } from './text.ts'
 
 /** 받은 도착 정보. at은 지하철 정보 서버에서 받은 때 */
 export type Board = { at: number; trains: Train[] }
-export type GlassesView = { status: string; body: string; hint: string; hintBright: boolean }
+/** hint가 있으면 제목 대신 띄운다. focus는 밝게 보일 줄(없으면 모두), paragraph는 여러 줄로 넘기는 글 */
+export type GlassesView = { status: string; body: string; hint: string; hintBright: boolean; focus?: number; paragraph?: boolean }
 
 /** 이보다 오래된 정보는 오래됐다고 밝게 알린다 */
 export const OLD_MS = 90_000
@@ -27,7 +28,7 @@ function timeText(t: Train, passed: number): string {
   return [when, t.dest, t.express ? '급행' : '', t.last ? '막차' : ''].filter(Boolean).join(' ')
 }
 
-/** 방향마다 두 줄: 어느 쪽인지, 먼저 오는 두 열차 */
+/** 방향마다 한 줄: 어느 쪽인지와 먼저 오는 두 열차 */
 export function trainLines(board: Board, line: string, now: number): string[] {
   const passed = Math.max(0, (now - board.at) / 1000)
   // 지나갔을 열차는 뺀다.
@@ -38,7 +39,7 @@ export function trainLines(board: Board, line: string, now: number): string[] {
     const shown = same.slice(0, 2)
     // 갈라지는 역에서는 열차마다 방면이 다르므로 그때는 적지 않는다.
     const toward = shown.every((t) => t.toward === shown[0].toward) ? shown[0].toward : ''
-    return [[dir, toward].filter(Boolean).join(' · '), shown.map((t) => timeText(t, passed)).join(' · ')]
+    return [`${toward || dir} · ${shown.map((t) => timeText(t, passed)).join(', ')}`]
   })
 }
 
@@ -54,10 +55,12 @@ export function glassesView({ stations, station, line, board, now, error, paused
   if (!board) return { status: oneLine(place.filter(Boolean).join(' · ')), body: error || '받는 중입니다', hint: error ? '누르면 다시 받기' : ' ', hintBright: false }
   const rows = trainLines(board, chosen, now)
   const old = now - board.at >= OLD_MS
-  const hint = error ? `${error}${old ? ` · ${clock(board.at)} 정보` : ''}`
-    : paused ? '멈춤 · 누르면 새로 고침'
-      : old ? `${clock(board.at)}에 받은 오래된 정보`
-        : stations.length > 1 || lines.length > 1 ? '밀면 다른 노선·역' : ' '
+  const reason = error || (paused ? '멈춤 · 누르면 새로' : old ? '오래된 정보' : '')
+  // 알림이 길면 역 이름을 줄인다. 노선, 시각, 알림은 남긴다.
+  const tail = [chosen, clock(board.at), reason].filter(Boolean).join(' · ')
+  let name = titleOf(stations[i])
+  while (name.length > 2 && oneLine(`${name} · ${tail}`) !== `${name} · ${tail}`) name = `${name.replace(/…$/, '').slice(0, -1)}…`
+  const hint = reason ? `${name} · ${tail}` : ' '
   return {
     status: oneLine(`${place.filter(Boolean).join(' · ')} · ${clock(board.at)} 기준`),
     // 서울 밖 일부 구간은 정보를 주지 않아, 열차가 없는 것과 구별할 수 없다.

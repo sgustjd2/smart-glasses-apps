@@ -171,8 +171,11 @@ export function createPhone(host: Host) {
     ready() {
       $('app').hidden = false
     },
-    mirror(view: string) {
-      $('now').textContent = view
+    /** bright는 제목 다음의 밝은 줄 수. 없으면 모두 밝게 */
+    mirror(view: string, bright?: number) {
+      $('now').replaceChildren(...view.split('\n').map((text, i) => Object.assign(document.createElement('div'), {
+        textContent: text, className: bright === undefined || (i >= 1 && i <= bright) ? '' : 'sub',
+      })))
     },
     saved(ok: boolean) {
       $('save-status').textContent = ok ? '저장됨' : '저장하지 못했습니다. 다시 고치면 한 번 더 저장합니다.'

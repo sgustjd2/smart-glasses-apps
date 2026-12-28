@@ -12,7 +12,7 @@
       <div id="home">
         <h1>요리 도우미</h1>
         <h2>안경 화면</h2>
-        <p id="now"></p>
+        <div id="now"><div id="now-body"></div></div>
         <button id="restart" type="button" hidden>처음부터 다시</button>
         <p id="save-status" class="error" role="status"></p>
 
@@ -29,14 +29,16 @@
 
         <p class="warning"><b>불 위의 음식은 폰이나 주방 타이머를 함께 쓰세요.</b> 소리나 진동은 없고, 폰이 잠기거나 앱을 닫으면 안경에 알림이 뜨지 않을 수 있습니다.</p>
 
-        <h2>안경 조작</h2>
-        <dl>
-          <dt>아래로 밀기</dt><dd>다음 장</dd>
-          <dt>위로 밀기</dt><dd>이전 장. 1단계에서 밀면 재료</dd>
-          <dt>누르기</dt><dd>그 단계의 타이머 켜기, 끝난 알림 닫기</dd>
-          <dt>두 번 누르기</dt><dd>종료</dd>
-        </dl>
-        <p class="note">안경 다리와 R1 반지의 조작이 같습니다. 켜진 타이머는 여기에서만 취소할 수 있습니다.</p>
+        <details>
+          <summary>조작법과 안내</summary>
+          <dl>
+            <dt>아래로 밀기</dt><dd>다음 장</dd>
+            <dt>위로 밀기</dt><dd>이전 장. 1단계에서 밀면 재료</dd>
+            <dt>누르기</dt><dd>그 단계의 타이머 켜기, 끝난 알림 닫기</dd>
+            <dt>두 번 누르기</dt><dd>종료</dd>
+          </dl>
+          <p class="note">안경 다리와 R1 반지의 조작이 같습니다. 켜진 타이머는 여기에서만 취소할 수 있습니다.</p>
+        </details>
       </div>
 
       <div id="editor" hidden>

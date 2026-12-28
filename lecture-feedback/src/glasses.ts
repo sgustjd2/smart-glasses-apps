@@ -1,28 +1,28 @@
-// 안경 화면. 상자 두 개만 쓴다. 배치가 바뀔 때만 다시 만들고, 그 밖에는 바뀐 글만 제자리에서 갱신한다.
+// 안경 화면. 상자 두 개를 띄워 놓고 쓴다. 배치가 바뀔 때만 다시 만들고, 그 밖에는 바뀐 글만 제자리에서 갱신한다.
 import {
   CreateStartUpPageContainer, type EvenAppBridge, RebuildPageContainer, StartUpPageCreateResult,
   TextContainerProperty, TextContainerUpgrade,
 } from '@evenrealities/even_hub_sdk'
-import { BOX_PADDING, boxHeight, BRIGHT, DIM, QUESTION_LINES, SCREEN_HEIGHT, SCREEN_WIDTH } from './device.ts'
+import { BOX_PADDING, boxHeight, BRIGHT, DIM, QUESTION_LINES, ROW_PITCH, ROW_X, SCREEN_HEIGHT, SCREEN_WIDTH } from './device.ts'
 import type { GlassesView } from './view.ts'
 
 const MAIN = { containerID: 1, containerName: 'main' }
 const SUB = { containerID: 2, containerName: 'sub' }
-const GAP = 8
-const BOTTOM = SCREEN_HEIGHT - 4
 const ONE = boxHeight(1)
 const FOUR = boxHeight(QUESTION_LINES)
+/** 맨 아랫줄의 위치. 그 위로 줄 간격만큼 올려 쌓는다 */
+const LAST = SCREEN_HEIGHT - ONE - 27
 
 const PLACES = {
-  home: { main: { y: BOTTOM - ONE - GAP - ONE, height: ONE }, subY: BOTTOM - ONE },
-  question: { main: { y: BOTTOM - FOUR, height: FOUR }, subY: BOTTOM - FOUR - GAP - ONE },
+  home: { main: { y: LAST - ROW_PITCH, height: ONE }, subY: LAST },
+  question: { main: { y: LAST - ROW_PITCH * 2, height: FOUR }, subY: LAST - ROW_PITCH * 3 },
 }
 
 const subColor = (v: GlassesView) => (v.subBright ? BRIGHT : DIM)
 
 function pageOf(v: GlassesView) {
   const place = PLACES[v.layout]
-  const box = { xPosition: 0, width: SCREEN_WIDTH, paddingLength: BOX_PADDING }
+  const box = { xPosition: ROW_X, width: SCREEN_WIDTH - ROW_X * 2, paddingLength: BOX_PADDING }
   return {
     containerTotalNum: 2,
     textObject: [

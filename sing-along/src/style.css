@@ -58,3 +58,9 @@ dd { margin: 0; }
 #timer-now { color: var(--muted); }
 #timer-next { font-size: 20px; font-weight: 600; }
 #beat { min-height: 120px; user-select: none; -webkit-user-select: none; }
+
+/* 읽기 쉽게: 핵심 줄만 굵게, 줄 사이를 띄우고, 긴 설명은 접는다 */
+h2 { margin-top: 32px; }
+details { margin-top: 32px; }
+summary { min-height: 44px; line-height: 44px; color: var(--muted); cursor: pointer; }
+details p { margin-top: 8px; }

@@ -8,7 +8,8 @@ import { ADD_ID, type Voice } from './voice.ts'
 /** 고르지 않은 줄을 '> '만큼 들여 글머리를 맞춘다 */
 const INDENT = ' '.repeat(Math.round(getTextWidth('> ') / getTextWidth(' ')))
 
-export type GlassesView = { status: string; body: string; hint: string; hintBright: boolean }
+/** hint가 있으면 제목 대신 띄운다. focus는 밝게 보일 줄(없으면 모두), paragraph는 여러 줄로 넘기는 글 */
+export type GlassesView = { status: string; body: string; hint: string; hintBright: boolean; focus?: number; paragraph?: boolean }
 
 /** 고른 것은 번호가 아니라 id로 기억한다. 새로 받은 목록에서 순서가 바뀌어도 다른 것을 완료하지 않는다 */
 export type State = { tasks: Task[] | null; id: string | null; confirming: boolean; error: string }
@@ -46,19 +47,22 @@ export function press(s: State): { state: State; complete?: string; listen?: tru
 }
 
 export function glassesView(s: State, now: number, voice: Voice = null): GlassesView {
-  const view = (status: string, body: string[], hint: string, hintBright = false) =>
-    ({ status: oneLine(status), body: body.join('\n'), hint: oneLine(hint) || ' ', hintBright })
-  if (voice?.phase === 'listen') return view('말로 적기', ['듣고 있습니다', '할 일을 말하세요'], '누르면 끝 · 밀면 취소', true)
-  if (voice?.phase === 'hear') return view('말로 적기', ['받아 적는 중입니다'], '밀면 취소')
-  if (voice?.phase === 'confirm') return view('이대로 적을까요?', [fitsBody(voice.text).text], '누르면 저장 · 밀면 취소', true)
-  if (voice?.phase === 'save') return view('말로 적기', ['저장하는 중입니다'], ' ')
-  if (voice?.phase === 'note') return view('말로 적기', [oneLine(voice.text)], '누르면 목록', true)
-  if (!s.tasks) return view('미리 알림', [oneLine(s.error || '목록을 받는 중입니다')], s.error ? '누르면 다시 받기' : ' ')
-  if (!s.tasks.length) return view('미리 알림', ['남은 할 일이 없습니다', '> + 말로 적기'], s.error || '누르면 말로 적기', !!s.error)
+  const view = (status: string, body: string[], more: { hint?: string; bright?: boolean; focus?: number; paragraph?: boolean } = {}): GlassesView =>
+    ({ status: oneLine(status), body: body.join('\n'), hint: oneLine(more.hint ?? '') || ' ', hintBright: !!more.bright, focus: more.focus, paragraph: more.paragraph })
+  if (voice?.phase === 'listen') return view('말로 적기', ['듣고 있습니다', '할 일을 말하세요', '누르면 끝 · 밀면 취소'], { bright: true, focus: 0 })
+  if (voice?.phase === 'hear') return view('말로 적기', ['받아 적는 중입니다'])
+  if (voice?.phase === 'confirm') return view('누르면 저장 · 밀면 취소', [fitsBody(voice.text).text], { bright: true, paragraph: true })
+  if (voice?.phase === 'save') return view('말로 적기', ['저장하는 중입니다'])
+  if (voice?.phase === 'note') return view('말로 적기', [oneLine(voice.text), '누르면 목록'], { bright: true, focus: 0 })
+  if (!s.tasks) return view('미리 알림', s.error ? [s.error, '누르면 다시 받기'] : ['목록을 받는 중입니다'], { focus: 0 })
+  if (!s.tasks.length) return view('미리 알림', ['남은 할 일이 없습니다', '> + 말로 적기'], { hint: s.error, bright: !!s.error, focus: 1 })
   const i = indexOf(s)
   const task = s.tasks[i]
-  if (s.confirming && task) return view('완료할까요?', [oneLine(task.title), oneLine([task.list, dueText(task.due, now)].filter(Boolean).join(' · '))], '누르면 완료 · 밀면 취소', true)
-  const rows = [...s.tasks.map((t) => [dueText(t.due, now), t.title].filter(Boolean).join(' ')), '+ 말로 적기']
+  if (s.confirming && task) {
+    const meta = [task.list, dueText(task.due, now)].filter(Boolean).join(' · ')
+    return view('완료할까요?', [oneLine(task.title), ...(meta ? [oneLine(meta)] : []), '누르면 완료 · 밀면 취소'], { bright: true, focus: 0 })
+  }
+  const rows = [...s.tasks.map((t) => [t.title, dueText(t.due, now)].filter(Boolean).join(' · ')), '+ 말로 적기']
   const first = Math.min(Math.max(0, i - 1), Math.max(0, rows.length - BODY_LINES))
   const lines = rows.slice(first, first + BODY_LINES).map((text, n) => {
     // 다듬으면 앞 빈칸이 없어지므로 표시를 붙여 자른 뒤 빈칸으로 바꾼다.
@@ -66,5 +70,5 @@ export function glassesView(s: State, now: number, voice: Voice = null): Glasses
     return first + n === i ? line : INDENT + line.slice(2)
   })
   const title = task ? `할 일 ${i + 1}/${s.tasks.length}` : `할 일 ${s.tasks.length}개`
-  return view(title, lines, s.error || (task ? '밀면 이동 · 누르면 완료' : '밀면 이동 · 누르면 말로 적기'), !!s.error)
+  return view(title, lines, { hint: s.error, bright: !!s.error, focus: i - first })
 }

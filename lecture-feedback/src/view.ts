@@ -13,7 +13,7 @@ export type Board = {
   questions: HostQuestion[]
 }
 
-/** main은 항상 밝다. question 배치에서는 sub가 위, main이 아래 네 줄이다 */
+/** main은 항상 밝다. question 배치에서는 sub가 위, main이 그 아래 네 줄까지다 */
 export type GlassesView = { layout: 'home' | 'question'; main: string; sub: string; subBright: boolean }
 
 const EMOJI = /[\p{Extended_Pictographic}\p{Regional_Indicator}]/gu

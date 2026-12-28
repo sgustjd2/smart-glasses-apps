@@ -195,12 +195,12 @@ test('설정한 다른 서버에 묻고, 기다리라는 답이면 결과를 다
 test('안경 글은 길이 제한을 지키고 장을 넘긴다', () => {
   assert.equal([...spoken('**가**'.repeat(500))].length, 350)
   const pages = pagesOf('스마트 안경에서 읽는 긴 답입니다. '.repeat(60))
-  assert.ok(pages.length > 1 && pages.every((p) => Buffer.byteLength(p) <= 999 && p.split('\n').length <= 6))
+  assert.ok(pages.length > 1 && pages.every((p) => Buffer.byteLength(p) <= 999 && p.split('\n').length <= 4))
   const job = { id: 'a', agent: 'x', from: 'X', question: 'q', state: 'done' as const, answer: '긴 답 '.repeat(400), at: 0, endedAt: 1 }
   const board: Board = { agents: [], voice: true, missing: [], jobs: [job, { ...job, id: 'b' }] }
   const next = move(board, LATEST, 'next')
   assert.deepEqual(next, { id: 'a', page: 1 })
-  assert.match(glassesView(board, next, false).hint, /^2\//)
+  assert.match(glassesView(board, next, false).status, /^2\//)
   assert.equal(move(board, next, 'tap').id, 'b')
   assert.deepEqual(move(board, { id: 'b', page: 0 }, 'tap'), LATEST)
   const newer: Board = { agents: [], voice: true, missing: [], jobs: [{ ...job, id: 'c' }, ...board.jobs] }

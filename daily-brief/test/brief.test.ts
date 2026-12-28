@@ -49,7 +49,7 @@ test('화면: 모두 없어도 비지 않고, 이전 내용은 알린다', () =>
   assert.equal(glassesView(off, NOW, false).body, "'다음 일정' 앱에 캘린더를 연결하면\n일정이 나옵니다")
   assert.match(glassesView(emptyBrief(), NOW, false).body, /확인 중/)
   const stale = glassesView({ ...off, tasks: { value: [task('우유', null)], at: NOW, error: 'offline' }, jobs: {}, events: {} }, NOW, false)
-  assert.equal(stale.hint, '일부는 이전 내용입니다')
+  assert.match(stale.hint, /^일부는 이전 내용 · \d\d:\d\d 기준$/)
   assert.equal(stale.hintBright, true)
   assert.equal(glassesView({ ...off, weather: { value: { temp: 3.4, wet: true, snow: false, hours: [] }, at: NOW } }, NOW, false).status, '12/29 (화) · 3도 · 지금 비가 옵니다')
   assert.equal(glassesView({ ...off, weather: { error: 'location' } }, NOW, false).status, '12/29 (화) · 위치 못 받음')

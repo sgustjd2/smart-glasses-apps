@@ -6,9 +6,14 @@ export const SCREEN_HEIGHT = 288
 export const BOX_PADDING = 4
 export const LINE_HEIGHT = 27
 /** 한 줄에 쓰는 글의 최대 폭(px) */
-export const LINE_WIDTH = 560
-/** 안건 두 줄과 남은 시간. 요약도 네 줄씩 보여 준다 */
-export const BODY_LINES = 4
+export const LINE_WIDTH = 544
+/** 제목 아래 본문 줄 수 */
+export const BODY_LINES = 3
+/** 요약은 한 상자에서 이 줄 수씩 넘겨 본다 */
+export const SUMMARY_LINES = BODY_LINES + 1
+/** 줄마다 상자를 따로 둔다. 상자의 왼쪽 여백과 줄 간격(px) */
+export const ROW_X = 8
+export const ROW_PITCH = 46
 export const boxHeight = (lines: number) => lines * LINE_HEIGHT + BOX_PADDING * 2
 
 /** 글자 밝기(0~4) */

@@ -78,7 +78,7 @@ test('누르면 챙기고 다음으로, 건너뛴 것은 다시 나온다', () =
   const g = glasses('우유\n계란\n대파')
   assert.equal(g.go('next', 0).body, '□ 계란')
   const v = g.go('tap', 1000)
-  assert.deepEqual([v.status, v.before, v.body, v.next], ['1/3 · 장보기', '■ 계란', '□ 대파', '□ 우유'])
+  assert.deepEqual([v.status, v.body, v.next], ['1/3 · 장보기', '□ 대파', '□ 우유'])
   assert.equal(g.go('tap', 2000).body, '□ 우유')
   assert.equal(g.go('tap', 3000).body, '모두 챙겼습니다')
   assert.equal(g.go('next', 4000).body, '모두 챙겼습니다')
@@ -88,7 +88,7 @@ test('누르면 챙기고 다음으로, 건너뛴 것은 다시 나온다', () =
 test('잘못 누르면 위로 밀어 되돌린다', () => {
   const g = glasses('우유\n계란\n대파')
   g.go('tap', 0)
-  assert.deepEqual([g.go('prev', 1000).body, g.go('prev', 2000).hint], ['■ 우유', '누르면 되돌리기'])
+  assert.deepEqual([g.go('prev', 1000).body, g.go('prev', 2000).next], ['■ 우유', '누르면 되돌리기\n□ 계란'])
   assert.equal(g.go('tap', 3000).body, '□ 우유')
   assert.deepEqual(g.done(), [])
 })

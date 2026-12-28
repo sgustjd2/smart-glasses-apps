@@ -24,6 +24,14 @@ const EXAMPLE = `[1층]
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
 const setText = (id: string, text: string) => { if ($(id).textContent !== text) $(id).textContent = text }
+/** 한 줄씩 그린다. 줄마다 [글, 모양]이다. 내용이 같으면 다시 그리지 않는다 */
+function setLines(id: string, lines: [string, string][]) {
+  const el = $(id)
+  const key = JSON.stringify(lines)
+  if (el.dataset.key === key) return
+  el.dataset.key = key
+  el.replaceChildren(...lines.map(([text, className]) => Object.assign(document.createElement('div'), { textContent: text, className })))
+}
 const nameOf = (x: Exhibit) => `${x.no}. ${x.title}`
 
 export function createPhone(host: Host) {
@@ -173,7 +181,7 @@ export function createPhone(host: Host) {
 
   return {
     render(s: AppState, list: Exhibit[], view: GlassesView) {
-      setText('now', [view.status, view.body, view.hint].join('\n').trim())
+      setLines('now', [[view.status, 'sub'], [view.title, 'main'], [view.body, ''], [view.hint.trim(), 'sub']])
       const key = JSON.stringify([s.text, s.points, s.index])
       if (key === shown) return
       shown = key

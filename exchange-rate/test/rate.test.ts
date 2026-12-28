@@ -24,12 +24,12 @@ test('시간대로 고르고, 고른 것이 먼저이며, 한국에서는 달러
   assert.equal(chosen('', 'Asia/Seoul').code, 'USD')
 })
 
-test('안경 글은 네 줄이고 밀면 큰 금액', () => {
+test('안경 글은 세 줄이고 밀면 큰 금액', () => {
   const base = { currency: chosen('JPY', ''), rates: { at: new Date(2026, 11, 28).getTime(), won: { JPY: 8.242 } }, now: new Date(2026, 11, 28, 12).getTime(), error: '' }
   const first = glassesView({ ...base, page: 0 })
-  assert.equal(first.status, '일본 엔 · 12/28 환율')
-  assert.equal(first.body, '100엔 = 824원\n500엔 = 4,121원\n1,000엔 = 8,242원\n5,000엔 = 41,210원')
-  assert.equal(glassesView({ ...base, page: move(0) }).body.split('\n')[0], '10,000엔 = 82,420원')
+  assert.equal(first.status, '일본 엔 · 12/28 환율 · 1/3')
+  assert.equal(first.body, '100엔 = 824원\n500엔 = 4,121원\n1,000엔 = 8,242원')
+  assert.equal(glassesView({ ...base, page: move(0) }).body.split('\n')[0], '5,000엔 = 41,210원')
   assert.equal(glassesView({ ...base, currency: chosen('THB', ''), page: 0 }).body, '이 통화의 환율이 없습니다')
   assert.ok(glassesView({ ...base, now: base.now + 4 * 86_400_000, page: 0 }).hintBright)
 })

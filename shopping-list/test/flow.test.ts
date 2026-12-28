@@ -64,14 +64,14 @@ test('듣기를 그만둔 뒤 늦게 온 결과는 버린다', () => {
   assert.equal(s.f.phase.at, 'list')
 })
 
-test('목록은 네 개씩 최근 것부터 보이고, 끝에서 멈춘다', () => {
+test('목록은 세 개씩 최근 것부터 보이고, 끝에서 멈춘다', () => {
   const s = shop()
   let cart = EMPTY
   for (let i = 1; i <= 5; i++) cart = addItem(cart, { name: `상품${i}`, price: 1000, count: 2 })
   s.f = { ...s.f, cart }
   assert.match(glassesView(s.f, false).body, /^상품5 1,000원 x 2 = 2,000원\n/)
   s.do('next'); s.do('next')
-  assert.match(glassesView(s.f, false).body, /^상품1 /)
+  assert.match(glassesView(s.f, false).body, /^상품2 [^\n]*\n상품1 /)
   assert.match(glassesView(s.f, false).status, /합계 10,000원 · 5가지/)
 })
 

@@ -6,9 +6,12 @@ export const SCREEN_HEIGHT = 288
 export const BOX_PADDING = 4
 export const LINE_HEIGHT = 27
 /** 한 줄에 쓰는 글의 최대 폭(px) */
-export const LINE_WIDTH = 560
+export const LINE_WIDTH = 544
 /** 본문을 한 번에 보여 주는 줄 수 */
-export const BODY_LINES = 4
+export const BODY_LINES = 3
+/** 줄마다 상자를 따로 둔다. 상자의 왼쪽 여백과 줄 간격(px) */
+export const ROW_X = 8
+export const ROW_PITCH = 46
 export const boxHeight = (lines: number) => lines * LINE_HEIGHT + BOX_PADDING * 2
 
 /** 글자 밝기(0~4) */

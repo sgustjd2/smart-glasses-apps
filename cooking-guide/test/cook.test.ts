@@ -28,14 +28,12 @@ function kitchen(now = 1_000_000) {
 
 test('재료에서 시작해 밀 때마다 한 장씩 가고, 끝에서는 멈춘다', () => {
   const k = kitchen()
-  assert.deepEqual(k.view(), { status: '재료', statusBright: false, body: '양파 1개', next: '다음: 양파를 4분 볶고 1분 뜸 들인다' })
+  assert.deepEqual(k.view(), { status: '재료', hintBright: false, body: '양파 1개', hint: ' ' })
   k.do('prev')
-  assert.equal(k.do('next').status, '1/3')
-  assert.equal(k.view().next, '누르면 4분 타이머 · 다음: 고기를 넣고 10~15분 익힌다')
+  assert.equal(k.do('next').status, '1/3 · 누르면 4분 타이머')
   k.do('next'); k.do('next'); k.do('next')
-  assert.deepEqual([k.view().status, k.view().next], ['3/3', '마지막 단계'])
-  assert.equal(k.do('prev').status, '2/3')
-  assert.match(k.view().next, /^누르면 10분 타이머 \(10분~15분\)/)
+  assert.equal(k.view().status, '3/3')
+  assert.equal(k.do('prev').status, '2/3 · 누르면 10분 타이머')
 })
 
 test('타이머 여러 개: 순서대로 켜고, 도는 타이머는 눌러도 그대로다', () => {
@@ -44,32 +42,31 @@ test('타이머 여러 개: 순서대로 켜고, 도는 타이머는 눌러도 �
   assert.equal(k.state.timers.length, 0, '재료에는 타이머가 없다')
   k.do('next'); k.do('tap')
   const { endAt } = k.state.timers[0]
-  assert.equal(k.view().status, '1/3 · 4분 남음')
+  assert.equal(k.view().status, '1/3 · 4분 남음 · 누르면 1분 타이머')
   k.do('tap')
   const before = k.state
   k.do('tap')
   assert.equal(k.state, before, '모두 켜져 있으면 아무 일도 없다')
   assert.equal(k.state.timers[0].endAt, endAt)
   k.do('next')
-  assert.match(k.view().status, /^2\/3 · 1단계 1분( 안)? 남음 · 외 1개$/)
+  assert.match(k.view().status, /^2\/3 · 1단계 1분( 안)? 남음 · 외 1개 · 누르면 10분 타이머$/)
 })
 
 test('알림: 어느 단계에서든 뜨고, 닫으면 보던 단계로 돌아온다', () => {
   const k = kitchen()
   k.do('next'); k.do('tap'); k.do('next')
   k.wait(4 * MIN)
-  assert.deepEqual([k.view().status, k.view().statusBright], ['타이머 끝', true])
-  assert.match(k.view().body, /^1단계 4분 타이머가 끝났습니다\n방금/)
+  assert.deepEqual([k.view().status, k.view().hintBright], ['1단계 4분 타이머 끝', true])
+  assert.match(k.view().body, /^양파를 4분 볶고 1분 뜸 들인다\n방금 끝났습니다\n누르면 닫힙니다$/)
   k.do('tap')
-  assert.equal(k.view().status, '2/3')
+  assert.match(k.view().status, /^2\/3/)
   assert.equal(activeTimers(k.state).length, 0, '알림을 닫는 누르기는 새 타이머를 켜지 않는다')
   k.do('prev')
-  assert.match(k.view().next, /^누르면 1분 타이머/)
+  assert.match(k.view().status, /누르면 1분 타이머$/)
   k.do('tap'); k.wait(3 * MIN)
   assert.match(k.view().body, /2분 지났습니다/)
   k.do('next')
-  assert.equal(k.view().status, '1/3', '알림을 닫는 밀기는 장을 넘기지 않는다')
-  assert.match(k.view().next, /^누르면 4분 다시/)
+  assert.equal(k.view().status, '1/3 · 누르면 4분 다시', '알림을 닫는 밀기는 장을 넘기지 않는다')
   k.do('tap')
   assert.deepEqual(k.state.timers.map((t) => [t.order, t.seen]), [[0, false]])
 })
@@ -79,11 +76,11 @@ test('뜨자마자 온 조작은 알림을 닫지 않고, 한 번에 하나만 �
   k.do('next'); k.do('tap'); k.do('tap')
   k.wait(MIN - 5000 + 5000 - 200)
   k.do('tap', 400)
-  assert.equal(k.view().status, '타이머 끝')
+  assert.match(k.view().status, /타이머 끝$/)
   k.wait(4 * MIN)
-  assert.equal(k.view().status, '타이머 끝 · 모두 2개')
+  assert.match(k.view().status, /타이머 끝 · 모두 2개$/)
   k.do('tap'); k.do('tap', 300)
-  assert.equal(k.view().status, '타이머 끝')
+  assert.match(k.view().status, /타이머 끝$/)
 })
 
 test('두 번 누르기: 앞에 온 한 번 누르기로 켜진 타이머를 되돌린다', () => {
@@ -120,14 +117,14 @@ test('레시피 저장과 삭제', () => {
   assert.match(glassesView(emptyState(), null, [], 0).body, /붙여넣으세요/)
 })
 
-test('긴 단계는 네 줄 안에서 나누고 글을 빠뜨리지 않는다', () => {
+test('긴 단계는 세 줄 안에서 나누고 글을 빠뜨리지 않는다', () => {
   const long = '양파와 대파를 함께 넣고 천천히 저어 가며 볶는다. '.repeat(20)
   const r = parseRecipe(`1. ${long}\n2. 끝`)
   const all = cardsOf(r).filter((c) => c.step === 1)
   assert.ok(all.length > 1)
   for (const c of all) assert.ok(measureTextWrap(c.body, LINE_WIDTH).lineCount <= BODY_LINES)
   assert.equal(all.map((c) => c.body).join('').replace(/\s/g, ''), long.replace(/\s/g, ''))
-  assert.equal(glassesView({ ...emptyState(), card: 0 }, r, cardsOf(r), 0).next, '아래로 밀면 이어집니다')
+  assert.match(glassesView({ ...emptyState(), card: 0 }, r, cardsOf(r), 0).status, /^1\/2 \(1\/\d+장\)/)
 })
 
 test('분량과 온도의 특수 문자가 안경에서 깨지지 않는다', () => {

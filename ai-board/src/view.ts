@@ -7,7 +7,8 @@ import { oneLine } from './text.ts'
 /** 고르지 않은 줄을 '> '만큼 들여 글머리를 맞춘다 */
 const INDENT = ' '.repeat(Math.round(getTextWidth('> ') / getTextWidth(' ')))
 
-export type GlassesView = { status: string; body: string; hint: string; hintBright: boolean }
+/** hint가 있으면 제목 대신 띄운다. focus는 밝게 보일 줄(없으면 모두), paragraph는 여러 줄로 넘기는 글 */
+export type GlassesView = { status: string; body: string; hint: string; hintBright: boolean; focus?: number; paragraph?: boolean }
 
 /** id가 없으면 맨 위를 따라간다 */
 export type Board = { jobs: Job[] | null; id: string | null; detail: boolean; error: string; at: number }
@@ -40,22 +41,24 @@ export function move(b: Board, step: number): Board {
 export const press = (b: Board): Board => (b.jobs?.length ? { ...b, id: b.jobs[indexOf(b)].id, detail: !b.detail } : b)
 
 export function glassesView(b: Board, now: number): GlassesView {
-  const view = (status: string, body: string[], hint: string, hintBright = false) =>
-    ({ status: oneLine(status), body: body.join('\n'), hint: oneLine(hint) || ' ', hintBright })
-  if (!b.jobs) return view('AI 작업', [oneLine(b.error || '상태를 받는 중입니다')], b.error ? '누르면 다시 받기' : ' ')
+  const view = (status: string, body: string[], hint: string, hintBright = false, focus = 0): GlassesView =>
+    ({ status: oneLine(status), body: body.join('\n'), hint: oneLine(hint) || ' ', hintBright, focus })
+  if (!b.jobs) return view('AI 작업', [b.error || '상태를 받는 중입니다'], b.error ? '누르면 다시 받기' : ' ')
   if (!b.jobs.length) return view('AI 작업', ['켜 둔 작업이 없습니다'], b.error || ' ', !!b.error)
   const i = indexOf(b)
   const job = b.jobs[i]
   const waiting = b.jobs.filter((j) => j.state === 'waiting').length
   const stale = isStale(b, now)
-  const warning = b.error || (stale ? '예전 상태 · 누르면 새로' : '')
+  const reason = b.error || (stale ? '예전 상태 · 누르면 새로' : '')
   // 화면이 멈추면 '예전 상태'를 스스로 띄울 수 없어, 받은 시각을 늘 적는다.
   const d = new Date(b.at)
   const at = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+  // 알림이 제목 자리를 차지해도 받은 시각은 남긴다.
+  const warning = reason && `${at} · ${reason}`
   const title = `AI 작업 ${i + 1}/${b.jobs.length}${waiting ? ` · 답 필요 ${waiting}` : ''} · ${at} 기준`
   if (b.detail) {
     const state = [job.state === 'waiting' ? job.reason : LABEL[job.state], ago(job.since, now)].filter(Boolean).join(' · ')
-    return view(title, [job.name, job.folder, state].map(oneLine), warning || '누르면 목록', !!warning)
+    return view(title, [job.name, job.folder, state].map(oneLine), warning || ' ', !!warning)
   }
   const first = Math.min(Math.max(0, i - 1), Math.max(0, b.jobs.length - BODY_LINES))
   const lines = b.jobs.slice(first, first + BODY_LINES).map((j) => {
@@ -63,5 +66,5 @@ export function glassesView(b: Board, now: number): GlassesView {
     const line = oneLine(`> ${LABEL[j.state]} · ${j.name}`)
     return j.id === job.id ? line : INDENT + line.slice(2)
   })
-  return view(title, lines, warning || '밀면 이동 · 누르면 자세히', !!warning)
+  return view(title, lines, warning || ' ', !!warning, i - first)
 }

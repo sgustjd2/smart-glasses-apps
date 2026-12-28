@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { createApp } from '../local/server.ts'
 import { createYoutube, readMessage } from '../local/youtube.ts'
 import { EMPTY, type Log, merge, type Message, move, readWho, reveal, unread, visible } from '../src/chat.ts'
-import { BODY_LINES } from '../src/device.ts'
+import { MESSAGE_BOXES, MESSAGE_LINES } from '../src/device.ts'
 import { glassesView } from '../src/view.ts'
 
 const msgs = (from: number, count: number, text = '안녕'): Message[] => Array.from({ length: count }, (_, i) => ({ seq: from + i, name: '가', text: `${text}${from + i}` }))
@@ -56,17 +56,19 @@ test('밀면 지난 글로 가고, 멈춘 동안 온 글을 센다', () => {
   assert.equal(move(merge(EMPTY, { id: 'a', messages: msgs(1, 3) }), 'prev', 3).end, null)
   assert.equal(move(EMPTY, 'tap', 0), EMPTY)
 })
-test('안경 글은 여섯 줄을 넘지 않고, 긴 글은 두 줄에서 줄인다', () => {
+test('안경 글은 상자 세 개에 하나씩 넣고, 긴 글은 두 줄에서 줄인다', () => {
   const log = merge(EMPTY, { id: 'a', messages: [...msgs(1, 9), { seq: 10, name: '나', text: '긴 글 '.repeat(60) }, { seq: 11, name: '다', text: '고마워요', paid: '₩5,000' }] })
   const v = glassesView('@a', log, 'live', '방송')
-  const lines = v.body.split('\n')
-  assert.equal(lines.length, BODY_LINES)
-  assert.equal(lines.at(-1), '★ 다 ₩5,000: 고마워요')
-  assert.match(lines.at(-2)!, /…$/)
-  assert.equal(v.count, 5)
-  assert.match(glassesView('@a', move(log, 'prev', v.count), 'live', '방송').hint, /멈춤 · 새 글 5개/)
-  assert.match(glassesView('', EMPTY, null, '').body, /채널을/)
-  assert.match(glassesView('@a', EMPTY, 'waiting', '').body, /기다리는/)
+  assert.equal(v.boxes.length, MESSAGE_BOXES)
+  assert.ok(v.boxes.every((box) => box.split('\n').length <= MESSAGE_LINES))
+  assert.equal(v.boxes.at(-1), '★ 다 ₩5,000: 고마워요')
+  assert.match(v.boxes.at(-2)!, /…$/)
+  assert.equal(v.count, 3)
+  assert.match(glassesView('@a', move(log, 'prev', v.count), 'live', '방송').hint, /멈춤 · 새 글 3개/)
+  // 글이 적으면 아래부터 채운다
+  assert.deepEqual(glassesView('@a', merge(EMPTY, { id: 'a', messages: msgs(1, 1) }), 'live', '방송').boxes, [' ', ' ', '가: 안녕1'])
+  assert.match(glassesView('', EMPTY, null, '').boxes[0], /채널을/)
+  assert.match(glassesView('@a', EMPTY, 'waiting', '').boxes[0], /기다리는/)
   assert.equal(glassesView('@a', log, 'offline', '방송').hintBright, true)
 })
 /** 가짜 유튜브 */

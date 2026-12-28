@@ -43,8 +43,8 @@ test('조작: 인원과 단위를 바꾸고, 종료하는 두 번 누르기는 �
   assert.equal(withPeople(b, 500).people, 99)
 })
 test('안경 글과 보낼 글', () => {
-  assert.equal(glassesView(bill(84000, 5)).body, '한 사람 16,800원\n모두 같은 금액')
-  assert.equal(glassesView(bill(100000, 3)).body, '한 사람 33,300원\n계산한 사람 33,400원')
+  assert.equal(glassesView(bill(84000, 5)).body, '5명 · 한 사람 16,800원\n모두 같은 금액')
+  assert.equal(glassesView(bill(100000, 3)).body, '3명 · 한 사람 33,300원\n계산한 사람 33,400원')
   assert.match(glassesView(bill(500, 5, 1000)).body, /너무 큽니다/)
   assert.match(glassesView(EMPTY).body, /금액이 들어옵니다/)
   assert.equal(message(bill(100000, 3)), '총 100,000원, 3명\n한 사람 33,300원씩 보내 주세요.')
@@ -69,7 +69,7 @@ test('새 결제는 저절로 채우고, 계산하는 중이면 덮지 않는다
   const busy = { ...b, people: 5, touchedAt: NOW + MIN }
   const two = [pay(9000, NOW + 2 * MIN), pay(84000, NOW)]
   assert.equal(autoFill(busy, two, NOW + 2 * MIN), busy)
-  assert.match(glassesView(busy, newPayment(busy, two, NOW + 2 * MIN)).hint, /새 결제 9,000원/)
+  assert.match(glassesView(busy, newPayment(busy, two, NOW + 2 * MIN)).body.split('\n')[2], /새 결제 9,000원/)
   assert.deepEqual([autoFill(busy, two, NOW + 40 * MIN).total, autoFill(busy, two, NOW + 40 * MIN).people], [9000, 5])
   // 옛 결제를 골랐으면 그 뒤의 것이 다시 덮지 않는다.
   const chosen = fromPayment(busy, two[1], two[0].at)

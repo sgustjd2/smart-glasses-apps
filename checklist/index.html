@@ -37,14 +37,16 @@
         <ul id="lists"></ul>
         <button id="new" class="primary" type="button">새 목록 만들기</button>
 
-        <h2>안경 조작</h2>
-        <dl>
-          <dt>누르기</dt><dd>챙김으로 표시하고 다음으로</dd>
-          <dt>아래로 밀기</dt><dd>건너뛰고 다음 것 보기</dd>
-          <dt>위로 밀기</dt><dd>앞의 것 보기. 챙긴 것은 누르면 되돌리기</dd>
-          <dt>두 번 누르기</dt><dd>종료</dd>
-        </dl>
-        <p class="note">안경 다리와 R1 반지의 조작이 같습니다. 건너뛴 것은 마지막에 다시 나옵니다.</p>
+        <details>
+          <summary>조작법과 안내</summary>
+          <dl>
+            <dt>누르기</dt><dd>챙김으로 표시하고 다음으로</dd>
+            <dt>아래로 밀기</dt><dd>건너뛰고 다음 것 보기</dd>
+            <dt>위로 밀기</dt><dd>앞의 것 보기. 챙긴 것은 누르면 되돌리기</dd>
+            <dt>두 번 누르기</dt><dd>종료</dd>
+          </dl>
+          <p class="note">안경 다리와 R1 반지의 조작이 같습니다. 건너뛴 것은 마지막에 다시 나옵니다.</p>
+        </details>
       </div>
 
       <div id="editor" hidden>
@@ -56,8 +58,13 @@
         <label for="name">목록 이름</label>
         <input id="name" maxlength="40" autocomplete="off" />
         <label for="text">챙길 것</label>
-        <p class="note">한 줄에 하나씩 적거나 쉼표로 나눕니다. 메모나 카톡의 목록을 붙여넣어도 됩니다. [옷]처럼 적으면 묶음 이름이 됩니다. '우유 3200원', '라면 900원 5개'처럼 가격을 적으면 합계를 냅니다.</p>
+        <p class="note">한 줄에 하나씩 적거나 쉼표로 나눕니다.</p>
         <textarea id="text" rows="12" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+        <details>
+          <summary>묶음과 가격 적는 법</summary>
+          <p class="note">메모나 카톡의 목록을 붙여넣어도 됩니다. [옷]처럼 적으면 묶음 이름이 됩니다.</p>
+          <p class="note">'우유 3200원', '라면 900원 5개'처럼 가격을 적으면 합계를 냅니다.</p>
+        </details>
         <label for="budget">예산 (없으면 비워 두세요)</label>
         <input id="budget" inputmode="numeric" autocomplete="off" placeholder="50000" />
         <p id="editor-status" class="note" role="status"></p>

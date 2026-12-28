@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { getTextWidth } from '@evenrealities/pretext'
 import { BODY_LINES } from '../src/device.ts'
 import { edges, fit, pack, unpack } from '../src/plan.ts'
 import { type AppState, EMPTY, parseState, parseTour, setText } from '../src/tour.ts'
@@ -36,23 +37,29 @@ test('약도에는 같은 층만 나오고, 다음이 다른 층이면 잇지 �
   assert.deepEqual([mapOf(s, list, 1)!.next, mapOf(s, list, 1)!.others.length], [null, 1])
   assert.equal(mapOf(state(), list, 0), undefined)
 })
-test('본문은 다섯 줄을 넘지 않고 제목은 장마다 남는다', () => {
+test('설명은 세 줄씩 나누고 전시 이름은 장마다 남는다', () => {
   const long = `1. 달항아리\n${'둥근 항아리입니다. '.repeat(30)}\n2. 청자`
   const items = parseTour(long)
   const s = { ...EMPTY, text: long, points: { [items[0].key]: { x: 0.5, y: 0.5 } } }
   for (const useMap of [true, false]) {
     const first = glassesView(s, items, 0, useMap)
     assert.equal(!!first.map, useMap)
+    let all = ''
     for (let p = 0; p < first.pages; p++) {
-      const lines = glassesView(s, items, p, useMap).body.split('\n')
-      assert.ok(lines.length <= BODY_LINES)
-      assert.equal(lines[0], '1. 달항아리')
+      const v = glassesView(s, items, p, useMap)
+      assert.ok(v.body.split('\n').length <= BODY_LINES)
+      assert.equal(v.title, '1. 달항아리')
+      assert.ok(v.body.split('\n').every((line) => getTextWidth(line) <= 544))
+      all += `${v.body} `
     }
+    // 장을 모두 넘기면 설명이 빠짐없이 나온다
+    assert.equal(all.replace(/\s/g, ''), items[0].text.replace(/\s/g, ''))
     assert.equal(glassesView(s, items, first.pages, useMap).body, first.body)
   }
   assert.match(glassesView(state({ index: 1 }), list, 0).hint, /다음: 2층 3\. 병풍/)
   assert.equal(glassesView(state({ index: 3 }), list, 0).hint, '마지막 전시')
   assert.match(glassesView(EMPTY, [], 0).body, /붙여넣으세요/)
+  assert.equal(glassesView(EMPTY, [], 0).title, '폰에서 전시 정보를')
 })
 test('평면도를 안경 크기의 선으로 바꾼다', () => {
   assert.deepEqual(fit(2000, 1000), { w: 288, h: 144 })

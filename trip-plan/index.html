@@ -12,7 +12,7 @@
       <div id="home">
         <h1>여행 일정</h1>
         <h2>안경 화면</h2>
-        <p id="now"></p>
+        <div id="now"><div id="now-body"></div></div>
         <p id="save-status" class="error" role="status"></p>
 
         <h2>내 여행</h2>
@@ -22,13 +22,15 @@
 
         <p class="warning"><b>비행기와 기차 시간은 폰 알람을 함께 쓰세요.</b> 이 앱은 출발을 알려 주지 않습니다. 시간은 폰에 표시된 현지 시각을 따릅니다.</p>
 
-        <h2>안경 조작</h2>
-        <dl>
-          <dt>밀기</dt><dd>앞뒤 일정 보기</dd>
-          <dt>누르기</dt><dd>자세히 보기, 닫기</dd>
-          <dt>두 번 누르기</dt><dd>종료</dd>
-        </dl>
-        <p class="note">안경 다리와 R1 반지의 조작이 같습니다. 2분 동안 조작이 없으면 지금 일정으로 돌아갑니다.</p>
+        <details>
+          <summary>조작법과 안내</summary>
+          <dl>
+            <dt>밀기</dt><dd>앞뒤 일정 보기</dd>
+            <dt>누르기</dt><dd>자세히 보기, 닫기</dd>
+            <dt>두 번 누르기</dt><dd>종료</dd>
+          </dl>
+          <p class="note">안경 다리와 R1 반지의 조작이 같습니다. 2분 동안 조작이 없으면 지금 일정으로 돌아갑니다.</p>
+        </details>
       </div>
 
       <div id="editor" hidden>

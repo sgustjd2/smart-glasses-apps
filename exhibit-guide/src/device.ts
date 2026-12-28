@@ -10,8 +10,10 @@ export const MAP_WIDTH = 288
 export const MAP_HEIGHT = 144
 /** 약도와 글 사이 */
 export const MAP_GAP = 8
-/** 본문 줄 수. 약도 높이와 맞춘다 */
-export const BODY_LINES = 5
+/** 설명 문단의 줄 수. 제목 아래에 전시 이름, 설명, 다음 전시를 띄워 둔다 */
+export const BODY_LINES = 3
+/** 상자의 왼쪽 여백(px) */
+export const ROW_X = 8
 export const boxHeight = (lines: number) => lines * LINE_HEIGHT + BOX_PADDING * 2
 /** 상자 안에 들어가는 한 줄의 폭 */
 export const lineWidth = (box: number) => box - BOX_PADDING * 2 - 8

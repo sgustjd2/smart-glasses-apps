@@ -6,8 +6,8 @@ import { type AppState, currentIndex, deltaMs, remainingMs } from './timer.ts'
 
 const MINUTE = 60_000
 
-/** big은 main 대신 크게 보여 줄 남은 시간 */
-export type GlassesView = { main: string; sub: string; subBright: boolean; big?: Big }
+/** title 구간, main 남은 시간, sub 빠름과 늦음. big은 main 대신 크게 보여 줄 남은 시간 */
+export type GlassesView = { title: string; main: string; sub: string; subBright: boolean; big?: Big }
 
 export function minutesText(minutes: number): string {
   const h = Math.floor(minutes / 60)
@@ -35,22 +35,23 @@ function fit(text: string, width: number): string {
 
 export function glassesView(s: AppState, now: number): GlassesView {
   if (s.sections.length === 0) {
-    return { main: '강의 구간이 없습니다', sub: '폰에서 구간을 추가하세요', subBright: false }
+    return { title: '강의 타이머', main: '강의 구간이 없습니다', sub: '폰에서 구간을 추가하세요', subBright: false }
   }
   const i = currentIndex(s)
   const name = s.sections[i].name.replace(/\s+/g, ' ').trim() || `구간 ${i + 1}`
   const head = `${i + 1}/${s.sections.length} `
+  const title = head + fit(name, LINE_WIDTH - getTextWidth(head))
   if (s.status === 'idle') {
-    const total = minutesText(remainingMs(s, now) / MINUTE)
-    return { main: `누르면 시작 · ${total}`, sub: head + fit(name, LINE_WIDTH - getTextWidth(head)), subBright: false }
+    return { title, main: '누르면 시작', sub: `모두 ${minutesText(remainingMs(s, now) / MINUTE)}`, subBright: false }
   }
   const pace = paceText(deltaMs(s, now))
-  const tail = ` · ${pace}`
+  const paused = s.status === 'paused'
   const total = totalText(remainingMs(s, now))
   return {
-    main: s.status === 'paused' ? `일시정지 · ${total}` : total,
-    sub: head + fit(name, LINE_WIDTH - getTextWidth(head) - getTextWidth(tail)) + tail,
+    title,
+    main: paused ? `일시정지 · ${total}` : total,
+    sub: pace,
     subBright: pace !== '제시간',
-    big: { value: total, notes: s.status === 'paused' ? ['일시정지'] : [] },
+    big: { value: total, notes: paused ? ['일시정지'] : [] },
   }
 }

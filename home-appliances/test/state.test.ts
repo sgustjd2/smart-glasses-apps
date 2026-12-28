@@ -19,9 +19,9 @@ const ready = T + 10_000
 test('누르기 → 확인(기본 취소) → 밀어서 고르고 → 누르면 한 번 실행', () => {
   let [s, effect] = run(loaded(item()), ready)
   assert.equal(effect, null)
-  assert.equal(text(s, ready), '지금 켜짐 · 냉방 24°\n거실 에어컨 · 끌까요?\n> 취소\n  끄기')
+  assert.equal(text(s, ready), '지금 켜짐 · 냉방 24°\n거실 에어컨 · 끌까요?\n> 취소\n   끄기')
   s = swipe(s, 1, ready + GUARD_MS)
-  assert.match(text(s, ready), /\n {2}취소\n> 끄기$/)
+  assert.match(text(s, ready), /\n {3}취소\n> 끄기$/)
   ;[s, effect] = run(s, ready + GUARD_MS + PRESS_AFTER_SWIPE_MS)
   assert.deepEqual(effect, { type: 'control', id: 'a', action: 'off' })
   assert.match(text(s, ready), /끄는 중/)
@@ -95,7 +95,7 @@ test('끊긴 가전, 못 읽은 가전, 오래된 값을 구분한다', () => {
     item({ id: 'b', name: '환기', link: 'error', summary: '', ageMs: 0, actions: [] }),
     item({ id: 'c', name: '제습기', link: 'error', power: null, summary: '', ageMs: null, actions: [] }),
   )
-  assert.equal(text(s), '가전 1/3\n> 거실 에어컨 · 연결 끊김\n  환기 · 켜짐 · 방금 전 값\n  제습기 · 상태 모름')
+  assert.equal(text(s), '가전 1/3\n> 거실 에어컨 · 연결 끊김\n   환기 · 켜짐 · 방금 전 값\n   제습기 · 상태 모름')
 })
 
 test('서버 문제는 원인별로 알리고, 값이 있으면 남겨 둔다', () => {
@@ -104,7 +104,7 @@ test('서버 문제는 원인별로 알리고, 값이 있으면 남겨 둔다', 
   assert.match(text(fail('app-key')), /비밀값이 맞지 않습니다/)
   assert.deepEqual(press(fail('unreachable'), T).effect, { type: 'refresh' })
   const kept = listed(startRefresh(loaded(item())), { ok: false, problem: 'unreachable' }, T + 60_000)
-  assert.equal(text(kept, T + 60_000), '가전 1/1 · 서버 연결 안 됨\n> 거실 에어컨 · 켜짐 · 1분 전 값\n  새로고침')
+  assert.equal(text(kept, T + 60_000), '가전 1/1 · 서버 연결 안 됨\n> 거실 에어컨 · 켜짐 · 1분 전 값\n   새로고침')
   assert.equal(press(kept, T + 60_000).state.screen.name, 'detail')
   const lg = listed(startRefresh(initialState(true)), { ok: true, value: { appliances: null, problem: 'lg-auth' } }, T)
   assert.match(text(lg), /LG 토큰/)
@@ -119,7 +119,7 @@ test('설정 전, 읽는 중, 가전 없음에도 글이 있다', () => {
 test('목록: 세 줄씩 보이고 끝에 새로고침, 끝에서 멈춘다', () => {
   let s = loaded(...['a', 'b', 'c', 'd'].map((id) => item({ id, name: id })))
   for (let i = 0; i < 9; i++) s = swipe(s, 1, ready + i * 1000)
-  assert.equal(text(s), '가전 4개\n  c · 켜짐 · 냉방 24°\n  d · 켜짐 · 냉방 24°\n> 새로고침')
+  assert.equal(text(s), '가전 4개\n   c · 켜짐 · 냉방 24°\n   d · 켜짐 · 냉방 24°\n> 새로고침')
   assert.deepEqual(press(s, ready + 15_000).effect, { type: 'refresh' })
   for (let i = 0; i < 9; i++) s = swipe(s, -1, ready + 20_000 + i * 1000)
   assert.match(text(s), /^가전 1\/4\n> a/)

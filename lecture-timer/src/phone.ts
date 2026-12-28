@@ -10,12 +10,19 @@ type Host = {
 }
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
+/** 한 줄씩 그린다. 줄마다 [글, 모양]이다. 내용이 같으면 다시 그리지 않는다 */
+function setLines(id: string, lines: [string, string][]) {
+  const el = $(id)
+  const key = JSON.stringify(lines)
+  if (el.dataset.key === key) return
+  el.dataset.key = key
+  el.replaceChildren(...lines.map(([text, className]) => Object.assign(document.createElement('div'), { textContent: text, className })))
+}
 
 export function createPhone(host: Host) {
   const list = $<HTMLOListElement>('sections')
   const total = $('total')
   const lockNote = $('lock-note')
-  const now = $('now')
   const saveStatus = $('save-status')
   const addButton = $<HTMLButtonElement>('add')
   const pasteButton = $<HTMLButtonElement>('paste-open')
@@ -141,8 +148,7 @@ export function createPhone(host: Host) {
 
   return {
     render(state: AppState, view: GlassesView) {
-      const text = `${view.main}\n${view.sub}`
-      if (now.textContent !== text) now.textContent = text
+      setLines('now', [[view.title, 'sub'], [view.main, 'main'], [view.sub, view.subBright ? '' : 'sub']])
       const inProgress = state.status !== 'idle'
       if (locked !== inProgress) {
         locked = inProgress

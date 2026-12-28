@@ -35,10 +35,11 @@
         <p id="talk-pron" class="note"></p>
         <button id="talk-read" type="button">방금 옮긴 말 읽기</button>
       </div>
-      <p class="note">상대 말은 한국어로 보여 주고, 내가 한국어로 말하면 외국어와 발음을 보여 줍니다. 상대의 목소리도 처리하므로 쓰기 전에 알려 주세요. 소리와 글은 저장하지 않습니다. 번역은 컴퓨터의 AI가 하며 틀릴 수 있으니, 안경에 보이는 내 말이 맞는지 확인하세요.</p>
+      <p class="note">상대의 목소리도 처리하므로 쓰기 전에 알려 주세요.</p>
+      <p class="note">번역은 컴퓨터의 AI가 하며 틀릴 수 있으니, 안경에 보이는 내 말이 맞는지 확인하세요.</p>
 
       <h2>저장된 문장</h2>
-      <p class="note">기본 문장 <span id="built-in-count"></span>개의 번역과 발음은 AI가 썼고, 그 언어를 쓰는 사람이 확인하지 않았습니다. 발음의 - 표시는 앞소리를 길게, / 표시는 잠깐 끊어 읽으라는 뜻입니다.</p>
+      <p class="note">기본 문장 <span id="built-in-count"></span>개의 번역과 발음은 AI가 썼고, 그 언어를 쓰는 사람이 확인하지 않았습니다.</p>
       <div id="phrases"></div>
       <button id="restore" type="button" hidden>지운 기본 문장 되돌리기</button>
       <p id="save-status" class="note" role="status"></p>
@@ -57,14 +58,20 @@
         <button type="submit">추가</button>
       </form>
 
-      <h2>안경·반지 조작</h2>
-      <dl>
-        <dt>누르기</dt><dd>고르기. 문장이 보일 때는 폰이 읽기, 한 번 더 누르면 멈춤</dd>
-        <dt>대화 중 누르기</dt><dd>내 말 시작, 한 번 더 누르면 끝, 다시 누르면 상대 말 듣기</dd>
-        <dt>밀기</dt><dd>다음 항목, 긴 문장은 다음 쪽</dd>
-        <dt>두 번 누르기</dt><dd>뒤로, 첫 화면에서는 종료</dd>
-      </dl>
-      <p class="note">문장이 뜨거나 화면을 민 직후에는 잠깐 누르기를 무시합니다. 실수로 소리가 나지 않게 하기 위해서입니다.</p>
+      <details>
+        <summary>조작법과 안내</summary>
+        <h2>안경·반지 조작</h2>
+        <dl>
+          <dt>누르기</dt><dd>고르기. 문장이 보일 때는 폰이 읽기, 한 번 더 누르면 멈춤</dd>
+          <dt>대화 중 누르기</dt><dd>내 말 시작, 한 번 더 누르면 끝, 다시 누르면 상대 말 듣기</dd>
+          <dt>밀기</dt><dd>다음 항목, 긴 문장은 다음 쪽</dd>
+          <dt>두 번 누르기</dt><dd>뒤로, 첫 화면에서는 종료</dd>
+        </dl>
+        <p class="note">문장이 뜨거나 화면을 민 직후에는 잠깐 누르기를 무시합니다. 실수로 소리가 나지 않게 하기 위해서입니다.</p>
+        <p class="note">상대 말은 한국어로 보여 주고, 내가 한국어로 말하면 외국어와 발음을 보여 줍니다. 소리와 글은 저장하지 않습니다.</p>
+        <p class="note">발음의 - 표시는 앞소리를 길게, / 표시는 잠깐 끊어 읽으라는 뜻입니다.</p>
+      </details>
+
       <p class="note">의료, 법률, 응급 상황에서는 이 앱에 의지하지 말고 통역이나 현지 긴급 전화를 이용하세요.</p>
     </main>
     <script type="module" src="/src/main.ts"></script>

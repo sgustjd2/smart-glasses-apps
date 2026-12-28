@@ -11,7 +11,7 @@
     <main id="app" hidden>
       <h1>강의 타이머</h1>
       <h2>안경 화면</h2>
-      <p id="now"></p>
+      <div id="now"></div>
       <button id="reset" type="button" hidden>처음부터 다시</button>
 
       <h2>강의 구간</h2>
@@ -43,13 +43,15 @@
         <button id="paste-cancel" type="button">취소</button>
       </div>
 
-      <h2>안경 조작</h2>
-      <dl>
-        <dt>누르기</dt><dd>시작, 일시정지</dd>
-        <dt>아래로 밀기</dt><dd>다음 구간</dd>
-        <dt>위로 밀기</dt><dd>이전 구간</dd>
-        <dt>두 번 누르기</dt><dd>종료</dd>
-      </dl>
+      <details>
+        <summary>조작법과 안내</summary>
+        <dl>
+          <dt>누르기</dt><dd>시작, 일시정지</dd>
+          <dt>아래로 밀기</dt><dd>다음 구간</dd>
+          <dt>위로 밀기</dt><dd>이전 구간</dd>
+          <dt>두 번 누르기</dt><dd>종료</dd>
+        </dl>
+      </details>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

@@ -3,21 +3,22 @@ import {
   CreateStartUpPageContainer, type EvenAppBridge, ImageContainerProperty, ImageRawDataUpdate, ImageRawDataUpdateResult,
   RebuildPageContainer, StartUpPageCreateResult, TextContainerProperty, TextContainerUpgrade,
 } from '@evenrealities/even_hub_sdk'
-import { BODY_LINES, BOX_PADDING, boxHeight, BRIGHT, DIM, MAP_GAP, MAP_HEIGHT, MAP_WIDTH, SCREEN_HEIGHT, SCREEN_WIDTH } from './device.ts'
+import { BODY_LINES, BOX_PADDING, boxHeight, BRIGHT, DIM, MAP_GAP, MAP_HEIGHT, MAP_WIDTH, ROW_X, SCREEN_WIDTH } from './device.ts'
 import { mapPng } from './map.ts'
 import type { GlassesView } from './view.ts'
 
-type Key = 'status' | 'body' | 'hint'
-const KEYS: Key[] = ['body', 'status', 'hint']
-const GAP = 4
+type Key = 'status' | 'title' | 'body' | 'hint'
+const KEYS: Key[] = ['body', 'status', 'hint', 'title']
 const RETRY_MS = 1000
 /** 잇달아 이만큼 실패하면 글로만 보여 준다 */
 const MAX_FAILURES = 2
-const HINT_Y = SCREEN_HEIGHT - 4 - boxHeight(1)
-const BODY_Y = HINT_Y - GAP - MAP_HEIGHT
-const STATUS_Y = BODY_Y - GAP - boxHeight(1)
-const MAP = { containerID: 4, containerName: 'map' }
+const STATUS_Y = 42
+const NAME_Y = 88
+const BODY_Y = 134
+const HINT_Y = 238
+const MAP = { containerID: 10, containerName: 'map' }
 const idOf = (key: Key) => ({ containerID: KEYS.indexOf(key) + 1, containerName: key })
+const colorOf = (key: Key) => (key === 'body' || key === 'title' ? BRIGHT : DIM)
 
 /** 층이 바뀌면 페이지를 다시 만들어 앞 층의 약도를 지운다 */
 const pageKey = (v: GlassesView) => (v.map ? `map|${v.map.area}` : '')
@@ -25,16 +26,15 @@ const mapKey = (v: GlassesView) => (v.map ? JSON.stringify(v.map) : '')
 const same = (a: GlassesView, b: GlassesView) => KEYS.every((k) => a[k] === b[k]) && mapKey(a) === mapKey(b)
 
 function pageOf(v: GlassesView) {
-  const left = v.map ? MAP_WIDTH + MAP_GAP : 0
-  const line = { xPosition: 0, width: SCREEN_WIDTH, height: boxHeight(1), paddingLength: BOX_PADDING, textColor: DIM, isEventCapture: 0 }
+  const left = ROW_X + (v.map ? MAP_WIDTH + MAP_GAP : 0)
+  const box = (key: Key, x: number, y: number, lines: number) => new TextContainerProperty({
+    ...idOf(key), xPosition: x, yPosition: y, width: SCREEN_WIDTH - ROW_X - x, height: boxHeight(lines), paddingLength: BOX_PADDING,
+    content: v[key], textColor: colorOf(key), isEventCapture: key === 'body' ? 1 : 0,
+  })
   return {
-    containerTotalNum: v.map ? 4 : 3,
-    textObject: [
-      new TextContainerProperty({ ...line, ...idOf('body'), xPosition: left, yPosition: BODY_Y, width: SCREEN_WIDTH - left, height: boxHeight(BODY_LINES), content: v.body, textColor: BRIGHT, isEventCapture: 1 }),
-      new TextContainerProperty({ ...line, ...idOf('status'), yPosition: STATUS_Y, content: v.status }),
-      new TextContainerProperty({ ...line, ...idOf('hint'), yPosition: HINT_Y, content: v.hint }),
-    ],
-    ...(v.map ? { imageObject: [new ImageContainerProperty({ ...MAP, xPosition: 0, yPosition: BODY_Y, width: MAP_WIDTH, height: MAP_HEIGHT })] } : null),
+    containerTotalNum: v.map ? 5 : 4,
+    textObject: [box('body', left, BODY_Y, BODY_LINES), box('status', ROW_X, STATUS_Y, 1), box('hint', ROW_X, HINT_Y, 1), box('title', left, NAME_Y, 1)],
+    ...(v.map ? { imageObject: [new ImageContainerProperty({ ...MAP, xPosition: ROW_X, yPosition: NAME_Y, width: MAP_WIDTH, height: MAP_HEIGHT })] } : null),
   }
 }
 
@@ -74,7 +74,7 @@ export async function createGlasses(bridge: EvenAppBridge, first: GlassesView) {
           let ok = true
           for (const key of KEYS) {
             if (shown[key] === v[key]) continue
-            if (!(ok = !!(await bridge.textContainerUpgrade(new TextContainerUpgrade({ ...idOf(key), content: v[key], textColor: key === 'body' ? BRIGHT : DIM }))))) break
+            if (!(ok = !!(await bridge.textContainerUpgrade(new TextContainerUpgrade({ ...idOf(key), content: v[key], textColor: colorOf(key) }))))) break
           }
           if (!ok) break
         }

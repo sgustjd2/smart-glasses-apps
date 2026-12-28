@@ -4,7 +4,8 @@ import { oneLine } from './text.ts'
 
 /** 받은 자전거 수. at은 내 서버가 서울시에서 받은 때 */
 export type Board = { at: number; counts: Map<string, number | null> }
-export type GlassesView = { status: string; body: string; hint: string; hintBright: boolean }
+/** hint가 있으면 제목 대신 띄운다. focus는 밝게 보일 줄(없으면 모두), paragraph는 여러 줄로 넘기는 글 */
+export type GlassesView = { status: string; body: string; hint: string; hintBright: boolean; focus?: number; paragraph?: boolean }
 
 /** 이보다 오래된 정보는 오래됐다고 밝게 알린다 */
 export const OLD_MS = 180_000
@@ -28,14 +29,14 @@ export function glassesView({ stations, id, dists, board, now, error, paused, lo
   const count = board.counts.get(stations[i].id)
   const dist = dists.get(stations[i].id)
   const old = now - board.at >= OLD_MS
-  const hint = error ? `${error}${old ? ` · ${clock(board.at)} 정보` : ''}`
-    : paused ? '멈춤 · 누르면 새로 고침'
+  const hint = error ? `${clock(board.at)} 정보 · ${error}`
+    : paused ? `멈춤 · ${clock(board.at)} 정보 · 누르면 새로`
       : old ? `${clock(board.at)}에 받은 오래된 정보`
-        : stations.length > 1 ? '밀면 다른 대여소' : ' '
+        : ' '
   return {
     status: `${place} · ${clock(board.at)} 기준`,
     body: `${oneLine(name)}\n${[bikesText(count), dist === undefined ? '' : `${dist}m`].filter(Boolean).join(' · ')}`,
-    hint: oneLine(hint), hintBright: old,
+    hint: oneLine(hint), hintBright: old, focus: 1,
   }
 }
 

@@ -5,6 +5,9 @@ export const SCREEN_HEIGHT = 288
 export const BOX_PADDING = 4
 export const LINE_HEIGHT = 27
 export const BODY_LINES = 2
+/** 줄마다 상자를 따로 둔다. 상자의 왼쪽 여백과 줄 간격(px) */
+export const ROW_X = 8
+export const ROW_PITCH = 46
 export const boxHeight = (lines: number) => lines * LINE_HEIGHT + BOX_PADDING * 2
 
 /** 글자 밝기(0~4) */

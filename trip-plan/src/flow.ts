@@ -6,14 +6,14 @@ import type { Action } from './input.ts'
 export type Look = { index: number | null; page: number | null; touchedAt: number }
 export const FOLLOW: Look = { index: null, page: null, touchedAt: 0 }
 
-/** focus 지금 일정, count 일정 수, pages 보고 있는 일정의 장 수 */
-export function act(look: Look, action: Action, focus: number, count: number, pages: number, now: number): Look {
+/** focus 지금 일정, count 일정 수, pages 보고 있는 일정의 장 수, more 평소 화면에 다 못 띄운 것이 있는지 */
+export function act(look: Look, action: Action, focus: number, count: number, pages: number, now: number, more = pages > 1): Look {
   if (action === 'exit' || action === 'refresh' || !count) return FOLLOW
   const index = look.index ?? focus
   const by = action === 'next' ? 1 : -1
   if (action === 'tap') {
     if (look.page !== null) return { index, page: null, touchedAt: now }
-    return pages > 1 ? { index, page: 0, touchedAt: now } : look
+    return more ? { index, page: 0, touchedAt: now } : look
   }
   if (look.page !== null) return { index, page: Math.min(Math.max(look.page + by, 0), pages - 1), touchedAt: now }
   return { index: Math.min(Math.max(index + by, 0), count - 1), page: null, touchedAt: now }

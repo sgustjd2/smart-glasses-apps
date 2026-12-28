@@ -1,6 +1,6 @@
 // 안경에 그릴 수 있는 글로 다듬고 장을 나눈다.
 import { getAdvW, getTextWidth } from '@evenrealities/pretext'
-import { BODY_LINES, LINE_WIDTH } from './device.ts'
+import { LINE_WIDTH, PAGE_LINES } from './device.ts'
 
 const EMOJI = /[\p{Extended_Pictographic}\p{Regional_Indicator}]/gu
 const EMOJI_PART = /[\p{Emoji_Modifier}\u200d\u20e3\ufe0e\ufe0f]/gu
@@ -45,6 +45,6 @@ export function pagesOf(raw: string): string[] {
   const text = raw.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/^\s*#+\s*/gm, '').replace(/\*\*|`/g, '')
   const lines = text.split('\n').flatMap(wrap)
   const pages: string[] = []
-  for (let i = 0; i < lines.length; i += BODY_LINES) pages.push(lines.slice(i, i + BODY_LINES).join('\n'))
+  for (let i = 0; i < lines.length; i += PAGE_LINES) pages.push(lines.slice(i, i + PAGE_LINES).join('\n'))
   return pages.length ? pages : [' ']
 }

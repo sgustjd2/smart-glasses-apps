@@ -38,15 +38,20 @@ test('안건을 옮기면 쓴 시간을 안건마다 센다', () => {
 })
 test('안경 글: 녹음이 안 되면 숨기지 않는다', () => {
   const r = startRun('가 10분\n나', T)
-  assert.deepEqual(runView(r, true, T + 3 * MIN), { status: '1/2 · 녹음 중 · 3분째', body: '가\n7분 남음', hint: '다음: 나', hintBright: false })
+  assert.deepEqual(runView(r, true, T + 3 * MIN), { status: '1/2 · 녹음 중 · 3분째', body: '가\n7분 남음\n다음: 나', hint: ' ', hintBright: false, focus: 0, paragraph: undefined })
   assert.deepEqual([runView(r, false, T + 3 * MIN).status, runView(r, false, T + 3 * MIN).hintBright], ['1/2 · 녹음 안 됨 · 3분째', true])
   assert.match(runView(r, true, T + 12 * MIN).body, /2분 지났습니다/)
-  assert.match(runView(startRun('', T), true, T).hint, /중요 표시/)
+  assert.equal(runView(startRun('', T), true, T).body, '회의')
+  // 안건이 길어도 남은 시간과 녹음 경고는 본문 세 줄 안에 남는다.
+  const long = runView(startRun(`${'긴 안건 '.repeat(40)}10분`, T), false, T + 3 * MIN)
+  assert.deepEqual([long.body.split('\n').slice(1), long.focus], [['7분 남음', '폰을 켜고 서버를 확인하세요'], 2])
   assert.match(runView(goTo(r, 2, T, 0), true, T).body, /끝낼까요/)
+  assert.match(runView(goTo(r, 2, T, 0), true, T + 3 * MIN).status, /녹음 중/)
   const m: Meeting = { id: ID, stage: 'done', title: '일정 회의', summary: '[정한 것]\n- 가\n- 나\n- 다\n- 라', error: '', size: 0, heardAt: 0 }
   assert.equal(pagesOf(m).length, 2)
   assert.equal(homeView(true, m, 1).body, '[정한 것]\n- 가\n- 나\n- 다')
-  assert.match(homeView(true, m, 0).hint, /일정 회의/)
+  assert.equal(homeView(true, m, 1).paragraph, true)
+  assert.match(homeView(true, m, 0).body, /일정 회의/)
   assert.match(homeView(false, undefined, 0).body, /녹음은 안 됩니다/)
 })
 test('보내지 못한 소리는 다시 보내고 두 번 넣지 않는다', async () => {

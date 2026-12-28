@@ -88,7 +88,7 @@ export class Prompter {
   view(now: number): { status: string; rows: Row[] } {
     if (!this.lines.length) return { status: '대본 없음', rows: rowsOf(['폰에서 대본을 넣어 주세요'], 0, 0) }
     const percent = `${Math.round((this.current / this.lines.length) * 100)}%`
-    let status = `정지  ${percent}  누르면 시작`
+    let status = `정지  ${percent}`
     if (this.running && this.finished) status = '● 끝'
     else if (this.running) status = `${this.following(now) ? '● 음성' : '▶ 고정 속도'}  ${percent}`
     return { status, rows: rowsOf(this.lines.map(l => l.text), this.current, this.top) }

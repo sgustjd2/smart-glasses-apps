@@ -13,6 +13,14 @@ type Host = {
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
 const setText = (id: string, text: string) => { if ($(id).textContent !== text) $(id).textContent = text }
+/** 본문을 한 줄씩 그린다. 밝게 볼 줄이 정해져 있으면 나머지는 흐리게 */
+function setLines(id: string, body: string, focus?: number) {
+  const el = $(id)
+  const key = `${focus}\n${body}`
+  if (el.dataset.key === key) return
+  el.dataset.key = key
+  el.replaceChildren(...body.split('\n').map((text, i) => Object.assign(document.createElement('div'), { textContent: text, className: focus === undefined || focus === i ? '' : 'sub' })))
+}
 function button(text: string, label: string, onClick: () => void, className = '') {
   const b = document.createElement('button')
   b.type = 'button'
@@ -64,7 +72,7 @@ export function createPhone(host: Host) {
   return {
     render(state: AppState, near: Near[], station: string | null, view: GlassesView) {
       setText('now-status', view.status)
-      setText('now-body', view.body)
+      setLines('now-body', view.body, view.focus)
       setText('now-hint', view.hintBright ? view.hint : '')
       const key = JSON.stringify([state, near, station])
       if (key === shown) return

@@ -25,5 +25,5 @@ export function oneLine(raw: string): string {
 /** 확인 화면은 잘라 내지 않고 여러 줄로 보여 준다. 낱말 넘김을 생각해 한 줄을 남긴다 */
 export function fitsBody(raw: string): { text: string; ok: boolean } {
   const text = drawable(raw)
-  return { text, ok: getTextWidth(text) <= LINE_WIDTH * (BODY_LINES - 1) }
+  return { text, ok: getTextWidth(text) <= LINE_WIDTH * BODY_LINES }
 }

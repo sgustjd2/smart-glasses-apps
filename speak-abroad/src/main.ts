@@ -136,7 +136,9 @@ async function start() {
   function render() {
     const view = glassesView(state, settings.lang)
     glasses?.show(view)
-    phone.mirror(state.hidden ? '(화면 숨김. 아무 조작이나 하면 다시 보입니다)' : [view.head, view.main, view.sub, view.hint].join('\n'))
+    // 첫 줄은 제목, 그다음이 밝은 글, 나머지는 흐리게 보여 준다.
+    phone.mirror(state.hidden ? '(화면 숨김. 아무 조작이나 하면 다시 보입니다)' : [view.head, view.main, view.sub].join('\n'),
+      state.hidden ? undefined : view.main.split('\n').length)
   }
 
   // SDK 0.0.16은 전역 타이머를 바꾸고 취소가 엉킬 수 있다. 취소하지 않고, 지난 신호는 번호로 걸러 낸다.

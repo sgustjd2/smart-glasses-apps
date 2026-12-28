@@ -1,12 +1,13 @@
 // 안경에 띄울 글을 만든다.
 import { getTextWidth } from '@evenrealities/pretext'
-import { FOREIGN_LINES, KOREAN_LINES, LINE_WIDTH, MAIN_LINES, SUB_LINES } from './device.ts'
+import { BODY_LINES, FOREIGN_LINES, KOREAN_LINES, LINE_WIDTH, MAIN_LINES } from './device.ts'
 import type { SpeakEnd, State, Talk } from './flow.ts'
 import { type Card, LANG_NAME } from './phrases.ts'
 
-export type GlassesView = { head: string; main: string; sub: string; hint: string }
+/** head는 제목이자 알림 줄. list는 한 줄씩 셋(main이 고른 것), card는 밝은 글(main)과 어두운 글(sub) */
+export type GlassesView = { layout: 'list' | 'card'; head: string; main: string; sub: string }
 
-/** 읽기가 끝난 뒤의 안내. 한 줄에 들어가야 한다. 폰에는 더 자세한 설명이 나온다 */
+/** 읽기가 끝난 뒤 제목 자리에 띄우는 안내. 쪽 번호까지 한 줄에 들어가야 한다. 폰에는 더 자세한 설명이 나온다 */
 const RESULT: Record<SpeakEnd, string> = {
   done: '다 읽음 · 안 들리면 폰 음량과 무음 모드 확인',
   untested: "소리 안 남 · 폰에서 '소리 시험'을 누르세요",
@@ -74,50 +75,50 @@ function shorten(text: string): string {
   return chars.join('').trimEnd() + '…'
 }
 
-/** 고른 항목은 밝은 자리에, 다음 항목들은 어두운 자리에 둔다 */
-const listing = (items: string[], index: number) => ({
+/** 고르지 않은 줄을 '> '만큼 들여 글머리를 맞춘다 */
+const INDENT = ' '.repeat(Math.round(getTextWidth('> ') / getTextWidth(' ')))
+
+/** 고른 항목은 밝은 줄에, 다음 두 항목은 어두운 줄에 둔다 */
+const listing = (head: string, items: string[], index: number): GlassesView => ({
+  layout: 'list',
+  head,
   main: shorten(`> ${items[index]}`),
-  sub: items.slice(index + 1, index + 1 + SUB_LINES).map(shorten).join('\n') || ' ',
+  sub: items.slice(index + 1, index + BODY_LINES).map((item) => INDENT + shorten(`> ${item}`).slice(2)).join('\n') || ' ',
 })
 
+/** 알릴 것을 앞에 두고 쪽 번호를 붙인다. 알릴 것이 없으면 화면 이름을 쓴다 */
+const headline = (name: string, notice: string, page: number, pages: number) =>
+  [notice || name, pages > 1 ? `${page + 1}/${pages}쪽` : ''].filter(Boolean).join(' · ')
+
 export function glassesView(s: State, lang: Card['lang']): GlassesView {
-  if (s.hidden) return { head: ' ', main: ' ', sub: ' ', hint: ' ' }
   const { screen } = s
+  const layout = screen.name === 'menu' || screen.name === 'list' ? 'list' : 'card'
+  if (s.hidden) return { layout, head: ' ', main: ' ', sub: ' ' }
   switch (screen.name) {
     case 'menu': {
       const head = `내 말 통역 · ${LANG_NAME[lang]}`
       const names = [...(s.talk ? ['대화하기'] : []), ...s.groups.map((g) => `${g.name} ${g.phrases.length}개`)]
-      if (!names.length) return { head, main: '저장된 문장이 없습니다', sub: '폰에서 문장을 추가하세요', hint: '두 번 누르기 종료' }
-      return {
-        head,
-        ...listing(names, screen.index),
-        hint: '누르기 선택 · 밀기 이동 · 두 번 종료',
-      }
+      if (!names.length) return { layout, head, main: '저장된 문장이 없습니다', sub: '폰에서 문장을 추가하세요' }
+      return listing(head, names, screen.index)
     }
     case 'talk':
       return talkView(screen)
     case 'list': {
       const { name, phrases } = s.groups[screen.group]
-      return {
-        head: `${name} ${screen.index + 1}/${phrases.length}`,
-        ...listing(phrases.map((p) => p.ko), screen.index),
-        hint: '누르기 보기 · 밀기 이동 · 두 번 뒤로',
-      }
+      return listing(`${name} ${screen.index + 1}/${phrases.length}`, phrases.map((p) => p.ko), screen.index)
     }
     case 'card': {
       const { card, page, sound, result } = screen
       const [main, foreign, korean] = partsOf(card)
-      const pages = pagesOf(card)
-      const turnPage = pages > 1 ? ' · 밀기 넘기기' : ''
+      const notice = sound === 'arming' ? '곧 읽습니다 · 밀기 취소'
+        : sound === 'starting' ? '폰에 요청함 · 누르기 취소'
+        : sound === 'on' ? '읽는 중 · 누르기 멈춤'
+          : result ? RESULT[result] : ''
       return {
-        head: pages > 1 ? `저장된 문장 · ${page + 1}/${pages}쪽` : '저장된 문장',
+        layout,
+        head: headline('저장된 문장', notice, page, pagesOf(card)),
         main: pageText(main, page),
         sub: [pageText(foreign, page), pageText(korean, page)].filter(Boolean).join('\n'),
-        hint: sound === 'arming' ? '곧 읽습니다 · 밀기 취소'
-          : sound === 'starting' ? '폰에 요청함 · 누르기 취소'
-          : sound === 'on' ? `읽는 중 · 누르기 멈춤${turnPage}`
-            : result ? RESULT[result]
-              : `누르기 폰이 읽기${turnPage} · 두 번 뒤로`,
       }
     }
   }
@@ -126,30 +127,22 @@ export function glassesView(s: State, lang: Card['lang']): GlassesView {
 function talkView(talk: Talk): GlassesView {
   const { phase, heard, said, failed, page } = talk
   const pages = talkPages(talk)
-  const turnPage = pages > 1 ? ' · 밀기 넘기기' : ''
   const partner = { lines: wrap(heard), size: MAIN_LINES }
+  const card = (head: string, main: string, sub: string): GlassesView => ({ layout: 'card', head, main, sub })
   if (phase === 'answer') {
     if (!said) {
-      return {
-        head: '대화하기',
-        main: failed === 'server' ? '옮기지 못했습니다' : '말을 알아듣지 못했습니다',
-        sub: failed === 'server' ? '컴퓨터와 연결을 확인하세요' : '마이크 가까이에서 다시 말해 주세요',
-        hint: '누르기 다시 듣기 · 두 번 뒤로',
-      }
+      return card('누르면 다시 듣기',
+        failed === 'server' ? '옮기지 못했습니다' : '말을 알아듣지 못했습니다',
+        failed === 'server' ? '컴퓨터와 연결을 확인하세요' : '마이크 가까이에서 다시 말해 주세요')
     }
     const [main, foreign, korean] = partsOf(said)
-    return {
-      head: pages > 1 ? `읽어 보세요 · ${page + 1}/${pages}쪽` : '읽어 보세요',
-      main: pageText(main, page),
-      sub: [pageText(foreign, page), pageText(korean, page)].filter(Boolean).join('\n'),
-      hint: `누르기 다시 듣기${turnPage} · 두 번 뒤로`,
-    }
+    return card(headline('읽어 보세요', '', page, pages), pageText(main, page),
+      [pageText(foreign, page), pageText(korean, page)].filter(Boolean).join('\n'))
   }
-  return {
-    head: phase === 'listening' ? `듣는 중 · 누르고 말하기${turnPage}`
+  return card(
+    phase === 'listening' ? headline('듣는 중 · 누르고 말하기', '', page, pages)
       : phase === 'speaking' ? '● 말하세요 · 누르면 끝' : '바꾸는 중…',
-    main: heard ? pageText(partner, page) : failed === 'server' ? '상대 말을 옮기지 못했습니다' : ' ',
-    sub: ' ',
-    hint: phase === 'listening' ? '누르기 내가 말하기 · 두 번 뒤로' : '두 번 누르기 취소',
-  }
+    heard ? pageText(partner, page) : failed === 'server' ? '상대 말을 옮기지 못했습니다' : ' ',
+    ' ',
+  )
 }

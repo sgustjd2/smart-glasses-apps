@@ -1,59 +1,56 @@
-// 안경 화면. 상자를 한 번만 만들고, 그 뒤에는 바뀐 글만 제자리에서 갱신한다.
+// 안경 화면. 읽기 쉽게 줄마다 상자를 따로 두어 띄운다. 상자를 한 번만 만들고, 그 뒤에는 바뀐 글만 제자리에서 갱신한다.
 import {
   CreateStartUpPageContainer, type EvenAppBridge, RebuildPageContainer, StartUpPageCreateResult,
   TextContainerProperty, TextContainerUpgrade,
 } from '@evenrealities/even_hub_sdk'
 import { bigBoxes, createBigs } from './big.ts'
-import { BIG_HEIGHT, BIG_LINES, BOX_PADDING, boxHeight, BODY_LINES, BRIGHT, DIM, SCREEN_HEIGHT, SCREEN_WIDTH } from './device.ts'
+import { BIG_HEIGHT, BIG_LINES, BOX_PADDING, boxHeight, BODY_LINES, BRIGHT, DIM, ROW_PITCH, ROW_X, SCREEN_HEIGHT, SCREEN_WIDTH } from './device.ts'
 import type { GlassesView } from './view.ts'
 
-type Box = { containerID: number; containerName: string; key: 'status' | 'body' | 'hint'; y: number; lines: number }
-const GAP = 4
+type Slot = { content: string; textColor: number; y: number }
 const RETRY_MS = 1000
 const FLASH_MS = 1500
-/** 아래에서부터 쌓는다. 큰 글자가 있으면 본문 위에 자리를 둔다 */
-function stack(bodyLines: number, bigHeight: number) {
-  const boxes: Box[] = []
-  let bottom = SCREEN_HEIGHT - 4
-  let bigY = 0
-  for (const [key, lines] of [['hint', 1], ['body', bodyLines], ['status', 1]] as const) {
-    if (key === 'status' && bigHeight) { bigY = bottom -= bigHeight; bottom -= GAP }
-    bottom -= boxHeight(lines)
-    boxes.push({ containerID: boxes.length + 1, containerName: key, key, y: bottom, lines })
-    bottom -= GAP
-  }
-  return { boxes, bigY }
+/** 맨 아래 줄의 위치 */
+const LAST_Y = SCREEN_HEIGHT - boxHeight(1) - 27
+/** 큰 글자는 아래 줄들 위에 둔다. 아래 줄이 없으면 둘째 줄 자리에 둔다 */
+const BIG_Y = BIG_LINES ? LAST_Y - (BIG_LINES - 1) * ROW_PITCH - 8 - BIG_HEIGHT : LAST_Y - (BODY_LINES - 1) * ROW_PITCH
+
+/** 첫 상자는 제목이고, 알릴 것(hint)이 있으면 제목 대신 띄운다. 그 아래는 본문 한 줄씩이다 */
+export function slots(v: GlassesView): Slot[] {
+  const count = v.big ? BIG_LINES : BODY_LINES
+  const firstY = LAST_Y - (count - 1) * ROW_PITCH
+  const titleY = v.big ? BIG_Y - 8 - boxHeight(1) : firstY - ROW_PITCH
+  const title = { content: v.hint.trim() ? v.hint : v.status || ' ', textColor: v.hintBright ? BRIGHT : DIM, y: titleY }
+  const lines = v.body.split('\n')
+  // 큰 글자 아래의 줄은 밝게 볼 줄이 따로 없으면 어둡다.
+  const colorOf = (i: number) => (v.focus === undefined ? (v.big ? DIM : BRIGHT) : v.focus === i ? BRIGHT : DIM)
+  return [title, ...Array.from({ length: count }, (_, i) => ({ content: lines[i] || ' ', textColor: colorOf(i), y: firstY + i * ROW_PITCH }))]
 }
-const PLAIN = stack(BODY_LINES, 0)
-const WITH_BIG = stack(BIG_LINES, BIG_HEIGHT)
+
 const itemsOf = (v: GlassesView) => v.big?.items ?? []
-const layoutOf = (v: GlassesView) => (v.big ? WITH_BIG : PLAIN)
 /** 이 값이 바뀌면 페이지를 다시 만든다. 다른 것의 큰 글자가 새 글 옆에 남지 않게 한다 */
 const pageKey = (v: GlassesView) => (v.big ? `${v.big.of}|${v.big.items.length}` : '')
-
-const colorOf = (key: Box['key'], v: GlassesView) => (key === 'body' || (key === 'hint' && v.hintBright) ? BRIGHT : DIM)
-const sameBox = (key: Box['key'], a: GlassesView, b: GlassesView) => a[key] === b[key] && colorOf(key, a) === colorOf(key, b)
+const sameSlot = (a: Slot, b: Slot) => a.content === b.content && a.textColor === b.textColor
+const same = (a: GlassesView, b: GlassesView) =>
+  pageKey(a) === pageKey(b) && JSON.stringify([slots(a), a.big]) === JSON.stringify([slots(b), b.big])
 
 function pageOf(v: GlassesView) {
-  const { boxes, bigY } = layoutOf(v)
+  const list = slots(v)
   const images = itemsOf(v).length
   return {
-    containerTotalNum: boxes.length + images,
-    ...(images ? { imageObject: bigBoxes(images, bigY, BIG_HEIGHT) } : null),
-    textObject: boxes.map(({ containerID, containerName, key, y, lines }) => new TextContainerProperty({
-      containerID, containerName, xPosition: 0, yPosition: y, width: SCREEN_WIDTH, height: boxHeight(lines), paddingLength: BOX_PADDING,
-      content: v[key], textColor: colorOf(key, v), isEventCapture: key === 'body' ? 1 : 0,
+    containerTotalNum: list.length + images,
+    ...(images ? { imageObject: bigBoxes(images, BIG_Y, BIG_HEIGHT) } : null),
+    textObject: list.map(({ content, textColor, y }, i) => new TextContainerProperty({
+      containerID: i + 1, containerName: `row${i}`, xPosition: ROW_X, yPosition: y, width: SCREEN_WIDTH - ROW_X * 2, height: boxHeight(1),
+      paddingLength: BOX_PADDING, content, textColor, isEventCapture: i ? 0 : 1,
     })),
   }
 }
 
-const same = (a: GlassesView, b: GlassesView) =>
-  PLAIN.boxes.every(({ key }) => sameBox(key, a, b)) && JSON.stringify(a.big) === JSON.stringify(b.big)
-
 export async function createGlasses(bridge: EvenAppBridge, view: GlassesView) {
   const bigs = createBigs(bridge, BIG_HEIGHT)
   /** 큰 글자를 쓸 때와 못 쓸 때의 글을 고른다 */
-  const pick = (v: GlassesView): GlassesView => (!v.big ? v : bigs.off() ? { ...v, big: undefined } : { ...v, body: v.big.body, hint: v.big.hint ?? v.hint })
+  const pick = (v: GlassesView): GlassesView => (!v.big ? v : bigs.off() ? { ...v, big: undefined } : { ...v, body: v.big.body, hint: v.big.hint ?? v.hint, focus: v.big.focus })
   const first = pick(view)
   let shown: GlassesView | null = first
   let wanted = first
@@ -64,9 +61,6 @@ export async function createGlasses(bridge: EvenAppBridge, view: GlassesView) {
   const result = await bridge.createStartUpPageContainer(new CreateStartUpPageContainer(pageOf(first)))
   // WebView만 다시 열리면 안경에 페이지가 이미 있어 생성이 거절될 수 있다. 그때는 다음 갱신에서 다시 만든다.
   if (result !== StartUpPageCreateResult.success) shown = null
-
-  const write = ({ containerID, containerName, key }: Box, v: GlassesView) =>
-    bridge.textContainerUpgrade(new TextContainerUpgrade({ containerID, containerName, content: v[key], textColor: colorOf(key, v) }))
 
   async function flush() {
     if (sending) return
@@ -79,9 +73,12 @@ export async function createGlasses(bridge: EvenAppBridge, view: GlassesView) {
           if (!(await bridge.rebuildPageContainer(new RebuildPageContainer(pageOf(v))))) { shown = null; break }
         } else {
           // 눌러서 바뀐 것이 먼저 보이게 밝은 글부터 보낸다.
-          const changed = layoutOf(v).boxes.filter(({ key }) => !sameBox(key, shown!, v)).sort((x, y) => colorOf(y.key, v) - colorOf(x.key, v))
+          const before = slots(shown)
+          const changed = slots(v).map((slot, i) => ({ ...slot, i })).filter((slot) => !sameSlot(slot, before[slot.i])).sort((x, y) => y.textColor - x.textColor)
           let ok = true
-          for (const box of changed) if (!(ok = !!(await write(box, v)))) break
+          for (const { i, content, textColor } of changed) {
+            if (!(ok = !!(await bridge.textContainerUpgrade(new TextContainerUpgrade({ containerID: i + 1, containerName: `row${i}`, content, textColor }))))) break
+          }
           if (!ok) break
         }
         shown = v

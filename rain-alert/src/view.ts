@@ -3,7 +3,8 @@ import type { Forecast, Hour } from './forecast.ts'
 import { oneLine } from './text.ts'
 
 export type Board = { at: number; forecast: Forecast }
-export type GlassesView = { status: string; body: string; hint: string; hintBright: boolean }
+/** hint가 있으면 제목 대신 띄운다. focus는 밝게 보일 줄(없으면 모두), paragraph는 여러 줄로 넘기는 글 */
+export type GlassesView = { status: string; body: string; hint: string; hintBright: boolean; focus?: number; paragraph?: boolean }
 
 const HOUR = 3_600_000
 /** 이보다 오래된 예보는 오래됐다고 밝게 알린다 */
@@ -51,13 +52,13 @@ export function glassesView({ board, page, now, error, paused, locating }: Input
   const hours = board ? ahead(board.forecast, now) : []
   if (!board || !hours.length) {
     const body = error || (board ? '지난 예보입니다' : locating ? '위치를 확인하고\n예보를 받는 중입니다' : '위치를 받지 못했습니다')
-    return { status: '비 알림', body, hint: '누르면 다시 받기', hintBright: false }
+    return { status: '비 알림', body, hint: locating ? ' ' : '누르면 다시 받기', hintBright: false }
   }
   const old = now - board.at >= OLD_MS
-  const hint = error ? `${error}${old ? ` · ${clock(board.at)} 예보` : ''}`
-    : paused ? '멈춤 · 누르면 새로 고침'
+  const hint = error ? `${clock(board.at)} 예보 · ${error}`
+    : paused ? `멈춤 · ${clock(board.at)} 예보 · 누르면 새로`
       : old ? `${clock(board.at)}에 받은 오래된 예보`
-        : page ? '밀면 다음 장' : '밀면 시간별'
+        : ' '
   let body: string
   if (page) body = hours.slice((page - 1) * PER_PAGE, page * PER_PAGE).map((h) => hourLine(h, now)).join('\n')
   else {
@@ -66,7 +67,7 @@ export function glassesView({ board, page, now, error, paused, locating }: Input
     // 지금 올 때는 요약이 두 줄이라 우산 안내가 빠진다.
     body = [s.head, detail, s.umbrella ? '우산 챙기세요' : ''].filter(Boolean).join('\n').split('\n').slice(0, 3).map(oneLine).join('\n')
   }
-  return { status: `${page ? '시간별' : '비 알림'} · ${clock(board.at)} 기준`, body: body || ' ', hint: oneLine(hint), hintBright: old }
+  return { status: `${page ? `시간별 ${page}/${PAGES - 1}` : '비 알림'} · ${clock(board.at)} 기준`, body: body || ' ', hint: oneLine(hint) || ' ', hintBright: old, focus: page ? undefined : 0 }
 }
 
 export const move = (page: number, by: 1 | -1) => (page + by + PAGES) % PAGES

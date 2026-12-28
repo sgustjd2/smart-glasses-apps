@@ -9,7 +9,7 @@ import { oneLine } from './text.ts'
 /** off 쓰지 않는 것이라 줄을 뺀다. error 확인하지 못한 까닭이고, value가 있으면 이전 값이다 */
 export type Part<T> = { value?: T; at?: number; off?: boolean; error?: string }
 export type Brief = { weather: Part<Forecast>; events: Part<CalendarEvent[]>; tasks: Part<Task[]>; jobs: Part<Job[]> }
-export type GlassesView = { status: string; body: string; hint: string; hintBright: boolean }
+export type GlassesView = { status: string; body: string; hint: string; hintBright: boolean; focus?: number; paragraph?: boolean; labels?: string[] }
 
 export const emptyBrief = (): Brief => ({ weather: {}, events: {}, tasks: {}, jobs: {} })
 
@@ -68,15 +68,18 @@ export function jobLine({ value, off, error }: Part<Job[]>): string {
 
 export function glassesView(brief: Brief, now: number, paused: boolean): GlassesView {
   const date = new Date(now)
-  const status = [`${date.getMonth() + 1}/${date.getDate()} (${WEEKDAY[date.getDay()]})`, weatherText(brief.weather, now)].filter(Boolean).join(' · ')
-  const lines = [eventLine(brief.events, now), taskLine(brief.tasks, now), jobLine(brief.jobs)].filter(Boolean)
+  const rows = [['일정', eventLine(brief.events, now)], ['할 일', taskLine(brief.tasks, now)], ['AI', jobLine(brief.jobs)]].filter(([, line]) => line)
+  const lines = rows.map(([, line]) => line)
   const locals = [brief.events, brief.tasks, brief.jobs]
   const stale = locals.some((p) => p.error && p.value)
   const offline = locals.every((p) => p.error === 'offline')
   const at = Math.min(...locals.flatMap((p) => (p.value && p.at ? [p.at] : [])))
+  // 화면이 멈추면 스스로 알릴 수 없어, 받은 시각을 늘 제목에 둔다. 아직 받은 것이 없으면 날짜를 둔다.
+  const when = Number.isFinite(at) ? `${clock(at)} 기준` : `${date.getMonth() + 1}/${date.getDate()} (${WEEKDAY[date.getDay()]})`
+  const status = [when, weatherText(brief.weather, now)].filter(Boolean).join(' · ')
   const hint = offline ? '내 서버에 연결되지 않습니다'
-    : paused ? '멈춤 · 누르면 새로 고침'
-      : stale ? '일부는 이전 내용입니다'
-        : Number.isFinite(at) ? `${clock(at)} 기준` : '누르면 새로 고침'
-  return { status: oneLine(status), body: lines.map(oneLine).join('\n') || "'다음 일정' 앱에 캘린더를 연결하면\n일정이 나옵니다", hint: oneLine(hint), hintBright: offline || stale }
+    : paused ? `멈춤 · ${when} · 누르면 새로`
+      : stale ? `일부는 이전 내용 · ${when}`
+        : ' '
+  return { status: oneLine(status), body: lines.map(oneLine).join('\n') || "'다음 일정' 앱에 캘린더를 연결하면\n일정이 나옵니다", labels: rows.map(([label]) => label), focus: rows.length ? 0 : undefined, hint: oneLine(hint) || ' ', hintBright: offline || stale }
 }

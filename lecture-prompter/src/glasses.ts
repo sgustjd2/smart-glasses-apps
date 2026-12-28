@@ -1,11 +1,11 @@
-// 안경 화면. 상태 한 줄과 대본 네 줄을 아래쪽에 둔다. 밝기는 상자 단위라 대본은 줄마다 상자를 쓴다.
+// 안경 화면. 상태 한 줄과 대본 네 줄을 줄 간격을 띄워 둔다. 밝기는 상자 단위라 대본은 줄마다 상자를 쓴다.
 import {
   CreateStartUpPageContainer,
   type EvenAppBridge,
   TextContainerProperty,
   TextContainerUpgrade,
 } from '@evenrealities/even_hub_sdk'
-import { BODY_LINES, boxHeight, BRIGHT, DIM, LINE_HEIGHT, PADDING, ROW_PITCH, SCREEN_HEIGHT, SCREEN_WIDTH } from './device'
+import { BODY_LINES, boxHeight, BRIGHT, DIM, PADDING, ROW_PITCH, ROW_X, SCREEN_HEIGHT, SCREEN_WIDTH } from './device'
 import { nextUpdate, type Row } from './rows'
 
 const STATUS = { containerID: 1, containerName: 'status' }
@@ -14,15 +14,16 @@ const brightness = (row: Row) => (row.bright ? BRIGHT : DIM)
 type View = { status: string; rows: Row[] }
 
 export async function createGlasses(bridge: EvenAppBridge, first: View) {
-  const bodyTop = SCREEN_HEIGHT - BODY_LINES * ROW_PITCH - PADDING
+  // 맨 아랫줄에서 줄 간격만큼 올려 쌓는다.
+  const bodyTop = SCREEN_HEIGHT - boxHeight(1) - 27 - (BODY_LINES - 1) * ROW_PITCH
   const result = await bridge.createStartUpPageContainer(
     new CreateStartUpPageContainer({
       containerTotalNum: 1 + BODY_LINES,
       textObject: [
-        new TextContainerProperty({ ...STATUS, xPosition: 0, yPosition: bodyTop - boxHeight(1) - 4, width: SCREEN_WIDTH, height: boxHeight(1), paddingLength: PADDING, content: first.status, textColor: DIM, isEventCapture: 0 }),
+        new TextContainerProperty({ ...STATUS, xPosition: ROW_X, yPosition: bodyTop - ROW_PITCH, width: SCREEN_WIDTH - ROW_X * 2, height: boxHeight(1), paddingLength: PADDING, content: first.status, textColor: DIM, isEventCapture: 0 }),
         ...first.rows.map((row, i) => new TextContainerProperty({
-          ...rowBox(i), xPosition: PADDING, yPosition: bodyTop + i * ROW_PITCH, width: SCREEN_WIDTH - PADDING, height: LINE_HEIGHT,
-          paddingLength: 0, content: row.text, textColor: brightness(row), isEventCapture: i === 0 ? 1 : 0,
+          ...rowBox(i), xPosition: ROW_X, yPosition: bodyTop + i * ROW_PITCH, width: SCREEN_WIDTH - ROW_X * 2, height: boxHeight(1),
+          paddingLength: PADDING, content: row.text, textColor: brightness(row), isEventCapture: i === 0 ? 1 : 0,
         })),
       ],
     }),

@@ -34,7 +34,7 @@ async function draw({ title, value, notes, font = FONT }: Big, height: number): 
     return g.measureText(shown).width
   }
   // 왼쪽 여백은 글 상자와 맞춘다.
-  const left = 4
+  const left = 12
   const room = WIDTH - left * 2
   if (title) text(title, left, TITLE - 3, TITLE, '#fff', room)
 

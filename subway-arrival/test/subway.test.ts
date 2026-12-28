@@ -60,13 +60,13 @@ test('가까운 역과 검색', () => {
   assert.deepEqual(apiNames('광나루(장신대)'), ['광나루(장신대)'])
   assert.deepEqual(apiNames('강남'), ['강남'])
 })
-test('안경 화면: 방향마다 두 줄, 지나간 열차는 빠진다', () => {
+test('안경 화면: 방향마다 한 줄, 지나간 열차는 빠진다', () => {
   const trains = readTrains([row({ barvlDt: '130' }), row({ barvlDt: '430' }), row({ updnLine: '외선', trainLineNm: '신도림행 - 교대방면 (급행)', btrainSttus: '급행', barvlDt: '250' })], NOW)
   const board = { at: NOW, trains }
   const soon = readTrains([row({ barvlDt: '310', ordkey: '01003성수0' }), row({ barvlDt: '610', ordkey: '01006성수0' }), row({ arvlCd: '4', arvlMsg2: '전역 진입', ordkey: '01001성수0' })], NOW)
-  assert.equal(trainLines({ at: NOW, trains: soon }, '2호선', NOW)[1], '전역 진입 성수 · 5분 성수')
-  assert.deepEqual(trainLines(board, '2호선', NOW), ['내선 · 역삼방면', '2분 성수 · 7분 성수', '외선 · 교대방면', '4분 신도림 급행'])
-  assert.deepEqual(trainLines(board, '2호선', NOW + 200_000).slice(0, 2), ['내선 · 역삼방면', '3분 성수'])
+  assert.equal(trainLines({ at: NOW, trains: soon }, '2호선', NOW)[0], '역삼방면 · 전역 진입 성수, 5분 성수')
+  assert.deepEqual(trainLines(board, '2호선', NOW), ['역삼방면 · 2분 성수, 7분 성수', '교대방면 · 4분 신도림 급행'])
+  assert.deepEqual(trainLines(board, '2호선', NOW + 200_000).slice(0, 1), ['역삼방면 · 3분 성수'])
   const base = { stations: ['강남'], station: '강남', line: '', board, now: NOW, error: '', paused: false, locating: false }
   assert.match(glassesView(base).status, /^강남역 · 2호선 · \d\d:\d\d 기준$/)
   assert.match(glassesView({ ...base, now: NOW + 100_000 }).hint, /오래된/)

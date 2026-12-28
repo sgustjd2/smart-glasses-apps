@@ -172,9 +172,20 @@ export function createPhone(host: Host) {
   document.addEventListener('click', disarm)
   $('app').hidden = false
 
+  /** 안경에 나온 줄을 그대로 보여 준다. 핵심이 아닌 줄은 흐리게 */
+  let nowShown = ''
+  function drawNow(view: GlassesView) {
+    const key = JSON.stringify(view)
+    if (key === nowShown) return
+    nowShown = key
+    const row = (text: string, sub: boolean) => Object.assign(document.createElement('div'), { textContent: text, className: sub ? 'sub' : '' })
+    $('now-body').replaceChildren(row(view.hint.trim() || view.status, !view.hintBright),
+      ...view.body.split('\n').map((line, i) => row(line, view.focus !== undefined && view.focus !== i)))
+  }
+
   return {
     render(s: AppState, view: GlassesView) {
-      setText('now', [view.status, view.body, view.next].join('\n').trim())
+      drawNow(view)
       drawTrips(s)
     },
     saved(ok: boolean) {

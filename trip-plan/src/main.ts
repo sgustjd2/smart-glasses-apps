@@ -5,7 +5,7 @@ import { actionOf, createInputFilter } from './input.ts'
 import { createPhone } from './phone.ts'
 import { parsePlan, type Plan } from './plan.ts'
 import { type AppState, focusOf, parseState, type Trip } from './trip.ts'
-import { glassesView, itemPages } from './view.ts'
+import { glassesView, hasMore, itemPages } from './view.ts'
 
 const STORAGE_KEY = 'tripPlan.v1'
 
@@ -57,7 +57,8 @@ async function start() {
     if (action === 'refresh') glasses?.invalidate()
     if (plan) {
       const focus = focusOf(plan, now).index
-      look = act(look, action, focus, plan.items.length, itemPages(plan, look.index ?? focus).length, now)
+      const at = look.index ?? focus
+      look = act(look, action, focus, plan.items.length, itemPages(plan, at).length, now, hasMore(plan, at))
     }
     render()
   })

@@ -11,8 +11,13 @@ export const MAIN_LINES = 2
 export const FOREIGN_LINES = 2
 export const KOREAN_LINES = 1
 export const SUB_LINES = FOREIGN_LINES + KOREAN_LINES
-/** 한 줄에 쓰는 글의 최대 폭(px). 상자 안쪽 폭 568에서 여유를 뺐다. 다섯 줄이어도 글 상자 한도 999바이트에 닿지 않는다 */
-export const LINE_WIDTH = 560
+/** 목록에서 제목 아래 보이는 줄 수 */
+export const BODY_LINES = 3
+/** 한 줄에 쓰는 글의 최대 폭(px). 상자 안쪽 폭 552에서 여유를 뺐다. 다섯 줄이어도 글 상자 한도 999바이트에 닿지 않는다 */
+export const LINE_WIDTH = 544
+/** 상자의 왼쪽 여백과 줄 간격(px) */
+export const ROW_X = 8
+export const ROW_PITCH = 46
 
 /** 글자 밝기(0~4) */
 export const BRIGHT = 4

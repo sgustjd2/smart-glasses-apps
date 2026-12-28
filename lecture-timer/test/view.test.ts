@@ -29,14 +29,14 @@ test('1분이 안 되는 차이는 제시간', () => {
 
 test('상태마다 화면에 글이 있다', () => {
   assert.deepEqual(glassesView(emptyState(), at(0)), {
-    main: '강의 구간이 없습니다', sub: '폰에서 구간을 추가하세요', subBright: false,
+    title: '강의 타이머', main: '강의 구간이 없습니다', sub: '폰에서 구간을 추가하세요', subBright: false,
   })
   const idle = plan('도입', '실습')
-  assert.deepEqual(glassesView(idle, at(0)), { main: '누르면 시작 · 20분', sub: '1/2 도입', subBright: false })
+  assert.deepEqual(glassesView(idle, at(0)), { title: '1/2 도입', main: '누르면 시작', sub: '모두 20분', subBright: false })
   const run = togglePlay(idle, at(0))
-  assert.deepEqual(glassesView(run, at(3)), { main: '17분 남음', sub: '1/2 도입 · 제시간', subBright: false, big: { value: '17분 남음', notes: [] } })
+  assert.deepEqual(glassesView(run, at(3)), { title: '1/2 도입', main: '17분 남음', sub: '제시간', subBright: false, big: { value: '17분 남음', notes: [] } })
   assert.deepEqual(glassesView(nextSection(run, at(14)), at(14)), {
-    main: '6분 남음', sub: '2/2 실습 · 4분 늦음', subBright: true, big: { value: '6분 남음', notes: [] },
+    title: '2/2 실습', main: '6분 남음', sub: '4분 늦음', subBright: true, big: { value: '6분 남음', notes: [] },
   })
   assert.equal(glassesView(togglePlay(run, at(3)), at(9)).main, '일시정지 · 17분 남음')
   assert.deepEqual(glassesView(togglePlay(run, at(3)), at(9)).big, { value: '17분 남음', notes: ['일시정지'] })
@@ -44,12 +44,13 @@ test('상태마다 화면에 글이 있다', () => {
 
 test('긴 이름은 …로 줄이고 늦음 표시는 남긴다', () => {
   const run = togglePlay(plan('가'.repeat(200)), at(0))
-  const { sub } = glassesView(run, at(14))
-  assert.match(sub, /^1\/1 가+… · 4분 늦음$/)
-  assert.ok(new TextEncoder().encode(sub).length <= 999)
+  const { title, sub } = glassesView(run, at(14))
+  assert.match(title, /^1\/1 가+…$/)
+  assert.equal(sub, '4분 늦음')
+  assert.ok(new TextEncoder().encode(title).length <= 999)
 })
 
 test('이름의 줄바꿈은 한 줄로 바꾸고 빈 이름은 번호만 쓴다', () => {
-  assert.equal(glassesView(plan('가\n나'), at(0)).sub, '1/1 가 나')
-  assert.equal(glassesView(plan('  '), at(0)).sub, '1/1 구간 1')
+  assert.equal(glassesView(plan('가\n나'), at(0)).title, '1/1 가 나')
+  assert.equal(glassesView(plan('  '), at(0)).title, '1/1 구간 1')
 })

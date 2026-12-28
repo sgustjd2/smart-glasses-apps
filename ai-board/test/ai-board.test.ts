@@ -50,7 +50,7 @@ test('방금 멈춘 작업은 화면에 보인다', () => {
 test('오래 받지 못하면 예전 상태라고 알린다', () => {
   const b = loaded(initial, [job('a', 'busy')], 1000)
   assert.equal(isStale(b, 31_000), false)
-  assert.deepEqual([glassesView(b, 31_001).hint, glassesView(b, 31_001).hintBright], ['예전 상태 · 누르면 새로', true])
+  assert.deepEqual([glassesView(b, 31_001).hint.replace(/^\d\d:\d\d · /, ''), glassesView(b, 31_001).hintBright], ['예전 상태 · 누르면 새로', true])
 })
 
 test('서버는 다른 곳의 요청을 막고 목록만 준다', async (t) => {

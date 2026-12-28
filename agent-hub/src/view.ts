@@ -2,8 +2,8 @@
 import { oneLine, pagesOf } from './text.ts'
 import type { Board, Job } from './types.ts'
 
-/** 위에서부터 누구의 답인지, 답, 안내. hintBright면 안내도 밝게 한다 */
-export type GlassesView = { status: string; body: string; hint: string; hintBright: boolean }
+/** hint가 있으면 제목 대신 띄운다. focus는 밝게 보일 줄(없으면 모두), paragraph는 여러 줄로 넘기는 글 */
+export type GlassesView = { status: string; body: string; hint: string; hintBright: boolean; focus?: number; paragraph?: boolean }
 /** id 보고 있는 작업. 비면 가장 새 것을 따라간다 */
 export type Place = { id: string; page: number }
 export const LATEST: Place = { id: '', page: 0 }
@@ -28,17 +28,19 @@ export const follow = (old: Board | null, next: Board, place: Place): Place =>
   old && old.jobs[0]?.id !== next.jobs[0]?.id && !place.page ? LATEST : place
 
 export function glassesView(board: Board | null, place: Place, offline: boolean): GlassesView {
-  const plain = (body: string): GlassesView => ({ status: '에이전트 허브', body, hint: ' ', hintBright: false })
+  const plain = (body: string): GlassesView => ({ status: '에이전트 허브', body, hint: ' ', hintBright: false, paragraph: true })
   if (!board) return plain(offline ? '내 컴퓨터에\n연결되지 않습니다' : '불러오는 중입니다')
   const job = jobAt(board, place)
   if (!job) return plain('아직 맡긴 일이 없습니다\n"헤이 이븐"으로 묻거나 폰에서 적으세요')
   const pages = bodyOf(job)
   const page = Math.min(place.page, pages.length - 1)
-  const hint = [pages.length > 1 ? `${page + 1}/${pages.length} · 밀어서 넘기기` : '', board.jobs.length > 1 ? '누르면 이전 답' : ''].filter(Boolean).join(' · ')
+  const position = pages.length > 1 ? `${page + 1}/${pages.length}` : ''
+  const title = [position, job.from, job.state !== 'running' ? job.question : ''].filter(Boolean).join(' · ')
   return {
-    status: oneLine(job.question && job.state !== 'running' ? `${job.from} · ${job.question}` : job.from),
+    status: oneLine(title),
     body: pages[page],
-    hint: offline ? '내 컴퓨터에 연결되지 않습니다' : hint || ' ',
+    hint: offline ? [position, '내 컴퓨터에 연결되지 않습니다'].filter(Boolean).join(' · ') : ' ',
     hintBright: offline,
+    paragraph: true,
   }
 }

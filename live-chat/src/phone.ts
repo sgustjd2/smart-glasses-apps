@@ -18,12 +18,20 @@ export function createPhone(save: (who: string) => Promise<boolean>) {
   })
   $('app').hidden = false
 
+  let nowShown = ''
+  function drawNow(view: GlassesView) {
+    const key = JSON.stringify(view)
+    if (key === nowShown) return
+    nowShown = key
+    const row = (text: string, sub: boolean) => Object.assign(document.createElement('div'), { textContent: text, className: sub ? 'sub' : '' })
+    $('now-body').replaceChildren(row(view.hint.trim() || view.status, !view.hintBright),
+      ...view.boxes.filter((box) => box.trim()).map((box) => row(box.replaceAll('\n', ' '), false)))
+  }
+
   return {
     render(who: string, view: GlassesView) {
       if (!filled) { filled = true; input.value = who.startsWith('v:') ? `https://youtu.be/${who.slice(2)}` : who }
-      setText('now-status', view.status)
-      setText('now-body', view.body)
-      setText('now-hint', view.hint)
+      drawNow(view)
     },
   }
 }

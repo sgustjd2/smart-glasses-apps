@@ -49,8 +49,8 @@ button:disabled { opacity: 0.4; }
 ul { list-style: none; margin: 8px 0 0; padding: 0; }
 li { padding: 12px 0; border-top: 1px solid #444; }
 .tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-details { margin-top: 28px; }
-summary { padding: 8px 0; font-size: 17px; font-weight: 600; }
+details { margin-top: 32px; }
+summary { min-height: 44px; padding: 10px 0; font-size: 17px; font-weight: 600; cursor: pointer; }
 .qr { display: block; width: min(100%, 260px); margin: 8px 0; border-radius: 6px; }
 .code { margin-bottom: 12px; font-size: 32px; font-weight: 600; letter-spacing: 0.1em; }
 .address { margin-top: 4px; font-weight: 600; }

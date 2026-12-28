@@ -4,6 +4,14 @@ import { type GlassesView, type Mode, paceOf, reportOf } from './view.ts'
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
 const make = (tag: string, text = '', className = '') => Object.assign(document.createElement(tag), { textContent: text, className })
+/** 한 줄씩 그린다. 밝게 볼 줄이 정해져 있으면 나머지는 흐리게 */
+function setLines(id: string, body: string, focus?: number) {
+  const el = $(id)
+  const key = `${focus}\n${body}`
+  if (el.dataset.key === key) return
+  el.dataset.key = key
+  el.replaceChildren(...body.split('\n').map((text, i) => make('div', text, focus === undefined || focus === i ? '' : 'sub')))
+}
 const dateOf = (at: number) => new Date(at).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' })
 
 function chart(s: Session, usual: number | null): HTMLElement {
@@ -48,8 +56,7 @@ export function createPhone(on: { toggle: () => void; clear: () => void }) {
     saved(ok: boolean) { $('save-status').textContent = ok ? '' : '기록을 저장하지 못했습니다.' },
     render(state: AppState, mode: Mode, v: GlassesView) {
       const usual = usualOf(state.sessions)
-      const now = v.body.trim() || '비어 있음. 알릴 것이 있을 때만 나옵니다.'
-      if ($('now').textContent !== now) $('now').textContent = now
+      setLines('now', v.body.trim() || '비어 있음. 알릴 것이 있을 때만 나옵니다.', v.body.trim() ? v.focus : undefined)
       const label = mode === 'on' ? '듣기 멈추기' : mode === 'paused' ? '이어서 듣기' : '듣기 시작'
       if ($('toggle').textContent !== label) $('toggle').textContent = label
       // 듣는 동안에는 1분에 한 번쯤만 다시 그린다.

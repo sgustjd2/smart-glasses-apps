@@ -2,7 +2,8 @@
 import { FAST } from './device.ts'
 import { isFast, type Kind, type Session } from './coach.ts'
 
-export type GlassesView = { body: string; hint: string }
+/** focus는 밝게 보일 줄. 없으면 모두 밝게 */
+export type GlassesView = { body: string; focus?: number }
 export type Mode = 'idle' | 'on' | 'paused'
 export type Scene = {
   mode: Mode
@@ -23,18 +24,19 @@ export const paceOf = (ratio: number | null) => (ratio === null ? '' : ratio >= 
 const minutes = (sec: number) => `${Math.floor(sec / 60)}분`
 
 export function glassesView(s: Scene): GlassesView {
-  if (s.mode === 'idle') return { body: `말하기 코치\n${s.resumable ? '누르면 이어서 듣기' : '누르면 듣기 시작'}`, hint: '두 번 누르면 종료' }
-  if (s.mode === 'paused') return { body: '듣기를 멈췄습니다\n누르면 이어서 듣기', hint: '두 번 누르면 종료' }
-  if (s.mic === 'lost') return { body: '마이크가 끊겼습니다\n다시 켜는 중입니다', hint: ' ' }
-  if (s.alert === 'fast') return { body: '조금 천천히\n평소보다 빠릅니다', hint: ' ' }
-  if (s.alert === 'long') return { body: `${minutes(s.run)}째 쉬지 않음\n잠깐 쉬어 가세요`, hint: ' ' }
-  if (s.mic === 'silent') return { body: '목소리가 들리지 않습니다\n마이크를 확인하세요', hint: ' ' }
+  const show = (first: string, second: string, focus = 0): GlassesView => ({ body: `${first}\n${second}`, focus })
+  if (s.mode === 'idle') return show('말하기 코치', s.resumable ? '누르면 이어서 듣기' : '누르면 듣기 시작', 1)
+  if (s.mode === 'paused') return show('듣기를 멈췄습니다', '누르면 이어서 듣기')
+  if (s.mic === 'lost') return show('마이크가 끊겼습니다', '다시 켜는 중입니다')
+  if (s.alert === 'fast') return show('조금 천천히', '평소보다 빠릅니다')
+  if (s.alert === 'long') return show(`${minutes(s.run)}째 쉬지 않음`, '잠깐 쉬어 가세요')
+  if (s.mic === 'silent') return show('목소리가 들리지 않습니다', '마이크를 확인하세요')
   if (s.peek) {
     const run = s.run < 60 ? '1분 안에 쉬었음' : `${minutes(s.run)}째 쉬지 않음`
-    return { body: `${s.hasUsual ? paceOf(s.ratio) || '빠르기를 재는 중' : '평소 빠르기를 재는 중'}\n${run}`, hint: '누르면 멈춤' }
+    return show(s.hasUsual ? paceOf(s.ratio) || '빠르기를 재는 중' : '평소 빠르기를 재는 중', run)
   }
-  if (s.fresh) return { body: `듣는 중\n${s.hasUsual ? '알릴 것이 있을 때만 나옵니다' : '처음 몇 분은 평소 빠르기를 잽니다'}`, hint: '누르면 멈춤' }
-  return { body: ' ', hint: ' ' }
+  if (s.fresh) return show('듣는 중', s.hasUsual ? '알릴 것이 있을 때만 나옵니다' : '처음 몇 분은 평소 빠르기를 잽니다')
+  return { body: ' ' }
 }
 
 /** [3, 7, 8] → '3분, 7~8분' */

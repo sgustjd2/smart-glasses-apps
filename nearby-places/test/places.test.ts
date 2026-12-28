@@ -27,7 +27,7 @@ test('안경 글: 이름 없는 화장실, 빈 결과, 위치 없음, 예전 위
   assert.equal(glassesView({ ...base, at: null }).body, '위치를 받지 못했습니다')
   assert.ok(glassesView({ ...base, error: '위치를 받지 못했습니다' }).hintBright)
   const old = glassesView({ ...base, age: 60_000 })
-  assert.equal(old.hint, '예전 위치 기준 · 누르면 다시')
+  assert.equal(old.hint, '편의점 · 예전 위치 · 누르면 다시')
   assert.ok(old.hintBright)
   assert.ok(!glassesView({ ...base, age: 59_000 }).hintBright)
 })

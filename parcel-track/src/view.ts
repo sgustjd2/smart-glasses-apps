@@ -2,8 +2,8 @@
 import { CARRIERS, type Parcel } from './parcels.ts'
 import { oneLine } from './text.ts'
 
-/** 위에서부터 몇 번째와 소식이 온 때, 택배, 안내. hintBright면 안내도 밝게 한다 */
-export type GlassesView = { status: string; body: string; hint: string; hintBright: boolean }
+/** hint가 있으면 제목 대신 띄운다. focus는 밝게 보일 줄(없으면 모두), paragraph는 여러 줄로 넘기는 글 */
+export type GlassesView = { status: string; body: string; hint: string; hintBright: boolean; focus?: number; paragraph?: boolean }
 /** at 서버에서 목록을 받은 때 */
 export type Board = { at: number; parcels: Parcel[] }
 
@@ -31,15 +31,20 @@ const OLD_MS = 5 * 60_000
 export function glassesView(board: Board | null, parcels: Parcel[], shown: string | null, error: string, now: number): GlassesView {
   const old = !!board && now - board.at >= OLD_MS
   const warn = error ? { hint: error, hintBright: true } : null
-  if (!parcels.length) return { status: '택배 위치', body: board ? '오는 택배가 없습니다' : error || '받는 중입니다', hint: ' ', hintBright: false, ...(board ? warn : null) }
+  if (!parcels.length) return { status: '택배 위치', body: board ? '오는 택배가 없습니다' : error || '받는 중입니다', hint: ' ', hintBright: false, focus: 0, ...(board ? warn : null) }
   const i = Math.max(0, parcels.findIndex((p) => p.id === shown))
   const p = parcels[i]
   const s = p.status
-  const body = [[...new Set([p.name, CARRIERS[p.carrier]])].join(' · '), stateText(p, now), s.place, s.text.replace(/\s+/g, ' ')]
+  const body = [[...new Set([p.name, CARRIERS[p.carrier]])].join(' · '), [stateText(p, now), s.place].filter(Boolean).join(' · '), s.text.replace(/\s+/g, ' ')]
+  const position = `${i + 1}/${parcels.length}`
+  const time = when(s.time ?? s.at, now)
+  const note = error || (old ? '오래됨, 누르면 새로 고침' : p.error)
   return {
-    status: oneLine(`${i + 1}/${parcels.length} · ${when(s.time ?? s.at, now)} 소식`),
+    status: oneLine(`${position} · ${time} 소식`),
     body: body.filter(Boolean).map(oneLine).join('\n'),
-    hint: old ? '오래된 정보 · 누르면 새로 고침' : p.error ? oneLine(p.error) : parcels.length > 1 ? '밀면 다른 택배' : ' ',
-    hintBright: old || !!p.error, ...warn,
+    // 알림이 제목을 대신하므로 몇 번째인지와 소식이 온 때를 앞에 남긴다.
+    hint: note ? oneLine(`${position} · ${time} · ${note}`) : ' ',
+    hintBright: !!note,
+    focus: 1,
   }
 }

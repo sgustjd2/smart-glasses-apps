@@ -12,20 +12,22 @@
       <div id="home">
         <h1>전시관 안내</h1>
         <h2>안경 화면</h2>
-        <p id="now"></p>
+        <div id="now"></div>
         <p id="save-status" class="error" role="status"></p>
         <p id="placed" class="note"></p>
         <button id="edit" class="primary" type="button"></button>
         <button id="place" class="wide" type="button">지도에 자리 찍기</button>
         <ul id="list"></ul>
 
-        <h2>안경 조작</h2>
-        <dl>
-          <dt>밀기</dt><dd>앞뒤 전시 보기</dd>
-          <dt>누르기</dt><dd>설명 이어 보기</dd>
-          <dt>두 번 누르기</dt><dd>종료</dd>
-        </dl>
-        <p class="note">안경 다리와 R1 반지의 조작이 같습니다. 건물 안에서는 위치를 알 수 없어, 전시 앞으로 갈 때마다 밀어서 넘깁니다.</p>
+        <details>
+          <summary>조작법과 안내</summary>
+          <dl>
+            <dt>밀기</dt><dd>앞뒤 전시 보기</dd>
+            <dt>누르기</dt><dd>설명 이어 보기</dd>
+            <dt>두 번 누르기</dt><dd>종료</dd>
+          </dl>
+          <p class="note">안경 다리와 R1 반지의 조작이 같습니다. 건물 안에서는 위치를 알 수 없어, 전시 앞으로 갈 때마다 밀어서 넘깁니다.</p>
+        </details>
       </div>
 
       <div id="editor" hidden>

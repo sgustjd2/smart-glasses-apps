@@ -81,7 +81,7 @@ test('조작이 없으면 비우고, 첫 조작은 켜기만 한다. 문제는 �
   const on: State = { shown: null, page: null, touched: NOW }
   assert.match(glassesView({ connected: false, at: 0, events: [], error: '' }, on, '', NOW).body, /연결한 캘린더가 없습니다/)
   assert.equal(glassesView({ ...agenda, events: [] }, on, '', NOW).body, '일주일 안에 일정이 없습니다')
-  assert.match(glassesView({ ...agenda, error: CANNOT_READ }, on, '', NOW).hint, /읽지 못했습니다 · \d\d:\d\d 정보/)
+  assert.match(glassesView({ ...agenda, error: CANNOT_READ }, on, '', NOW).hint, /^2\/3 · \d\d:\d\d 정보 · .*읽지 못했습니다/)
   assert.equal(glassesView(null, on, '연결 안 됨', NOW).body, '연결 안 됨')
 })
 
@@ -128,7 +128,7 @@ test('긴 메모는 쪽으로 넘기고, 보던 일정이 끝나면 닫는다', 
   const event = { id: 'm', title: '긴 메모', place: '', memo: `${'줄\n'.repeat(5)}${'가'.repeat(100)}`, start: NOW + HOUR, end: NOW + 2 * HOUR, allDay: false }
   const agenda: Agenda = { connected: true, at: NOW, error: '', events: [event] }
   const open = press({ shown: null, page: null, touched: NOW }, 'tap', agenda.events, NOW)
-  assert.match(glassesView(agenda, open, '', NOW).hint, /^1\/3 /)
+  assert.match(glassesView(agenda, open, '', NOW).status, /^1\/3 · 긴 메모/)
   const last = press(open, 'prev', agenda.events, NOW)
   assert.equal(last.page, 2)
   assert.equal(press(last, 'next', agenda.events, NOW).page, 0)

@@ -3,34 +3,36 @@ import {
   CreateStartUpPageContainer, type EvenAppBridge, RebuildPageContainer, StartUpPageCreateResult,
   TextContainerProperty, TextContainerUpgrade,
 } from '@evenrealities/even_hub_sdk'
-import { BOX_PADDING, boxHeight, BRIGHT, DIM, BODY_LINES, SCREEN_HEIGHT, SCREEN_WIDTH } from './device.ts'
+import { BOX_PADDING, boxHeight, BRIGHT, DIM, ROW_PITCH, ROW_X, ROWS, SCREEN_HEIGHT, SCREEN_WIDTH } from './device.ts'
 import type { GlassesView } from './view.ts'
 
-type Box = { containerID: number; containerName: string; key: Exclude<keyof GlassesView, 'hintBright'>; y: number; lines: number }
-const GAP = 4
-const boxes: Box[] = []
-/** 아래에서부터 쌓는다 */
-let bottom = SCREEN_HEIGHT - 4
-for (const [key, lines] of [['hint', 1], ['next', BODY_LINES], ['body', BODY_LINES], ['before', 1], ['status', 1]] as const) {
-  bottom -= boxHeight(lines)
-  boxes.push({ containerID: boxes.length + 1, containerName: key, key, y: bottom, lines })
-  bottom -= GAP
+type Slot = { content: string; textColor: number }
+const rowY = (row: number) => SCREEN_HEIGHT - boxHeight(1) - 27 - (ROWS - row) * ROW_PITCH
+
+/** 첫 상자는 상태이고 그 아래는 한 줄씩이다. 지금 챙길 것만 밝다 */
+export function slots(v: GlassesView): Slot[] {
+  const now = v.body.split('\n')
+  const lines = [...now, ...v.next.split('\n')]
+  return [
+    { content: v.hint.trim() ? v.hint : v.status, textColor: v.hintBright ? BRIGHT : DIM },
+    ...Array.from({ length: ROWS }, (_, i) => ({ content: lines[i] || ' ', textColor: i < now.length ? BRIGHT : DIM })),
+  ]
 }
 
-const colorOf = (key: Box['key'], v: GlassesView) => (key === 'body' || (key === 'hint' && v.hintBright) ? BRIGHT : DIM)
-const sameBox = (key: Box['key'], a: GlassesView, b: GlassesView) => a[key] === b[key] && colorOf(key, a) === colorOf(key, b)
+const sameSlot = (a: Slot, b: Slot) => a.content === b.content && a.textColor === b.textColor
 
 function pageOf(v: GlassesView) {
+  const list = slots(v)
   return {
-    containerTotalNum: boxes.length,
-    textObject: boxes.map(({ containerID, containerName, key, y, lines }) => new TextContainerProperty({
-      containerID, containerName, xPosition: 0, yPosition: y, width: SCREEN_WIDTH, height: boxHeight(lines), paddingLength: BOX_PADDING,
-      content: v[key], textColor: colorOf(key, v), isEventCapture: key === 'body' ? 1 : 0,
+    containerTotalNum: list.length,
+    textObject: list.map(({ content, textColor }, i) => new TextContainerProperty({
+      containerID: i + 1, containerName: `row${i}`, xPosition: ROW_X, yPosition: rowY(i), width: SCREEN_WIDTH - ROW_X * 2, height: boxHeight(1),
+      paddingLength: BOX_PADDING, content, textColor, isEventCapture: i ? 0 : 1,
     })),
   }
 }
 
-const same = (a: GlassesView, b: GlassesView) => boxes.every(({ key }) => sameBox(key, a, b))
+const same = (a: GlassesView, b: GlassesView) => a.body === b.body && slots(a).every((slot, i) => sameSlot(slot, slots(b)[i]))
 
 export async function createGlasses(bridge: EvenAppBridge, first: GlassesView) {
   let shown: GlassesView | null = first
@@ -44,9 +46,6 @@ export async function createGlasses(bridge: EvenAppBridge, first: GlassesView) {
   if (result !== StartUpPageCreateResult.success) shown = null
   else body = first.body
 
-  const write = ({ containerID, containerName, key }: Box, v: GlassesView) =>
-    bridge.textContainerUpgrade(new TextContainerUpgrade({ containerID, containerName, content: v[key], textColor: colorOf(key, v) }))
-
   async function flush() {
     if (sending) return
     sending = true
@@ -58,15 +57,18 @@ export async function createGlasses(bridge: EvenAppBridge, first: GlassesView) {
           body = v.body
         } else {
           // 눌러서 바뀐 것이 먼저 보이게 밝은 글부터 보낸다.
-          const changed = boxes.filter(({ key }) => !sameBox(key, shown!, v)).sort((x, y) => colorOf(y.key, v) - colorOf(x.key, v) || (x.key === 'body' ? -1 : 0))
+          const before = slots(shown)
+          const changed = slots(v).map((slot, i) => ({ ...slot, i })).filter((slot) => !sameSlot(slot, before[slot.i])).sort((x, y) => y.textColor - x.textColor)
           let ok = true
-          for (const box of changed) {
-            if (!(ok = !!(await write(box, v)))) break
-            if (box.key === 'body') body = v.body
+          for (const [n, { i, content, textColor }] of changed.entries()) {
+            if (!(ok = !!(await bridge.textContainerUpgrade(new TextContainerUpgrade({ containerID: i + 1, containerName: `row${i}`, content, textColor }))))) break
+            // 밝은 글을 모두 보냈으면 지금 챙길 것이 안경에 나온 것이다.
+            if (changed[n + 1]?.textColor !== BRIGHT) body = v.body
           }
           if (!ok) break
         }
         shown = v
+        body = v.body
       }
     } catch (error) {
       console.error('안경 화면 갱신 실패', error)

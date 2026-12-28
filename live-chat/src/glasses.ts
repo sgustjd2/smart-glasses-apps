@@ -1,67 +1,64 @@
-// 안경 화면. 상자를 한 번만 만들고, 그 뒤에는 바뀐 글만 제자리에서 갱신한다.
+// 안경 화면. 읽기 쉽게 글마다 두 줄 상자를 따로 두어 띄운다. 상자를 한 번만 만들고, 그 뒤에는 바뀐 글만 제자리에서 갱신한다.
 import {
   CreateStartUpPageContainer, type EvenAppBridge, RebuildPageContainer, StartUpPageCreateResult,
   TextContainerProperty, TextContainerUpgrade,
 } from '@evenrealities/even_hub_sdk'
-import { BOX_PADDING, boxHeight, BODY_LINES, BRIGHT, DIM, SCREEN_HEIGHT, SCREEN_WIDTH } from './device.ts'
+import { BOX_PADDING, boxHeight, BRIGHT, DIM, MESSAGE_BOXES, MESSAGE_LINES, ROW_X, SCREEN_HEIGHT, SCREEN_WIDTH } from './device.ts'
 import type { GlassesView } from './view.ts'
 
-type Box = { containerID: number; containerName: string; key: 'status' | 'body' | 'hint'; y: number; lines: number }
-const GAP = 4
+type Slot = { content: string; textColor: number; y: number; height: number }
+const GAP = 8
 const RETRY_MS = 1000
-const boxes: Box[] = []
-/** 아래에서부터 쌓는다 */
-let bottom = SCREEN_HEIGHT - 4
-for (const [key, lines] of [['hint', 1], ['body', BODY_LINES], ['status', 1]] as const) {
-  bottom -= boxHeight(lines)
-  boxes.push({ containerID: boxes.length + 1, containerName: key, key, y: bottom, lines })
-  bottom -= GAP
+const MESSAGE_PITCH = boxHeight(MESSAGE_LINES) + GAP
+/** 다른 앱과 같이 마지막 상자를 화면 아래에서 27px 띄운다 */
+const messageY = (i: number) => SCREEN_HEIGHT - 27 - (MESSAGE_BOXES - i) * MESSAGE_PITCH + GAP
+
+/** 첫 상자는 방송 제목이고, 알릴 것(hint)이 있으면 제목 대신 띄운다. 그 아래는 글 하나씩이다 */
+function slots(v: GlassesView): Slot[] {
+  const title = { content: v.hint.trim() ? v.hint : v.status, textColor: v.hintBright ? BRIGHT : DIM, y: messageY(0) - GAP - boxHeight(1), height: boxHeight(1) }
+  return [title, ...v.boxes.map((content, i) => ({ content, textColor: BRIGHT, y: messageY(i), height: boxHeight(MESSAGE_LINES) }))]
 }
 
-const colorOf = (key: Box['key'], v: GlassesView) => (key === 'body' || (key === 'hint' && v.hintBright) ? BRIGHT : DIM)
-const sameBox = (key: Box['key'], a: GlassesView, b: GlassesView) => a[key] === b[key] && colorOf(key, a) === colorOf(key, b)
+const sameSlot = (a: Slot, b: Slot) => a.content === b.content && a.textColor === b.textColor
+const same = (a: Slot[], b: Slot[]) => a.every((slot, i) => sameSlot(slot, b[i]))
 
-function pageOf(v: GlassesView) {
-  return {
-    containerTotalNum: boxes.length,
-    textObject: boxes.map(({ containerID, containerName, key, y, lines }) => new TextContainerProperty({
-      containerID, containerName, xPosition: 0, yPosition: y, width: SCREEN_WIDTH, height: boxHeight(lines), paddingLength: BOX_PADDING,
-      content: v[key], textColor: colorOf(key, v), isEventCapture: key === 'body' ? 1 : 0,
-    })),
-  }
-}
-
-const same = (a: GlassesView, b: GlassesView) => boxes.every(({ key }) => sameBox(key, a, b))
+const pageOf = (list: Slot[]) => ({
+  containerTotalNum: list.length,
+  textObject: list.map(({ content, textColor, y, height }, i) => new TextContainerProperty({
+    containerID: i + 1, containerName: `row${i}`, xPosition: ROW_X, yPosition: y, width: SCREEN_WIDTH - ROW_X * 2, height, paddingLength: BOX_PADDING,
+    content, textColor, isEventCapture: i ? 0 : 1,
+  })),
+})
 
 export async function createGlasses(bridge: EvenAppBridge, first: GlassesView) {
-  let shown: GlassesView | null = first
-  let wanted = first
+  let wanted = slots(first)
+  let shown: Slot[] | null = wanted
   let sending = false
   let failedAt = -Infinity
 
-  const result = await bridge.createStartUpPageContainer(new CreateStartUpPageContainer(pageOf(first)))
+  const result = await bridge.createStartUpPageContainer(new CreateStartUpPageContainer(pageOf(wanted)))
   // WebView만 다시 열리면 안경에 페이지가 이미 있어 생성이 거절될 수 있다. 그때는 다음 갱신에서 다시 만든다.
   if (result !== StartUpPageCreateResult.success) shown = null
 
-  const write = ({ containerID, containerName, key }: Box, v: GlassesView) =>
-    bridge.textContainerUpgrade(new TextContainerUpgrade({ containerID, containerName, content: v[key], textColor: colorOf(key, v) }))
+  const write = ({ content, textColor }: Slot, i: number) =>
+    bridge.textContainerUpgrade(new TextContainerUpgrade({ containerID: i + 1, containerName: `row${i}`, content, textColor }))
 
   async function flush() {
     if (sending) return
     sending = true
     try {
       while (shown !== wanted) {
-        const v = wanted
+        const next = wanted
         if (!shown) {
-          if (!(await bridge.rebuildPageContainer(new RebuildPageContainer(pageOf(v))))) break
+          if (!(await bridge.rebuildPageContainer(new RebuildPageContainer(pageOf(next))))) break
         } else {
           // 눌러서 바뀐 것이 먼저 보이게 밝은 글부터 보낸다.
-          const changed = boxes.filter(({ key }) => !sameBox(key, shown!, v)).sort((x, y) => colorOf(y.key, v) - colorOf(x.key, v))
+          const changed = next.map((slot, i) => ({ slot, i })).filter(({ slot, i }) => !sameSlot(slot, shown![i])).sort((x, y) => y.slot.textColor - x.slot.textColor)
           let ok = true
-          for (const box of changed) if (!(ok = !!(await write(box, v)))) break
+          for (const { slot, i } of changed) if (!(ok = !!(await write(slot, i)))) break
           if (!ok) break
         }
-        shown = v
+        shown = next
       }
     } catch (error) {
       console.error('안경 화면 갱신 실패', error)
@@ -74,8 +71,9 @@ export async function createGlasses(bridge: EvenAppBridge, first: GlassesView) {
   return {
     /** 자주 불러도 된다. 실패한 갱신은 1초 뒤에 다시 보낸다 */
     show(v: GlassesView) {
-      const changed = !same(v, wanted)
-      if (changed) wanted = v
+      const next = slots(v)
+      const changed = !same(next, wanted)
+      if (changed) wanted = next
       if (changed || (shown !== wanted && Date.now() - failedAt >= RETRY_MS)) void flush()
     },
     /** 다른 화면에 가려졌다 돌아왔을 때 같은 내용도 다시 보낸다 */

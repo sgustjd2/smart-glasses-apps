@@ -12,7 +12,19 @@ export function createPhone(refresh: () => void) {
   return {
     render(view: GlassesView) {
       setText('now-status', view.status)
-      setText('now-body', view.body)
+      // 이름표와 값으로 나눠 보여 준다. 이름표와 겹치는 앞말은 뺀다.
+      const rows = $('now-body')
+      const key = view.body
+      if (rows.dataset.key !== key) {
+        rows.dataset.key = key
+        rows.replaceChildren(...view.body.split('\n').flatMap((line, i) => {
+          const label = view.labels?.[i] ?? ''
+          return [
+            Object.assign(document.createElement('dt'), { textContent: label }),
+            Object.assign(document.createElement('dd'), { textContent: line.replace(/^(할 일|AI) /, '') }),
+          ]
+        }))
+      }
       setText('now-hint', view.hint)
     },
   }

@@ -3,20 +3,17 @@ import {
   CreateStartUpPageContainer, type EvenAppBridge, RebuildPageContainer, StartUpPageCreateResult,
   TextContainerProperty, TextContainerUpgrade,
 } from '@evenrealities/even_hub_sdk'
-import { BOX_PADDING, boxHeight, BODY_LINES, BRIGHT, DIM, NEXT_LINES, SCREEN_HEIGHT, SCREEN_WIDTH } from './device.ts'
+import { BOX_PADDING, boxHeight, BODY_LINES, BRIGHT, DIM, NEXT_LINES, ROW_X, SCREEN_WIDTH } from './device.ts'
 import type { GlassesView } from './view.ts'
 
-type Box = { containerID: number; containerName: string; key: keyof GlassesView; y: number; lines: number }
-const GAP = 4
+type Key = 'status' | 'body' | 'next'
+type Box = { containerID: number; containerName: string; key: Key; y: number; lines: number }
 const RETRY_MS = 1000
-const boxes: Box[] = []
-/** 아래에서부터 쌓는다 */
-let bottom = SCREEN_HEIGHT - 4
-for (const [key, lines] of [['hint', 1], ['next', NEXT_LINES], ['body', BODY_LINES], ['status', 1]] as const) {
-  bottom -= boxHeight(lines)
-  boxes.push({ containerID: boxes.length + 1, containerName: key, key, y: bottom, lines })
-  bottom -= GAP
-}
+/** 상태, 지금 부를 소절, 이어질 소절. 사이를 띄운다 */
+const boxes: Box[] = ([['status', 79, 1], ['body', 125, BODY_LINES], ['next', 199, NEXT_LINES]] as const)
+  .map(([key, y, lines], i) => ({ containerID: i + 1, containerName: key, key, y, lines }))
+/** 알릴 것(hint)이 있으면 상태 대신 띄운다 */
+const textOf = (key: Key, v: GlassesView) => (key === 'status' && v.hint.trim() ? v.hint : v[key])
 
 const colorOf = (key: Box['key']) => (key === 'body' ? BRIGHT : DIM)
 
@@ -24,13 +21,13 @@ function pageOf(v: GlassesView) {
   return {
     containerTotalNum: boxes.length,
     textObject: boxes.map(({ containerID, containerName, key, y, lines }) => new TextContainerProperty({
-      containerID, containerName, xPosition: 0, yPosition: y, width: SCREEN_WIDTH, height: boxHeight(lines), paddingLength: BOX_PADDING,
-      content: v[key], textColor: colorOf(key), isEventCapture: key === 'body' ? 1 : 0,
+      containerID, containerName, xPosition: ROW_X, yPosition: y, width: SCREEN_WIDTH - ROW_X * 2, height: boxHeight(lines), paddingLength: BOX_PADDING,
+      content: textOf(key, v), textColor: colorOf(key), isEventCapture: key === 'body' ? 1 : 0,
     })),
   }
 }
 
-const same = (a: GlassesView, b: GlassesView) => boxes.every(({ key }) => a[key] === b[key])
+const same = (a: GlassesView, b: GlassesView) => boxes.every(({ key }) => textOf(key, a) === textOf(key, b))
 
 export async function createGlasses(bridge: EvenAppBridge, first: GlassesView) {
   let shown: GlassesView | null = first
@@ -43,7 +40,7 @@ export async function createGlasses(bridge: EvenAppBridge, first: GlassesView) {
   if (result !== StartUpPageCreateResult.success) shown = null
 
   const write = ({ containerID, containerName, key }: Box, v: GlassesView) =>
-    bridge.textContainerUpgrade(new TextContainerUpgrade({ containerID, containerName, content: v[key], textColor: colorOf(key) }))
+    bridge.textContainerUpgrade(new TextContainerUpgrade({ containerID, containerName, content: textOf(key, v), textColor: colorOf(key) }))
 
   async function flush() {
     if (sending) return
@@ -55,7 +52,7 @@ export async function createGlasses(bridge: EvenAppBridge, first: GlassesView) {
           if (!(await bridge.rebuildPageContainer(new RebuildPageContainer(pageOf(v))))) break
         } else {
           // 눌러서 바뀐 것이 먼저 보이게 밝은 글부터 보낸다.
-          const changed = boxes.filter(({ key }) => shown![key] !== v[key]).sort((x, y) => colorOf(y.key) - colorOf(x.key))
+          const changed = boxes.filter(({ key }) => textOf(key, shown!) !== textOf(key, v)).sort((x, y) => colorOf(y.key) - colorOf(x.key))
           let ok = true
           for (const box of changed) if (!(ok = !!(await write(box, v)))) break
           if (!ok) break

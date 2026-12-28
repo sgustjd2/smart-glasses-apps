@@ -60,16 +60,17 @@ test('글에서 가격만 고쳐도 챙긴 표시가 남는다', () => {
 test('안경에 금액과 예산을 보여 준다', () => {
   let s = list('우유 3200원\n라면 900원 5개\n대파', 4000)
   let v = glassesView(currentList(s), 1)
-  assert.deepEqual([v.body, v.hint, v.hintBright], ['□ 라면 900원 5개 = 4,500원', '담음 0원 · 모두 7,700원 · 가격 없음 1개', false])
+  assert.deepEqual([v.body, v.status, v.hint], ['□ 라면 900원 5개 = 4,500원', '0/3 · 담음 0 / 7,700원', ' '])
   s = setDone(s, 1, 1, true)
   v = glassesView(currentList(s), 0)
-  assert.deepEqual([v.hint, v.hintBright], ['담음 4,500원 · 예산 500원 넘음 · 가격 없음 1개', true])
-  assert.match(glassesView(currentList(s), 1).hint, /^누르면 되돌리기 · /)
+  assert.deepEqual([v.hint, v.hintBright], ['1/3 · 예산 500원 넘음', true])
+  assert.match(glassesView(currentList(s), 1).next, /^누르면 되돌리기\n/)
   s = setDone(setDone(s, 1, 0, true), 1, 2, true)
-  assert.equal(glassesView(currentList(s), 3).body, '모두 챙겼습니다\n합계 7,700원 · 가격 없음 1개')
+  v = glassesView(currentList(s), 3)
+  assert.deepEqual([v.body, v.next], ['모두 챙겼습니다', '합계 7,700원 · 가격 없음 1개'])
 })
-test('가격이 없는 목록은 지금까지와 똑같다', () => {
+test('가격이 없는 목록은 금액 없이 보여 준다', () => {
   const v = glassesView(currentList(list('여권\n노트북')), null)
-  assert.deepEqual([v.body, v.hint, v.hintBright], ['□ 여권', '누르면 챙김', false])
+  assert.deepEqual([v.status, v.body, v.next, v.hint], ['0/2 · 장보기', '□ 여권', '□ 노트북', ' '])
   assert.equal(createFlow()(currentList(list('여권'))!.items, null, 'tap', 0).mark?.done, true)
 })

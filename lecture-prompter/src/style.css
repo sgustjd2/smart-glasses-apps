@@ -21,7 +21,10 @@ main { max-width: 640px; margin: 0 auto; padding: 20px 16px calc(32px + env(safe
 h1 { font-size: 20px; margin: 0; }
 h2 { font-size: 16px; margin: 0 0 4px; }
 p { margin: 8px 0; word-break: keep-all; }
-section { margin-top: 28px; }
+section { margin-top: 32px; }
+details { margin-top: 32px; }
+details h2 { margin-top: 16px; }
+summary { min-height: 44px; line-height: 44px; color: var(--muted); cursor: pointer; }
 .row { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
 .help { color: var(--muted); font-size: 14px; }
 #paste-note { margin: 8px 0 16px; }
@@ -34,7 +37,7 @@ textarea, input[type='number'] {
   border-radius: 6px;
   font: inherit;
 }
-textarea { display: block; width: 100%; padding: 12px; margin-top: 8px; resize: vertical; }
+textarea { display: block; width: 100%; padding: 12px; line-height: 1.8; margin-top: 8px; resize: vertical; }
 input[type='number'] { width: 84px; height: 44px; padding: 0 8px; text-align: right; }
 .choice { display: flex; align-items: center; gap: 10px; min-height: 44px; }
 .choice input { width: 20px; height: 20px; accent-color: var(--accent); }

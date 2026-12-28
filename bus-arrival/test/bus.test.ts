@@ -88,23 +88,25 @@ const stop = { id: 1, ars: '12121', name: '회사 앞', station: '시험', route
 const board: Board = { at: T, buses: [bus('1', a(560, 6), a(1300)), bus('2', a(null, null, '운행종료')), bus('3', a(205, 2), a(660)), bus('9', a(10))] }
 
 test('고른 버스만 먼저 오는 차례로 보여 준다', () => {
-  assert.deepEqual(busLines(stop, board, T), ['버스3 · 3분 · 2정거장 전 · 다음 11분', '버스1 · 9분 · 6정거장 전 · 다음 21분', '버스2 · 운행종료', '버스4 · 정보 없음'])
+  assert.deepEqual(busLines(stop, board, T), ['버스3 · 3분 (다음 11분)', '버스1 · 9분 (다음 21분)', '버스2 · 운행종료', '버스4 · 정보 없음'])
   // 시간이 지나면 줄어들고, 정거장 수는 오래되면 뺀다
-  assert.equal(busLines(stop, board, T + 150_000)[0], '버스3 · 곧 도착 · 다음 8분')
-  assert.equal(busLines(stop, board, T + 300_000)[0], '버스3 · 지나갔을 수 있음 · 다음 6분')
+  assert.equal(busLines(stop, board, T + 150_000)[0], '버스3 · 곧 도착 (다음 8분)')
+  assert.equal(busLines(stop, board, T + 300_000)[0], '버스3 · 지나갔을 수 있음 (다음 6분)')
 })
 test('받은 때와 오래된 정보를 알린다', () => {
   const two = [stop, { ...stop, id: 2 }]
   const v = (now: number, error = '', paused = false) => { const x = glassesView(two, 1, board, now, error, paused); return [x.status, x.hint, x.hintBright] }
-  assert.deepEqual(v(T), ['1/2 · 회사 앞 · 14:32 기준', '밀면 다른 정류장', false])
-  assert.deepEqual(v(T + OLD_MS), ['1/2 · 회사 앞 · 14:32 기준', '14:32에 받은 오래된 정보', true])
-  assert.deepEqual(v(T + OLD_MS, '내 서버에 연결되지 않습니다').slice(1), ['내 서버에 연결되지 않습니다 · 14:32 정보', true])
-  assert.deepEqual(v(T + OLD_MS, '', true).slice(1), ['멈춤 · 누르면 새로 고침', true])
+  assert.deepEqual(v(T), ['1/2 · 회사 앞 · 14:32 기준', ' ', false])
+  assert.deepEqual(v(T + OLD_MS), ['1/2 · 회사 앞 · 14:32 기준', '1/2 · 회사 앞 · 14:32 오래된 정보', true])
+  assert.deepEqual(v(T + OLD_MS, '내 서버에 연결되지 않습니다').slice(1), ['1/2 · 14:32 정보 · 내 서버에 연결되지 않습니다', true])
+  assert.deepEqual(v(T + OLD_MS, '', true).slice(1), ['1/2 · 회사 앞 · 14:32 멈춤 · 누르면 새로', true])
   assert.match(glassesView([], null, null, T, '', false).body, /추가하세요/)
-  assert.equal(glassesView(two, 1, null, T, '내 서버에 연결되지 않습니다', false).hint, '누르면 다시 받기')
+  assert.equal(glassesView(two, 1, null, T, '내 서버에 연결되지 않습니다', false).body, '내 서버에 연결되지 않습니다\n누르면 다시 받기')
   const many = { ...stop, routes: Array.from({ length: 8 }, (_, i) => ({ id: String(i), name: `버스${i}` })) }
   const x = glassesView([many], 1, board, T, '', false)
-  assert.deepEqual([x.body.split('\n').length, x.hint], [6, '그 밖에 2대'])
+  assert.deepEqual([x.body.split('\n').length, x.body.split('\n')[2]], [3, '그 밖에 6대'])
+  // 이름이 길어도 받은 시각은 잘리지 않는다
+  assert.match(glassesView([{ ...stop, name: '아주 긴 정류장 이름 '.repeat(8) }], 1, board, T, '', false).status, /\.\.\. · 14:32 기준$/)
 })
 test('새로 받는 때', () => {
   assert.equal(shouldAsk(0, undefined, -IDLE_MS, false), true)
@@ -143,8 +145,8 @@ test('저장한 정류장이 가까우면 먼저, 아니면 가장 가까운 정
   assert.equal(pickNear(s, []), null)
   assert.deepEqual(allStops(s, near).map((x) => x.id), [1, -99999])
   const v = glassesView(allStops(EMPTY, near), -99999, { ...board, next: ['시청'] }, T, '', false)
-  assert.equal(v.status, '1/2 · 새 정류장 · 다음 시청 · 14:32 기준')
-  assert.equal(v.body.split('\n').length, 4)
+  assert.equal(v.status, '1/2 · 새 정류장 (다음 시청) · 14:32 기준')
+  assert.equal(v.body.split('\n').length, 3)
   assert.match(glassesView([], null, null, T, '', false, true).body, /찾는 중/)
 })
 test('먼저 오는 두 대를 크게 보여 주고, 오래되면 글로만 보여 준다', () => {

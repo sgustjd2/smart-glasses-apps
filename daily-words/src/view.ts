@@ -5,9 +5,9 @@ import { current, type State } from './study.ts'
 import { oneLine } from './text.ts'
 import { hiragana, LANGS, type Word } from './words.ts'
 
-/** 위에서부터 남은 수, 단어, 안내. hintBright면 안내도 밝게 한다.
+/** 위에서부터 남은 수, 본문. hint가 있으면 제목 대신 띄우고, hintBright면 밝게 한다. focus는 밝게 보일 줄.
  *  big은 크게 보여 줄 때의 글이고, 큰 글자를 못 쓰면 위의 글을 그대로 쓴다. of가 바뀌면 화면을 다시 만든다 */
-export type GlassesView = { status: string; body: string; hint: string; hintBright: boolean; big?: { of: string; items: Big[]; body: string; hint?: string } }
+export type GlassesView = { status: string; body: string; hint: string; hintBright: boolean; focus?: number; big?: { of: string; items: Big[]; body: string; hint?: string; focus?: number } }
 
 const JAPANESE = '"Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif'
 
@@ -36,14 +36,16 @@ export function soundOf({ word, reading }: Word): string {
 /** trouble 서버에서 단어를 받지 못한 까닭 */
 export function glassesView(s: State, making: boolean, trouble: string): GlassesView {
   const card = current(s)
+  const notice = (body: string): GlassesView => ({ status: '오늘의 단어', body, hint: ' ', hintBright: false, focus: 0 })
   if (!card) {
     const left = s.cards.some((c) => s.langs.includes(c.word.lang))
-    if (left) return { status: '오늘의 단어', body: `오늘 볼 단어를 다 봤습니다\n외운 단어 ${s.done}개`, hint: ' ', hintBright: false }
-    return { status: '오늘의 단어', body: trouble || (making ? '컴퓨터가 단어를 만드는 중입니다\n2분쯤 걸립니다' : '단어를 받는 중입니다'), hint: ' ', hintBright: false }
+    if (left) return notice(`오늘 볼 단어를 다 봤습니다\n외운 단어 ${s.done}개`)
+    return notice(trouble || (making ? '컴퓨터가 단어를 만드는 중입니다\n2분쯤 걸립니다' : '단어를 받는 중입니다'))
   }
   const w = card.word
-  const status = oneLine(`${LANGS[w.lang]} · ${card.born === null ? '새 단어' : '복습'} · ${s.queue.length}개 남음`)
-  if (!s.open) return { status, body: oneLine(w.word), hint: '누르면 뜻', hintBright: false,
+  const status = oneLine(`${LANGS[w.lang]} ${card.born === null ? '새 단어' : '복습'} · ${s.queue.length}개 남음`)
+  if (!s.open) return { status, body: oneLine(w.word), hint: ' ', hintBright: false,
     big: { of: w.word, items: [{ value: w.word, notes: [], ...(w.lang === 'ja' ? { font: JAPANESE } : null) }], body: ' ' } }
-  return { status, body: [[w.word, soundOf(w)].filter(Boolean).join(' '), w.meaning, w.example, w.translation].map(oneLine).join('\n'), hint: '누르면 외움 · 아래로 밀면 다시', hintBright: false }
+  // 뜻을 볼 때는 단어와 소리를 제목 자리에 밝게 둔다.
+  return { status, body: [w.meaning, w.example, w.translation].map(oneLine).join('\n'), hint: oneLine([w.word, soundOf(w)].filter(Boolean).join(' ')), hintBright: true, focus: 0 }
 }

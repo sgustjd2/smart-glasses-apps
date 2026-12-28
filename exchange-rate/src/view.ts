@@ -2,11 +2,12 @@
 import type { Currency, Rates } from './rates.ts'
 import { oneLine } from './text.ts'
 
-export type GlassesView = { status: string; body: string; hint: string; hintBright: boolean }
+/** hint가 있으면 제목 대신 띄운다. focus는 밝게 보일 줄(없으면 모두), paragraph는 여러 줄로 넘기는 글 */
+export type GlassesView = { status: string; body: string; hint: string; hintBright: boolean; focus?: number; paragraph?: boolean }
 
 /** 환율이 이보다 오래전 것이면 밝게 알린다 */
 export const OLD_MS = 3 * 24 * 60 * 60_000
-const STEPS = [[1, 5, 10, 50], [100, 300, 500, 1000]]
+const STEPS = [[1, 5, 10], [50, 100, 300], [500, 1000]]
 
 /** 가장 작은 금액. 원화로 500원 이상이 되는 10의 거듭제곱 */
 export const unitOf = (won: number) => 10 ** Math.max(0, Math.ceil(Math.log10(500 / won) - 1e-9))
@@ -23,9 +24,9 @@ export function glassesView({ currency, rates, page, now, error }: Input): Glass
   const won = rates?.won[currency.code]
   if (!rates || !won) return { status: currency.name, body: error || (rates ? '이 통화의 환율이 없습니다' : '환율을 받는 중입니다'), hint: error ? '누르면 다시 받기' : ' ', hintBright: false }
   const old = now - rates.at >= OLD_MS
-  const hint = error || (old ? '오래된 환율입니다 · 누르면 다시 받기' : page ? '밀면 작은 금액' : '밀면 큰 금액')
+  const hint = error || (old ? `${day(rates.at)} 환율 · 오래됨 · 누르면 다시` : ' ')
   return {
-    status: `${currency.name} · ${day(rates.at)} 환율`,
+    status: `${currency.name} · ${day(rates.at)} 환율 · ${page + 1}/${STEPS.length}`,
     body: amounts(won, page).map((a) => oneLine(`${amountText(a.amount)}${currency.unit} = ${number(a.won)}원`)).join('\n'),
     hint: oneLine(hint), hintBright: old,
   }

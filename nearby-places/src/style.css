@@ -56,3 +56,12 @@ select { font: inherit; width: 100%; min-height: 44px; margin-top: 6px; }
 ol { padding-left: 22px; }
 li { padding: 4px 0; }
 #refresh { margin-top: 12px; }
+
+/* 읽기 쉽게: 핵심 줄만 굵게, 줄 사이를 띄우고, 긴 설명은 접는다 */
+h2 { margin-top: 32px; }
+#now { padding: 14px 16px; }
+#now-body { font-weight: 500; line-height: 1.9; }
+#now-body .sub { color: var(--muted); font-weight: 400; }
+details { margin-top: 32px; }
+summary { min-height: 44px; line-height: 44px; color: var(--muted); cursor: pointer; }
+details .note { margin-top: 8px; }

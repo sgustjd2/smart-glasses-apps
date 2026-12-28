@@ -3,21 +3,20 @@ import {
   CreateStartUpPageContainer, type EvenAppBridge, RebuildPageContainer, StartUpPageCreateResult,
   TextContainerProperty, TextContainerUpgrade,
 } from '@evenrealities/even_hub_sdk'
-import { BOX_PADDING, boxHeight, BRIGHT, DIM, NOTE_LINES, SCREEN_HEIGHT, SCREEN_WIDTH } from './device.ts'
+import { BOX_PADDING, boxHeight, BRIGHT, DIM, NOTE_LINES, ROW_PITCH, ROW_X, SCREEN_HEIGHT, SCREEN_WIDTH } from './device.ts'
 import type { GlassesView } from './view.ts'
 
 const NOTE = { containerID: 1, containerName: 'note' }
 const STATUS = { containerID: 2, containerName: 'status' }
 const NEXT = { containerID: 3, containerName: 'next' }
-const GAP = 8
-const NEXT_Y = SCREEN_HEIGHT - 4 - boxHeight(1)
-const NOTE_Y = NEXT_Y - GAP - boxHeight(NOTE_LINES)
-const STATUS_Y = NOTE_Y - GAP - boxHeight(1)
+const NEXT_Y = SCREEN_HEIGHT - boxHeight(1) - 27
+const NOTE_Y = NEXT_Y - ROW_PITCH * 3
+const STATUS_Y = NOTE_Y - ROW_PITCH
 
 const statusColor = (v: GlassesView) => (v.statusBright ? BRIGHT : DIM)
 
 function pageOf(v: GlassesView) {
-  const box = { xPosition: 0, width: SCREEN_WIDTH, paddingLength: BOX_PADDING, height: boxHeight(1), isEventCapture: 0 }
+  const box = { xPosition: ROW_X, width: SCREEN_WIDTH - ROW_X * 2, paddingLength: BOX_PADDING, height: boxHeight(1), isEventCapture: 0 }
   return {
     containerTotalNum: 3,
     textObject: [

@@ -5,7 +5,7 @@ import type { Place } from './flow.ts'
 import type { Song } from './songs.ts'
 import { oneLine, rowsOf } from './text.ts'
 
-/** 위에서부터 상태, 지금 부를 소절, 이어질 소절, 안내. body만 밝다 */
+/** 위에서부터 상태, 지금 부를 소절, 이어질 소절. hint가 있으면 상태 대신 띄운다. body만 밝다 */
 export type GlassesView = { status: string; body: string; next: string; hint: string }
 
 const cut = (text: string) => { const rows = rowsOf(text); return rows.length > BODY_LINES ? [...rows.slice(0, BODY_LINES - 1), oneLine(rows.slice(BODY_LINES - 1).join(' '))] : rows }
@@ -20,7 +20,7 @@ export function glassesView(songs: Song[], p: Place, cards: Card[]): GlassesView
       status: oneLine(count),
       body: cut(songs[n].title).join('\n') || ' ',
       next: after ? oneLine(`다음 곡: ${after.title}`) : ' ',
-      hint: '누르면 가사 · 밀면 다른 곡',
+      hint: ' ',
     }
   }
   const at = Math.min(p.at, cards.length - 1)
@@ -32,10 +32,8 @@ export function glassesView(songs: Song[], p: Place, cards: Card[]): GlassesView
   }
   const last = at === cards.length - 1
   if (last && after) later.push(oneLine(`다음 곡: ${after.title}`))
-  const timed = cards[at].at !== null
-  let hint = ' '
-  if (last) hint = after ? '누르면 다음 곡' : '누르면 제목으로'
-  else if (timed && p.zero === null) hint = at === 0 ? '이 소절이 시작될 때 누르기' : '멈춤 · 이 소절에서 누르면 이어서'
-  else if (!timed && at === 0) hint = '누르면 다음 소절'
-  return { status: oneLine([count, songs[n].title, cards[at].part].filter(Boolean).join(' · ')), body: cards[at].rows.join('\n'), next: later.join('\n') || ' ', hint }
+  // 박자에 맞춰 기다리는 중인 것만 알린다. 상태 자리에 띄우므로 곡 순번을 함께 적는다.
+  const waiting = cards[at].at !== null && !last && p.zero === null
+  const hint = waiting ? `${count} · ${at === 0 ? '이 소절이 시작될 때 누르기' : '멈춤 · 누르면 이어서'}` : ' '
+  return { status: oneLine([`${count} ${songs[n].title}`, cards[at].part].filter(Boolean).join(' · ')), body: cards[at].rows.join('\n'), next: later.join('\n') || ' ', hint }
 }

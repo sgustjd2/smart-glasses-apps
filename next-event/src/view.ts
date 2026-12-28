@@ -4,8 +4,8 @@ import { type Agenda, type CalendarEvent, nextOf, upcoming } from './events.ts'
 import type { Action } from './input.ts'
 import { oneLine, wrap } from './text.ts'
 
-/** 위에서부터 남은 시간, 일정, 안내. hintBright면 안내도 밝게 한다 */
-export type GlassesView = { status: string; body: string; hint: string; hintBright: boolean }
+/** hint가 있으면 제목 대신 띄운다. focus는 밝게 보일 줄(없으면 모두), paragraph는 여러 줄로 넘기는 글 */
+export type GlassesView = { status: string; body: string; hint: string; hintBright: boolean; focus?: number; paragraph?: boolean }
 /** shown 직접 넘겨 고른 일정. null이면 다음 일정을 따라간다. page 메모의 쪽. null이면 일정 화면 */
 export type State = { shown: string | null; page: number | null; touched: number }
 
@@ -49,10 +49,13 @@ function pick(events: CalendarEvent[], shown: string | null, now: number) {
   return { list, chosen, event: chosen ?? nextOf(list, now) }
 }
 
+/** 메모는 긴 글이라 한 상자에서 넘긴다 */
+const MEMO_LINES = BODY_LINES + 1
+
 function memoPages(e: CalendarEvent): string[] {
   const lines = wrap(e.memo)
   if (!lines.length) return ['메모가 없습니다']
-  return Array.from({ length: Math.ceil(lines.length / BODY_LINES) }, (_, i) => lines.slice(i * BODY_LINES, (i + 1) * BODY_LINES).join('\n'))
+  return Array.from({ length: Math.ceil(lines.length / MEMO_LINES) }, (_, i) => lines.slice(i * MEMO_LINES, (i + 1) * MEMO_LINES).join('\n'))
 }
 
 export const isBlank = (state: State, now: number) => now - state.touched >= IDLE_MS
@@ -78,8 +81,10 @@ export function press(state: State, action: Action, events: CalendarEvent[], now
 /** error 서버에서 받지 못한 까닭. agenda.error는 서버가 캘린더를 읽지 못한 까닭 */
 export function glassesView(agenda: Agenda | null, state: State, error: string, now: number): GlassesView {
   if (isBlank(state, now)) return { status: ' ', body: ' ', hint: ' ', hintBright: false }
-  const problem = error || (agenda?.error ? `${agenda.error}${agenda.at ? ` · ${clock(agenda.at)} 정보` : ''}` : '')
-  const plain = (body: string, hint = ' ', bright = false): GlassesView => ({ status: '다음 일정', body, hint, hintBright: bright })
+  const trouble = error || agenda?.error || ''
+  const at = agenda?.at ? `${clock(agenda.at)} 정보` : ''
+  const problem = [trouble, trouble && at].filter(Boolean).join(' · ')
+  const plain = (body: string, hint = ' ', bright = false): GlassesView => ({ status: '다음 일정', body, hint, hintBright: bright, focus: 0 })
   if (!agenda) return plain(error || '받는 중입니다')
   if (!agenda.connected) return plain('연결한 캘린더가 없습니다\n폰 화면에서 연결해 주세요', error || ' ', !!error)
 
@@ -88,12 +93,16 @@ export function glassesView(agenda: Agenda | null, state: State, error: string, 
   if (state.page !== null && chosen) {
     const pages = memoPages(event)
     const page = Math.min(state.page, pages.length - 1)
-    return { status: oneLine(event.title), body: pages[page], hint: pages.length > 1 ? `${page + 1}/${pages.length} · 밀면 넘김 · 누르면 일정` : '누르면 일정', hintBright: false }
+    const position = pages.length > 1 ? `${page + 1}/${pages.length} · ` : ''
+    return { status: oneLine(`${position}${event.title}`), body: pages[page], hint: ' ', hintBright: false, paragraph: true }
   }
+  const position = `${list.indexOf(event) + 1}/${list.length}`
   return {
-    status: oneLine(`${list.indexOf(event) + 1}/${list.length} · ${leftText(event, now)}`),
+    status: oneLine(`${position} · ${leftText(event, now)}`),
     body: [event.title, timeText(event, now), event.place].filter(Boolean).map(oneLine).join('\n'),
-    hint: problem ? oneLine(problem) : list.length > 1 ? '누르면 메모 · 밀면 다른 일정' : '누르면 메모',
-    hintBright: !!problem,
+    // 안내가 제목을 대신하므로 몇 번째인지와 받은 시각을 앞에 둔다. 뒤는 잘릴 수 있다.
+    hint: trouble ? oneLine([position, at, trouble].filter(Boolean).join(' · ')) : ' ',
+    hintBright: !!trouble,
+    focus: 0,
   }
 }

@@ -13,8 +13,8 @@ const on = (card: Card, extra: Partial<Extract<Screen, { name: 'card' }>> = {}) 
   glassesView(state({ name: 'card', card, origin: null, page: 0, sound: 'off', speakId: 0, result: null, ...extra }), card.lang)
 
 function fits(v: GlassesView, label: string) {
-  const limits = { head: 1, main: MAIN_LINES, sub: SUB_LINES, hint: 1 }
-  for (const [key, max] of Object.entries(limits) as [keyof GlassesView, number][]) {
+  const limits = { head: 1, main: MAIN_LINES, sub: SUB_LINES }
+  for (const [key, max] of Object.entries(limits) as ['head' | 'main' | 'sub', number][]) {
     assert.ok(v[key], `${label} ${key} 비어 있음`)
     assert.ok(measureTextWrap(v[key], LINE_WIDTH).lineCount <= max, `${label} ${key}: ${v[key]}`)
     assert.ok(new TextEncoder().encode(v[key]).length <= 999)
@@ -75,6 +75,9 @@ test('긴 문장은 쪽으로 나뉘고, 이어 붙이면 빠진 글자가 없�
     for (let page = 0; page < pages; page++) {
       const v = on(card, { page })
       fits(v, `${lang} ${page}`)
+      // 소리 안내가 떠도 쪽 번호까지 한 줄에 들어간다.
+      for (const result of ['done', 'untested', 'blocked', 'noVoice', 'failed'] as const) fits(on(card, { page, result }), `${lang} ${page} ${result}`)
+      assert.match(on(card, { page, result: 'blocked' }).head, new RegExp(`${page + 1}/${pages}쪽$`))
       shown.push(v.main)
     }
     const plain = (t: string) => t.replace(/\s/g, '')
@@ -101,11 +104,11 @@ test('끊어 읽기 표시로 줄을 시작하지 않는다', () => {
 })
 
 test('소리 안내는 실제 상태를 말한다', () => {
-  assert.match(on(water, { sound: 'starting' }).hint, /요청함/)
-  assert.match(on(water, { sound: 'on' }).hint, /읽는 중/)
-  assert.match(on(water, { result: 'done' }).hint, /다 읽음.*무음 모드/)
-  assert.match(on(water, { result: 'untested' }).hint, /소리 시험/)
-  assert.match(on(water, { result: 'noVoice' }).hint, /음성이 없음/)
+  assert.match(on(water, { sound: 'starting' }).head, /요청함/)
+  assert.match(on(water, { sound: 'on' }).head, /읽는 중/)
+  assert.match(on(water, { result: 'done' }).head, /다 읽음.*무음 모드/)
+  assert.match(on(water, { result: 'untested' }).head, /소리 시험/)
+  assert.match(on(water, { result: 'noVoice' }).head, /음성이 없음/)
 })
 
 test('문장이 하나도 없어도 빈 화면이 아니다', () => {

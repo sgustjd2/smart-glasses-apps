@@ -14,6 +14,14 @@ type Host = {
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
 const setText = (id: string, text: string) => { if ($(id).textContent !== text) $(id).textContent = text }
+/** 본문을 한 줄씩 그린다. 밝게 볼 줄이 정해져 있으면 나머지는 흐리게 */
+function setLines(id: string, body: string, focus?: number) {
+  const el = $(id)
+  const key = `${focus}\n${body}`
+  if (el.dataset.key === key) return
+  el.dataset.key = key
+  el.replaceChildren(...body.split('\n').map((text, i) => Object.assign(document.createElement('div'), { textContent: text, className: focus === undefined || focus === i ? '' : 'sub' })))
+}
 const dateOf = (id: string) => `${Number(id.slice(4, 6))}월 ${Number(id.slice(6, 8))}일 ${id.slice(9, 11)}:${id.slice(11, 13)}`
 
 export function createPhone(host: Host) {
@@ -79,8 +87,8 @@ export function createPhone(host: Host) {
       $('ready').hidden = !!run
       if (run) {
         setText('now-status', view.status)
-        setText('now-body', view.body)
-        setText('now-hint', view.hintBright ? view.hint : '')
+        $('now-status').classList.toggle('error', view.hintBright)
+        setLines('now-body', view.body, view.focus)
         $('end').hidden = run.ended
       }
       const shown = list.filter((m) => m.id !== run?.id)

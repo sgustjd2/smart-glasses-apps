@@ -3,6 +3,14 @@ import { ahead, type Board, type GlassesView, WET_MM } from './view.ts'
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
 const setText = (id: string, text: string) => { if ($(id).textContent !== text) $(id).textContent = text }
+/** 본문을 한 줄씩 그린다. 밝게 볼 줄이 정해져 있으면 나머지는 흐리게 */
+function setLines(id: string, body: string, focus?: number) {
+  const el = $(id)
+  const key = `${focus}\n${body}`
+  if (el.dataset.key === key) return
+  el.dataset.key = key
+  el.replaceChildren(...body.split('\n').map((text, i) => Object.assign(document.createElement('div'), { textContent: text, className: focus === undefined || focus === i ? '' : 'sub' })))
+}
 const HOUR = 3_600_000
 
 export function createPhone(refresh: () => void) {
@@ -13,7 +21,7 @@ export function createPhone(refresh: () => void) {
   return {
     render(board: Board | null, view: GlassesView) {
       setText('now-status', view.status)
-      setText('now-body', view.body)
+      setLines('now-body', view.body, view.focus)
       setText('now-hint', view.hintBright ? view.hint : '')
       const hours = board ? ahead(board.forecast, Date.now()) : []
       const key = JSON.stringify(hours)
