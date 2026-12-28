@@ -2,8 +2,8 @@
 import { randomUUID } from 'node:crypto'
 import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { basename, extname, join } from 'node:path'
-import type { Board, Job } from '../src/types.ts'
-import type { Agent } from './agents.ts'
+import type { Job } from '../src/types.ts'
+import { type Agent, OverLimit } from './agents.ts'
 
 const KEEP = 50
 const MAX_RUNNING = 3
@@ -30,6 +30,8 @@ export function createHub(agents: Agent[], { dir, daily = 100, now = Date.now, l
     }
     for (const job of jobs) if (job.state === 'running') Object.assign(job, { state: 'failed', answer: '컴퓨터의 서버가 다시 켜져 중단됐습니다.', endedAt: now() })
   }
+  /** "새 대화"라고 한 때. 이보다 먼저 물은 것은 이어 묻기에서 뺀다 */
+  const fresh = new Map<string, number>()
   let day = ''
   let used = 0
 
@@ -41,7 +43,7 @@ export function createHub(agents: Agent[], { dir, daily = 100, now = Date.now, l
   }
 
   function promptOf(agent: Agent, question: string): string {
-    const past = jobs.filter((j) => j.agent === agent.id && j.question && j.state === 'done' && now() - j.endedAt < RECENT_MS).slice(-RECENT)
+    const past = jobs.filter((j) => j.agent === agent.id && j.question && j.state === 'done' && j.at > (fresh.get(agent.id) ?? 0) && now() - j.endedAt < RECENT_MS).slice(-RECENT)
     const talk = past.map((j) => `사용자: ${j.question}\n답: ${j.answer.slice(0, 1000)}`).join('\n')
     return `${RULES}\n\n${talk ? `[지난 대화]\n${talk}\n\n` : ''}[질문]\n${question}`
   }
@@ -70,7 +72,7 @@ export function createHub(agents: Agent[], { dir, daily = 100, now = Date.now, l
     }
     ends.set(job.id, agent.ask(prompt).then(
       ({ text, usage }) => text.trim() ? end('done', text.trim(), usage ?? '') : end('failed', '답이 비어 있습니다.', ''),
-      (error) => end('failed', '답을 받지 못했습니다. 컴퓨터에서 확인해 주세요.', String(error?.message ?? error).slice(0, 300)),
+      (error) => end('failed', error instanceof OverLimit ? `${agent.name}의 사용 한도를 다 썼습니다. 다른 에이전트에게 물어보세요.` : '답을 받지 못했습니다. 컴퓨터에서 확인해 주세요.', String(error?.message ?? error).slice(0, 300)),
     ))
     return job
   }
@@ -103,10 +105,12 @@ export function createHub(agents: Agent[], { dir, daily = 100, now = Date.now, l
 
   return {
     agents, ask, wait,
-    board(): Board {
+    board() {
       readInbox()
-      return { agents: agents.map(({ id, name }) => ({ id, name })), jobs: jobs.slice(-20).reverse() }
+      return { agents: agents.map(({ id, name, names }) => ({ id, name, call: names[0] ?? name })), jobs: jobs.slice(-20).reverse() }
     },
+    /** 지난 대화를 잊는다. agentId가 없으면 모두 */
+    forget(agentId?: string) { for (const a of agents) if (!agentId || a.id === agentId) fresh.set(a.id, now()) },
     promise(job: Job) { job.promised = true; save() },
     /** "결과 알려줘"의 답. 기다리라고 한 일이 먼저이고, 없으면 가장 새 질문이다. 소식은 빼고 찾는다 */
     result(agentId?: string): Job | undefined {

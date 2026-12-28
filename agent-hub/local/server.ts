@@ -5,7 +5,8 @@ import { readFile } from 'node:fs/promises'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import { homedir } from 'node:os'
 import { extname, join, normalize, sep } from 'node:path'
-import { type Custom, customAgent, localAgents } from './agents.ts'
+import type { Board } from '../src/types.ts'
+import { type Agent, type Custom, customAgent, localAgents, missingAgents } from './agents.ts'
 import { demoAgents } from './demo.ts'
 import { Busy, createHub, type Hub } from './hub.ts'
 import { answerVoice } from './voice.ts'
@@ -78,7 +79,7 @@ export function createApp(hub: Hub, token: string, dist = DIST) {
 
     if (pathname === '/api/jobs') {
       if (!fromMyPage(req)) return res.writeHead(403).end()
-      if (req.method === 'GET') return json(res, 200, hub.board())
+      if (req.method === 'GET') return json(res, 200, { ...hub.board(), voice: !!token, missing: missingAgents(hub.agents) } satisfies Board)
       if (req.method !== 'POST') return res.writeHead(405).end()
       let agent, question
       try {
@@ -105,6 +106,9 @@ export function createApp(hub: Hub, token: string, dist = DIST) {
   }
 }
 
+/** 같은 id면 사람이 설정에 적은 것을 쓴다 */
+export const withCustom = (found: Agent[], custom: Agent[]) => [...found.filter((a) => !custom.some((c) => c.id === a.id)), ...custom]
+
 /** 설정 파일은 없어도 된다. first 이름 없이 말했을 때 맡을 에이전트 */
 function readConfig(path: string): { first?: string; daily?: number; agents?: Custom[] } {
   try { return JSON.parse(readFileSync(path, 'utf8')) } catch (error) {
@@ -120,10 +124,10 @@ if (import.meta.main) {
   const token = process.env.AGENT_HUB_TOKEN ?? process.env.G2_BRIDGE_TOKEN ?? ''
   const config = demo ? {} : readConfig(join(dir, 'config.json'))
   const cwd = join(dir, 'work')
-  const agents = demo ? demoAgents() : [...localAgents(cwd), ...(config.agents ?? []).map((c) => customAgent(c, cwd))]
+  const agents = demo ? demoAgents() : withCustom(localAgents(cwd), (config.agents ?? []).map((c) => customAgent(c, cwd)))
   if (config.first) agents.sort((a, b) => Number(b.id === config.first) - Number(a.id === config.first))
   if (!agents.length) {
-    console.error('쓸 수 있는 에이전트가 없습니다. hermes, claude, codex 중 하나를 설치하거나 config.json에 적으세요.')
+    console.error('쓸 수 있는 에이전트가 없습니다. README의 준비하기를 보세요.')
     process.exit(1)
   }
   if (token && token.length < 24) {

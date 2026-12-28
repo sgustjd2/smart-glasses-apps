@@ -1,4 +1,5 @@
 // 폰과 컴퓨터 화면. 에이전트를 골라 묻고 답을 읽는다. 새 답이 아래에 쌓인다.
+import { createSetup } from './setup.ts'
 import type { Board, Job } from './types.ts'
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
@@ -36,6 +37,7 @@ export function createPage(ask: (agent: string, question: string) => Promise<str
   const input = $<HTMLTextAreaElement>('question')
   const send = $<HTMLButtonElement>('send')
   const thread = $('thread')
+  const renderSetup = createSetup()
   const items = new Map<string, { of: string; node: HTMLElement }>()
   let agentsShown = ''
   let orderShown = ''
@@ -146,7 +148,7 @@ export function createPage(ask: (agent: string, question: string) => Promise<str
 
   return {
     render(board: Board | null, offline: boolean) {
-      const status = offline ? '연결 안 됨' : board ? '내 컴퓨터에 연결됨' : '연결하는 중'
+      const status = offline ? '연결 안 됨' : board ? '연결됨' : '연결하는 중'
       const connection = $('connection')
       if (connection.textContent !== status) {
         connection.textContent = status
@@ -156,6 +158,7 @@ export function createPage(ask: (agent: string, question: string) => Promise<str
       if (!board) return
       renderAgents(board)
       renderJobs(board)
+      renderSetup(board)
     },
     showGlassesHelp() { $('glasses-help').hidden = false },
   }

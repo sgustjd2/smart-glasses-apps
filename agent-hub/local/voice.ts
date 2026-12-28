@@ -8,6 +8,7 @@ const WAIT_MS = 20_000
 /** 안경의 답 화면은 400~500자에서 잘린다는 보고가 있다 */
 const LIMIT = 350
 const RESULT = /^\s*결과(를|는)?(\s*좀)?(\s*(알려|보여|확인해?)\s*(줘|주세요)?)?[\s.?!]*$/
+const NEW_TALK = /^\s*(새|새로운)\s*대화(\s*(시작|시작해|시작하자|하자))?(\s*(줘|주세요))?[\s.?!]*$/
 
 export function spoken(raw: string): string {
   const text = raw.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/^\s*#+\s*/gm, '').replace(/[*`]+/g, '')
@@ -33,6 +34,10 @@ export async function answerVoice(hub: Hub, text: string, agentId?: string, wait
   if (RESULT.test(text)) {
     const job = hub.result(agentId)
     return !job ? '아직 맡긴 일이 없어요.' : job.state === 'running' ? `${job.from}가 아직 하는 중이에요.` : spoken(job.answer)
+  }
+  if (NEW_TALK.test(text)) {
+    hub.forget(agentId)
+    return '새 대화를 시작할게요.'
   }
   const { agent, question } = route(text, agentId ? hub.agents.filter((a) => a.id === agentId) : hub.agents)
   try {

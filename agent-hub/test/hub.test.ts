@@ -5,9 +5,9 @@ import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { type Agent, childEnv, customAgent, runCommand } from '../local/agents.ts'
+import { type Agent, childEnv, customAgent, localAgents, missingAgents, runCommand } from '../local/agents.ts'
 import { createHub } from '../local/hub.ts'
-import { createApp } from '../local/server.ts'
+import { createApp, withCustom } from '../local/server.ts'
 import { answerVoice, route, spoken } from '../local/voice.ts'
 import { pagesOf } from '../src/text.ts'
 import type { Board } from '../src/types.ts'
@@ -197,14 +197,62 @@ test('안경 글은 길이 제한을 지키고 장을 넘긴다', () => {
   const pages = pagesOf('스마트 안경에서 읽는 긴 답입니다. '.repeat(60))
   assert.ok(pages.length > 1 && pages.every((p) => Buffer.byteLength(p) <= 999 && p.split('\n').length <= 6))
   const job = { id: 'a', agent: 'x', from: 'X', question: 'q', state: 'done' as const, answer: '긴 답 '.repeat(400), at: 0, endedAt: 1 }
-  const board: Board = { agents: [], jobs: [job, { ...job, id: 'b' }] }
+  const board: Board = { agents: [], voice: true, missing: [], jobs: [job, { ...job, id: 'b' }] }
   const next = move(board, LATEST, 'next')
   assert.deepEqual(next, { id: 'a', page: 1 })
   assert.match(glassesView(board, next, false).hint, /^2\//)
   assert.equal(move(board, next, 'tap').id, 'b')
   assert.deepEqual(move(board, { id: 'b', page: 0 }, 'tap'), LATEST)
-  const newer: Board = { agents: [], jobs: [{ ...job, id: 'c' }, ...board.jobs] }
+  const newer: Board = { agents: [], voice: true, missing: [], jobs: [{ ...job, id: 'c' }, ...board.jobs] }
   assert.deepEqual(follow(board, newer, { id: 'b', page: 0 }), LATEST)
   assert.deepEqual(follow(board, newer, next), next)
   assert.deepEqual(follow(board, board, { id: 'b', page: 0 }), { id: 'b', page: 0 })
+})
+
+test('새 대화라고 하면 앞에서 한 말을 넘기지 않고 하루 한도도 쓰지 않는다', async () => {
+  const [a, b] = [fake(), fake(0, 'codex', ['코덱스'])]
+  let now = 1_000_000
+  const hub = createHub([a.agent, b.agent], { now: () => now, daily: 4 })
+  const say = (text: string, id?: string) => { now += 20_000; return answerVoice(hub, text, id) }
+  await say('가', 'hermes')
+  await say('나', 'codex')
+  assert.match(await say('새 대화.', 'codex'), /새 대화/)
+  await say('다', 'hermes')
+  await say('라', 'codex')
+  assert.match(a.prompts[1], /지난 대화/)
+  assert.doesNotMatch(b.prompts[1], /지난 대화/)
+  assert.equal(b.prompts.length, 2)
+  assert.equal(route('새 대화 주제 추천해 줘', hub.agents).question, '새 대화 주제 추천해 줘')
+})
+
+test('제미나이는 전용 키가 있을 때만 붙고, 한도를 넘으면 그렇다고 알린다', async () => {
+  assert.deepEqual(localAgents('.', { PATH: '', GEMINI_API_KEY: '다른 곳의 유료 키' }), [])
+  const found = localAgents('.', { PATH: '', AGENT_HUB_GEMINI_API_KEY: 'k' })
+  assert.deepEqual(found.map((a) => a.id), ['gemini'])
+  assert.deepEqual(missingAgents(found).map((a) => a.id), ['claude', 'codex', 'hermes'])
+  const mine = fake(0, 'gemini').agent
+  assert.deepEqual(withCustom(found, [mine]), [mine])
+
+  const real = globalThis.fetch
+  const sent: any[] = []
+  let status = 200
+  globalThis.fetch = async (url, init) => { sent.push([url, JSON.parse(String(init!.body))]); return Response.json({ choices: [{ message: { content: '서울' } }] }, { status }) }
+  try {
+    const hub = createHub(found)
+    assert.equal(await answerVoice(hub, '제미나이한테 수도 알려줘'), '서울')
+    assert.match(sent[0][0], /generativelanguage\.googleapis\.com/)
+    assert.match(sent[0][1].messages[0].content, /웹 검색을 할 수 없다[\s\S]*수도 알려줘$/)
+    status = 429
+    assert.match(await answerVoice(hub, '다른 질문'), /Gemini의 사용 한도/)
+  } finally { globalThis.fetch = real }
+})
+
+test('화면에 음성 연결 여부는 알리고 토큰은 보내지 않는다', async () => {
+  for (const token of [TOKEN, '']) {
+    const s = await serve(createHub([fake().agent]), token)
+    const body = await (await fetch(`${s.url}/api/jobs`)).text()
+    assert.equal(JSON.parse(body).voice, !!token)
+    assert.ok(!body.includes(TOKEN))
+    s.close()
+  }
 })

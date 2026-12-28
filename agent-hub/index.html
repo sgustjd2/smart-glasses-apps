@@ -16,6 +16,7 @@
     <header>
       <h1>에이전트 허브</h1>
       <p id="connection" role="status">연결하는 중</p>
+      <button id="open-setup" type="button">안경 연결</button>
     </header>
 
     <main id="thread" tabindex="-1">
@@ -54,6 +55,33 @@
         </button>
       </div>
     </form>
+    <dialog id="setup" aria-labelledby="setup-title">
+      <header>
+        <h2 id="setup-title">안경 연결</h2>
+        <button id="close-setup" type="button">닫기</button>
+      </header>
+      <div id="setup-body">
+        <p id="setup-problem" class="problem" hidden></p>
+        <h3>1. Even 앱에서 열기</h3>
+        <p>Even AI → Settings → Agent configuration → Custom agent</p>
+        <h3>2. 그대로 넣고 저장하기</h3>
+        <ul class="rows" id="fields"></ul>
+        <h3>3. 안경에서 부르기</h3>
+        <p>"헤이 이븐"이라고 부른 뒤 이름을 붙여 묻습니다. <span id="first-agent"></span></p>
+        <ul class="rows" id="calls"></ul>
+        <p>"새 대화"라고 하면 앞에서 한 말을 잊습니다.</p>
+        <details>
+          <summary>AI마다 따로 등록하기</summary>
+          <p>이름을 부르지 않고 안경에서 AI를 바꿔 쓰고 싶을 때 하나씩 등록합니다. 토큰은 모두 같습니다.</p>
+          <ul class="rows" id="each"></ul>
+        </details>
+        <section id="more" hidden>
+          <h3>더 연결할 수 있는 AI</h3>
+          <ul class="rows" id="missing"></ul>
+          <p>넣은 뒤 허브를 다시 켜면 목록에 나옵니다.</p>
+        </section>
+      </div>
+    </dialog>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

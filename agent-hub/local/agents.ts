@@ -3,6 +3,8 @@ import { spawn } from 'node:child_process'
 import { existsSync, mkdirSync } from 'node:fs'
 import { delimiter, join } from 'node:path'
 
+/** 에이전트의 사용 한도를 다 썼다 */
+export class OverLimit extends Error {}
 export type Reply = { text: string; usage?: string }
 /** names 음성에서 부르는 이름("코덱스한테 …") */
 export type Agent = { id: string; name: string; names: string[]; ask(prompt: string): Promise<Reply> }
@@ -17,6 +19,16 @@ export type Custom = {
 
 /** 질문에 답하는 데 필요 없는 Codex 기능. 연결된 앱, 플러그인, 브라우저, 컴퓨터 조작까지 끈다 */
 const CODEX_OFF = ['shell_tool', 'unified_exec', 'apps', 'browser_use', 'browser_use_external', 'in_app_browser', 'computer_use', 'plugins', 'image_generation', 'view_image', 'goals']
+/** 저절로 찾는 에이전트와 연결하는 법. 화면에서 아직 없는 것을 알려 줄 때 쓴다 */
+const KNOWN = [
+  { id: 'claude', name: 'Claude Code', how: '컴퓨터에 Claude Code를 설치하고 로그인하세요.' },
+  { id: 'codex', name: 'Codex (GPT)', how: '컴퓨터에 Codex를 설치하고 ChatGPT 계정으로 로그인하세요.' },
+  { id: 'gemini', name: 'Gemini', how: 'Google AI Studio에서 결제를 연결하지 않은 프로젝트의 키를 만들어 AGENT_HUB_GEMINI_API_KEY로 넣으세요.' },
+  { id: 'hermes', name: 'Hermes', how: '컴퓨터에 Hermes를 설치하고 모델을 설정하세요.' },
+]
+export const missingAgents = (agents: Agent[]) => KNOWN.filter((k) => !agents.some((a) => a.id === k.id))
+/** 다른 곳에 쓰는 유료 키를 모르고 쓰지 않게 이름을 따로 둔다 */
+const GEMINI_KEY = 'AGENT_HUB_GEMINI_API_KEY'
 const LIMIT_MS = 10 * 60_000
 const POLL_MS = 5000
 const MAX_OUTPUT = 1_000_000
@@ -62,7 +74,7 @@ export function readClaude(out: string): Reply {
   return { text: String(d.result ?? ''), usage: `in=${d.usage?.input_tokens ?? 0} out=${d.usage?.output_tokens ?? 0} usd=${d.total_cost_usd ?? 0}` }
 }
 
-/** 설치된 것만 돌려준다. 파일 쓰기와 명령 실행은 주지 않고 웹 검색만 준다 */
+/** 쓸 수 있는 것만 돌려준다. 파일 쓰기와 명령 실행은 주지 않고 웹 검색만 준다 */
 export function localAgents(cwd: string, env: NodeJS.ProcessEnv = process.env): Agent[] {
   const agents: Agent[] = []
   const hermes = findCommand('hermes', env)
@@ -77,9 +89,14 @@ export function localAgents(cwd: string, env: NodeJS.ProcessEnv = process.env): 
     ask: async (p) => readClaude(await runCommand([claude, '-p', '--model', 'sonnet', '--restricted', '--strict-mcp-config', '--tools', 'WebSearch', '--allowedTools', 'WebSearch', '--no-session-persistence', '--output-format', 'json'], p, cwd)),
   })
   if (codex) agents.push({
-    id: 'codex', name: 'Codex', names: ['코덱스', '지피티', '챗지피티', 'codex', 'gpt'],
+    id: 'codex', name: 'Codex (GPT)', names: ['지피티', '챗지피티', '코덱스', '챗gpt', 'chatgpt', 'codex', 'gpt'],
     ask: async (p) => ({ text: await runCommand([codex, 'exec', '-s', 'read-only', ...CODEX_OFF.flatMap((f) => ['--disable', f]), '--no-subagents', '--web-search', 'live', '--ephemeral', '--skip-git-repo-check', '--ignore-user-config', '--color', 'never', '-'], p, cwd) }),
   })
+  if (env[GEMINI_KEY]) {
+    const gemini = customAgent({ id: 'gemini', name: 'Gemini', names: ['제미나이', '제미니', 'gemini'], url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', tokenEnv: GEMINI_KEY, model: 'gemini-helium' }, cwd, env)
+    // 이 주소는 웹 검색을 못 한다. 날씨나 소식을 지어내지 않게 알려 준다.
+    agents.push({ ...gemini, ask: (p) => gemini.ask(`오늘은 ${new Date().toLocaleDateString('ko', { dateStyle: 'full' })}이다. 너는 웹 검색을 할 수 없다. 날씨, 뉴스, 가격처럼 지금 확인해야 하는 것은 지어내지 말고 확인할 수 없다고 답하라.\n${p}`) })
+  }
   return agents
 }
 
@@ -100,6 +117,7 @@ export function customAgent(c: Custom, cwd: string, env: NodeJS.ProcessEnv = pro
       headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : null) },
       body: JSON.stringify({ model: c.model ?? 'default', messages: [{ role: 'user', content }], stream: false }),
     })
+    if (res.status === 429) throw new OverLimit(`HTTP 429 ${(await res.text()).slice(0, 200)}`)
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     return String((await res.json()).choices[0].message.content ?? '')
   }
