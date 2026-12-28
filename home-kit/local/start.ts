@@ -27,6 +27,8 @@ import { createApp as parcelApp } from '../../parcel-track/local/server.ts'
 import { createStore as parcelStore } from '../../parcel-track/local/store.ts'
 import { createRelay as subwayRelay } from '../../subway-arrival/local/relay.ts'
 import { createApp as subwayApp } from '../../subway-arrival/local/server.ts'
+import { createRelay as bikeRelay } from '../../bike-station/local/relay.ts'
+import { createApp as bikeApp } from '../../bike-station/local/server.ts'
 import { createApi as billApi } from '../../split-bill/local/api.ts'
 import { createApp as billApp } from '../../split-bill/local/server.ts'
 import { type App, APPS, HOME_PORT, keyOf } from './apps.ts'
@@ -75,6 +77,7 @@ async function open(row: Row, build: (dir: string) => Server) {
 const makeWithKey: Record<string, (dir: string, key: string) => Server> = {
   'bus-arrival': (dir, key) => busApp(createRelay(), key, dir),
   'subway-arrival': (dir, key) => subwayApp(subwayRelay(), key, dir),
+  'bike-station': (dir, key) => bikeApp(bikeRelay(), key, dir),
   'live-chat': (dir, key) => chatApp(createYoutube(key), dir),
 }
 async function setKey(app: App, key: string) {
@@ -92,7 +95,7 @@ if (busy) {
   process.exit(1)
 }
 await Promise.all(rows.filter((r) => !keyOf(r.app)).map((r) => open(r, make[r.app.id] ?? plainApp)))
-for (const [id, key] of [['bus-arrival', process.env.SEOUL_BUS_KEY], ['subway-arrival', process.env.SEOUL_SUBWAY_KEY], ['live-chat', process.env.YOUTUBE_API_KEY]]) if (key) await setKey(rows.find((r) => r.app.id === id)!.app, key)
+for (const [id, key] of [['bus-arrival', process.env.SEOUL_BUS_KEY], ['subway-arrival', process.env.SEOUL_SUBWAY_KEY], ['bike-station', process.env.SEOUL_OPEN_KEY], ['live-chat', process.env.YOUTUBE_API_KEY]]) if (key) await setKey(rows.find((r) => r.app.id === id)!.app, key)
 console.log(`\n안경 앱을 켰습니다. 브라우저에서 ${url} 을 여세요.\n쓰는 동안 이 창을 닫지 마세요. 끄려면 이 창을 닫습니다.\n`)
 if (!process.env.NO_BROWSER) {
   const [bin, ...args] = process.platform === 'darwin' ? ['open', url] : process.platform === 'win32' ? ['rundll32.exe', 'url.dll,FileProtocolHandler', url] : ['xdg-open', url]
