@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "store",
+  "main": "server/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "send_metrics": false,
+  "observability": { "enabled": false },
+  "assets": { "directory": "dist", "run_worker_first": ["/api/*"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "app-gallery", "database_id": "9c359dbf-c132-4bba-8048-e414c2d3fd8b" }],
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "41101", "simple": { "limit": 60, "period": 60 } }],
+  "dev": { "ip": "127.0.0.1", "port": 5503, "inspector_port": 5509 }
+}

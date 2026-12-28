@@ -1,0 +1,50 @@
+# 글래스 스토어
+
+스마트 안경 앱을 찾고, 설치하고, 내가 만든 앱도 올리는 스토어입니다.
+
+**https://store.onglass.workers.dev 에서 열리는 시험판입니다.** 앱 19개가 들어 있고 검색, 분류, 설치 방법, GitHub 로그인, 즐겨찾기, 순위, 앱 올리기와 승인, 신고, 회원 관리를 쓸 수 있습니다. 실제 폰과 아이폰 Safari는 확인하지 않았습니다.
+
+## 열어 보기
+
+```bash
+npm install
+npm run dev
+```
+
+브라우저에서 http://127.0.0.1:5503 을 엽니다. `localhost`로 열면 시험 로그인이 나오지 않습니다.
+
+## 써 보기
+
+1. "시험 계정으로 로그인"을 누르고 "앱 올리기"에서 양식을 채워 보냅니다. 주소는 `https://github.com/test-maker/…`로 적습니다.
+2. 로그아웃하고 "시험 관리자로 로그인"을 누른 뒤 "스토어 관리"에서 승인하거나 돌려보냅니다.
+3. 승인하면 첫 화면에 나옵니다.
+4. "스토어 관리"의 탭에서 신고를 처리하고, 회원을 정지하거나 풀고, 관리 기록을 봅니다.
+
+시험으로 넣은 내용은 이 폴더의 `.wrangler`에만 저장됩니다. 지우면 처음 상태가 됩니다.
+
+## 앱 설명 고치기
+
+처음부터 있는 앱 19개의 설명은 `src/apps.ts`에 모여 있습니다. 적을 수 있는 항목은 `src/types.ts`에 있습니다.
+
+- 앱의 새 버전을 배포하면 `version`과 설명, 그림을 함께 고칩니다. 버전이 다르면 `npm test`가 알려 줍니다.
+- 그림은 `public/images/<앱>-glasses.png`와 `<앱>-phone.png`입니다. 안경 그림을 바꾸면 `src/screens.ts`의 글과 자르는 위치도 고칩니다.
+- `qr`에는 실제로 올려 둔 주소만 적습니다.
+
+## 인터넷에 반영하기
+
+```bash
+npx wrangler d1 export DB --remote --output ~/glass-store-backup.sql
+npx wrangler d1 migrations apply DB --remote
+npm run build && npx wrangler deploy
+```
+
+내보낸 파일에는 회원 정보가 있으니 저장소에 넣지 않습니다.
+
+## 개발
+
+```bash
+npm test
+npm run build
+```
+
+화면 설계는 [DESIGN.md](DESIGN.md)에 있습니다.

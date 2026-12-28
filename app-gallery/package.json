@@ -1,0 +1,22 @@
+{
+  "name": "app-gallery",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "npm run build && wrangler d1 migrations apply DB --local && wrangler dev --var DEV_LOGIN:1",
+    "check": "tsc --noEmit && tsc --noEmit -p server",
+    "build": "npm run check && vite build",
+    "test": "node --test \"test/*.test.ts\""
+  },
+  "dependencies": {
+    "qrcode-generator": "^2.0.4"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.6",
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "wrangler": "^4.177.0"
+  }
+}

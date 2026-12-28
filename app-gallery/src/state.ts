@@ -1,0 +1,39 @@
+import type { Draft } from './draft.ts'
+import type { App } from './types.ts'
+
+export type Counts = { favorites: number; downloads: number }
+
+/** 서버와 화면이 주고받는 상태 */
+export type State = {
+  me: { login: string; admin: boolean; /** 정지 사유 */ banned: string | null } | null
+  /** 쓸 수 있는 로그인. 준비되지 않았으면 null */
+  login: 'github' | 'test' | null
+  favorites: string[]
+  counts: Record<string, Counts>
+  /** 관리자에게만: 승인을 기다리는 앱의 수 */
+  pending: number
+  /** 관리자에게만: 처리하지 않은 신고가 있는 앱의 수 */
+  reports: number
+}
+
+/** 공개된 앱 하나 */
+export type Published = { id: string; rev: string; login: string; data: Draft; phone: boolean; /** 마지막으로 승인한 때(초). 기록이 없으면 null */ updated: number | null }
+export type Submission = Published & { status: 'pending' | 'rejected'; reason: string }
+/** hidden은 GitHub 아이디가 바뀌어 내려 둔 앱 */
+export type Mine = { apps: (Published & { hidden: boolean })[]; submissions: Submission[] }
+/** 관리자가 볼 신청. before는 지금 공개된 내용 */
+export type Review = Submission & { before: Draft | null; images: { glasses: boolean; phone: boolean } }
+
+/** 받는 파일이 있는 방법. 이 링크를 누른 것만 센다. */
+export const isDownload = (kind: string) => kind === 'kit' || kind === 'laptop'
+export const hasDownload = (app: Pick<App, 'installs'> | Draft) => app.installs.some((install) => isDownload(install.kind))
+
+export const REPORT_REASONS = ['작동하지 않아요', '설명과 달라요', '위험한 링크나 파일이 있어요', '개인정보가 드러나요', '남의 것을 가져왔어요', '그 밖의 문제']
+export type Member = { id: number; login: string; joined: number | null; seen: number | null; apps: number; banned: string | null; /** 계정은 지웠고 정지 기록만 남음 */ left: boolean; admin: boolean }
+export type Members = { list: Member[]; more: boolean }
+/** hidden은 지금 목록에 보이지 않는 올린 앱 */
+export type Report = { id: string; name: string; builtIn: boolean; hidden: boolean; login: string; reason: string; detail: string; at: number }
+export type LogEntry = { at: number; action: string; target: string; reason: string }
+
+/** 초를 날짜로. 기록이 생기기 전 것은 비어 있다. */
+export const day = (seconds: number | null) => (seconds ? new Date(seconds * 1000).toLocaleDateString('ko-KR') : '기록 없음')
