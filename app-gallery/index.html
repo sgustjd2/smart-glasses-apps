@@ -17,24 +17,22 @@
     <main class="home">
       <header class="intro">
         <div>
-          <h1>앱 스토어</h1>
-          <p class="lead-text">남은 강의 시간이나 버스 도착 시간을, 폰을 꺼내지 않고 안경에서 보는 앱을 모았습니다.</p>
+          <h1>안경으로 보는 앱</h1>
+          <p class="lead-text">남은 강의 시간이나 버스 도착 시간을 폰을 꺼내지 않고 확인합니다.</p>
           <p id="notice" class="small" hidden>아직 실제 안경에서 확인한 앱은 없습니다. 앱마다 어디까지 확인했는지 적어 두었습니다.</p>
         </div>
         <figure id="demo" class="demo" data-frame="2">
           <a href="app?id=checklist" class="demo-lens">
-            <img class="demo-scene" src="images/view/market.svg" alt="" />
             <span class="demo-screen">
               <img src="images/view/checklist-1.png" alt="" />
               <img src="images/view/checklist-2.png" alt="챙길 것 확인의 안경 화면. 2/14 출장, 지갑은 챙김, 다음은 폰." />
               <img src="images/view/checklist-3.png" alt="" />
             </span>
-            <img class="demo-rim" src="images/view/frame.svg" alt="" />
             <span id="demo-press" class="demo-press" aria-hidden="true"></span>
           </a>
+          <button id="demo-again" class="plain off" type="button">다시 보기</button>
           <figcaption class="small">
-            <span><a href="app?id=checklist">챙길 것 확인</a><i class="wide"> · 누르면 다음 물건</i> · 시뮬레이터 화면 합성</span>
-            <button id="demo-again" class="plain off" type="button">다시 보기</button>
+            <span><a href="app?id=checklist">챙길 것 확인</a><i class="wide"> · 누르면 다음 물건</i> · 시뮬레이터 화면</span>
           </figcaption>
         </figure>
       </header>
@@ -42,24 +40,19 @@
         <aside>
           <div class="field">
             <label for="q">앱 찾기</label>
-            <input id="q" type="search" autocomplete="off" />
+            <input id="q" type="search" autocomplete="off" placeholder="앱 찾기" />
+          </div>
+          <div id="sorts" class="field" hidden>
+            <label for="sort">순서</label>
+            <select id="sort" autocomplete="off"></select>
           </div>
           <p id="count" class="small" role="status"></p>
           <fieldset id="filters">
             <legend>분류</legend>
           </fieldset>
           <label id="mine-label" hidden><input id="mine" type="checkbox" autocomplete="off" />내 즐겨찾기만 보기</label>
-          <div class="share">
-            <p><b>만든 앱이 있나요?</b></p>
-            <p class="small">설치 방법과 함께 올려 주세요.</p>
-            <a class="button" href="submit">앱 올리기</a>
-          </div>
         </aside>
         <div>
-          <div id="sorts" class="field" hidden>
-            <label for="sort">순서</label>
-            <select id="sort" autocomplete="off"></select>
-          </div>
           <p id="rank-note" class="small" hidden></p>
           <p id="shared-failed" class="small" hidden>다른 사람이 올린 앱은 지금 불러오지 못했습니다.</p>
           <div id="empty" hidden>

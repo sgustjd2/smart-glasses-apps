@@ -1,26 +1,28 @@
 :root {
-  --bg: #f3f5f1;
-  --surface: #e8ede9;
-  --text: #17201a;
-  --muted: #55605a;
+  --bg: #f5f5f7;
+  --surface: #e8e8ed;
+  --text: #1d1d1f;
+  --muted: #60606a;
   --accent: #1b6a3f;
-  --control: #75827a;
-  --line: #cdd5cf;
+  --control: #76767e;
+  --line: #d2d2d7;
   --error: #a3261b;
   --lens: #000000;
   --lens-text: #3df05a;
-  --lens-radius: 20px;
-  /* 유리: 반투명 면, 위쪽에 맺힌 빛, 낮은 그림자 */
-  --glass: rgb(255 255 255 / .58);
-  --glass-strong: rgb(250 252 250 / .82);
-  --rim: inset 0 1px 0 rgb(255 255 255 / .95), inset 0 0 0 1px rgb(255 255 255 / .55), 0 0 0 1px rgb(23 32 26 / .08);
-  --lift: 0 8px 28px rgb(23 32 26 / .10);
+  --lens-radius: 24px;
+  --card: #fff;
+  --shadow: 0 2px 12px rgb(0 0 0 / .05);
+  /* 유리: 콘텐츠 위에 떠 있는 조작부에만 쓴다. */
+  --glass: rgb(255 255 255 / .62);
+  --glass-strong: rgb(255 255 255 / .86);
+  --rim: inset 0 1px 0 rgb(255 255 255 / .95), inset 0 0 0 1px rgb(255 255 255 / .55), 0 0 0 1px rgb(0 0 0 / .08);
+  --lift: 0 6px 20px rgb(0 0 0 / .08);
   --blur: blur(18px) saturate(1.8);
   --spring: cubic-bezier(.34, 1.4, .64, 1);
   /* 렌즈 배율의 상한 */
   --cap: 2;
   --gutter: 16px;
-  --title: 32px;
+  --title: 34px;
   --title-line: 1.2;
   --h2: 22px;
   color-scheme: light;
@@ -41,12 +43,10 @@ body {
   overflow-wrap: anywhere;
   -webkit-text-size-adjust: 100%;
 }
-/* 유리 뒤에 비치는 옅은 번짐. 스크롤해도 화면에 남는다. */
-body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(60vw 42vw at 8% 0%, rgb(61 240 90 / .20), transparent 70%), radial-gradient(52vw 40vw at 96% 12%, rgb(80 150 255 / .17), transparent 70%), radial-gradient(60vw 44vw at 55% 100%, rgb(255 190 90 / .14), transparent 70%); }
 main { max-width: calc(1200px + var(--gutter) * 2); margin: 0 auto; padding: 24px var(--gutter) 96px; }
-h1 { font-size: var(--title); line-height: var(--title-line); }
+h1 { font-size: var(--title); line-height: var(--title-line); letter-spacing: -.02em; }
 h1 + p { margin-top: 8px; }
-h2 { font-size: var(--h2); line-height: 1.35; }
+h2 { font-size: var(--h2); line-height: 1.35; letter-spacing: -.01em; }
 h3 { font-size: 17px; }
 input, button { font: inherit; color: inherit; }
 .small { color: var(--muted); font-size: 15px; line-height: 1.55; }
@@ -74,6 +74,8 @@ footer { max-width: calc(1200px + var(--gutter) * 2); margin: 0 auto; padding: 0
 .lens { padding: 24px; border-radius: var(--lens-radius); background: var(--lens); }
 .lens-view { position: relative; overflow: hidden; margin: 0 auto; width: min(100%, calc(var(--w) * var(--cap) * 1px)); aspect-ratio: var(--w) / var(--h); }
 .lens-view img { position: absolute; }
+/* 흐린 줄이 검은 바탕에서 읽히게 조금 밝힌다. 올리기와 검토 화면은 올린 그림 그대로 둔다. */
+#list .lens img, .wear .lens img, .demo-screen img { filter: brightness(1.3); }
 .lens-view.pixelated img { image-rendering: pixelated; }
 .lens-text { color: var(--lens-text); white-space: pre-line; }
 
@@ -200,7 +202,7 @@ details p { padding-bottom: 16px; }
 }
 
 @media (min-width: 1024px) {
-  :root { --title: 56px; --title-line: 1.1; --h2: 28px; --lens-radius: 40px; }
+  :root { --title: 64px; --title-line: 1.08; --h2: 28px; --lens-radius: 36px; }
   #list { gap: 56px 40px; }
   .about { display: grid; grid-template-columns: minmax(0, 640px) 320px; gap: 80px; }
   .about > .phone { max-width: none; margin-top: 24px; }
@@ -209,28 +211,26 @@ details p { padding-bottom: 16px; }
   .choose { grid-template-columns: 280px minmax(0, 1fr); gap: 40px; }
 }
 
-/* 리퀴드 글래스: 직접 만지는 곳과 앱 카드에만 쓴다. 안경 화면은 그대로 검게 둔다. */
-.button {
-  border-radius: 999px; background: linear-gradient(rgb(52 66 57 / .94), rgb(23 32 26 / .94));
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .34), inset 0 -8px 16px rgb(255 255 255 / .07), var(--lift);
-}
-.second { border: 0; background: var(--glass); box-shadow: var(--rim), var(--lift); }
+/* 면은 단색, 유리는 떠 있는 조작부(상단 바, 분류 막대, 화면 위 단추)에만. 안경 화면은 검게 둔다. */
+.button { border-radius: 999px; }
+.second { border: 0; background: var(--surface); }
 .button, .plain, .choose label, #filters label { transition: transform .28s var(--spring), background-color .2s, color .2s; }
 .button:active:not(:disabled), .plain:active, #filters label:active { transform: scale(.95); }
 
-#q, .field input:not([type='file']), .field textarea, .field select { background: var(--glass-strong); }
+#q, .field input:not([type='file']), .field textarea, .field select { background: var(--card); }
+#q::placeholder { color: var(--muted); opacity: 1; }
 #q { height: 52px; border-radius: 999px; padding: 0 24px; }
 .field input:not([type='file']), .field textarea, .field select { border-radius: 14px; }
 
 /* 분류: 유리 홈 안에서 고른 자리를 물방울이 따라간다. */
-.segment { position: relative; display: flex; flex-wrap: wrap; gap: 4px; width: fit-content; max-width: 100%; margin-top: 4px; padding: 4px; border-radius: 28px; background: var(--glass); box-shadow: var(--rim), var(--lift); }
+.segment { position: relative; display: flex; flex-wrap: wrap; gap: 4px; width: fit-content; max-width: 100%; margin-top: 4px; padding: 4px; border-radius: 28px; background: var(--glass); box-shadow: var(--rim), var(--lift); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
 #filters .segment label { margin: 0; border-radius: 999px; }
-.pill { position: absolute; top: 0; left: 0; border-radius: 999px; background: var(--text); box-shadow: inset 0 1px 0 rgb(255 255 255 / .34), 0 4px 12px rgb(23 32 26 / .24); pointer-events: none; }
+.pill { position: absolute; top: 0; left: 0; border-radius: 999px; background: var(--text); pointer-events: none; }
 .pill.ready { transition: transform .3s var(--spring), width .3s var(--spring); }
 #filters .segment label:has(:checked) { background: transparent; }
 .segment:not(:has(.pill)) label:has(:checked) { background: var(--text) !important; }
 
-#list a { height: 100%; padding: 10px 10px 16px; border-radius: 30px; background: var(--glass); box-shadow: var(--rim), var(--lift); transition: transform .35s var(--spring), box-shadow .35s; }
+#list a { height: 100%; padding: 10px 10px 20px; border-radius: 28px; background: var(--card); box-shadow: var(--shadow); transition: transform .35s var(--spring), box-shadow .35s; }
 #list a > h2, #list a > p { padding: 0 10px; }
 #list a:active { transform: scale(.98); }
 #list .lens { border-radius: 20px; }
@@ -238,11 +238,11 @@ details p { padding-bottom: 16px; }
   .segment label:has(:checked) { outline: 2px solid Highlight; outline-offset: -2px; }
 }
 
-.detail .checks, .detail #install, #own .rows > li, #manage .rows > li { padding: 24px; border: 0; border-radius: 24px; background: var(--glass); box-shadow: var(--rim), var(--lift); }
+.detail .checks, .detail #install, #own .rows > li, #manage .rows > li { padding: 24px; border: 0; border-radius: 24px; background: var(--card); box-shadow: var(--shadow); }
 .rows { display: grid; gap: 16px; }
 .detail .lens { border-radius: 28px; }
 .choose label, .choose label:last-child { border: 0; border-radius: 16px; }
-.choose label:has(:checked) { background: var(--glass-strong); box-shadow: var(--rim), var(--lift); }
+.choose label:has(:checked) { background: var(--bg); }
 .choose fieldset { display: grid; gap: 4px; align-content: start; }
 
 footer details { border: 0; }
@@ -250,13 +250,13 @@ footer summary { min-height: 44px; font-weight: 400; }
 footer ul { padding-left: 24px; max-width: 640px; }
 
 @media (hover: hover) {
-  #list a:hover { transform: translateY(-3px); box-shadow: var(--rim), 0 16px 40px rgb(23 32 26 / .16); }
-  .choose label:hover, .plain:hover, .second:hover, summary:hover { background: var(--glass-strong); }
+  #list a:hover { transform: translateY(-3px); box-shadow: 0 14px 34px rgb(0 0 0 / .10); }
+  .choose label:hover, .plain:hover, .second:hover, summary:hover { background: var(--surface); }
   #filters label:not(:has(:checked)):hover { background: rgb(23 32 26 / .07); }
 }
 
 @media (min-width: 768px) {
-  .bar { position: sticky; top: 12px; z-index: 10; margin: 12px auto 0; width: calc(100% - var(--gutter)); max-width: 1232px; padding: 8px 24px; border-radius: 999px; background: rgb(243 245 241 / .72); box-shadow: var(--rim), var(--lift); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+  .bar { position: sticky; top: 12px; z-index: 10; margin: 12px auto 0; width: calc(100% - var(--gutter)); max-width: 1232px; padding: 8px 24px; border-radius: 999px; background: rgb(251 251 253 / .72); box-shadow: var(--rim), var(--lift); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
   html { scroll-padding-top: 100px; }
   /* 고정 바 안으로 초점이 가도 화면이 움직이지 않게 한다. */
   .bar a, .bar button { scroll-margin-top: -100px; }
@@ -299,9 +299,6 @@ footer .menu { margin-bottom: 8px; }
 .store > * { min-width: 0; }
 .store aside .field { margin-top: 16px; }
 .many { margin-left: 8px; font-size: 15px; opacity: .7; }
-.share { margin-top: 16px; padding: 16px; border-radius: 24px; background: var(--glass); box-shadow: var(--rim), var(--lift); }
-.share .button { margin-top: 8px; }
-@media (max-width: 1023px) { .share { display: none; } }
 
 /* 상세 위쪽 */
 .detail header .actions { margin-top: 16px; }
@@ -328,14 +325,14 @@ footer .menu { margin-bottom: 8px; }
 .said { white-space: pre-line; }
 .detail ul.rows { padding-left: 0; }
 .answer { margin-top: 8px; padding-left: 12px; border-left: 3px solid var(--line); }
-#ratings .rows > li, #feedback .rows > li { padding: 16px 24px; border: 0; border-radius: 24px; background: var(--glass); box-shadow: var(--rim), var(--lift); }
+#ratings .rows > li, #feedback .rows > li { padding: 16px 24px; border: 0; border-radius: 24px; background: var(--card); box-shadow: var(--shadow); }
 .narrow { max-width: 640px; margin-top: 24px; }
 .narrow h2 { margin-top: 40px; }
 
 /* 순위와 설치 안내 */
 .boards, .guide { display: grid; gap: 24px; margin-top: 24px; }
 .boards > p { grid-column: 1 / -1; }
-.board, .guide section { padding: 24px; border-radius: 24px; background: var(--glass); box-shadow: var(--rim), var(--lift); }
+.board, .guide section { padding: 24px; border-radius: 24px; background: var(--card); box-shadow: var(--shadow); }
 .board ol { list-style: none; margin-top: 8px; }
 .board li a { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 48px; border-top: 1px solid var(--line); color: inherit; text-decoration: none; }
 .guide { max-width: 720px; }
@@ -343,12 +340,7 @@ footer .menu { margin-bottom: 8px; }
 .guide dt { margin-top: 12px; font-weight: 700; }
 
 @media (min-width: 1024px) {
-  .store { grid-template-columns: 240px minmax(0, 1fr); gap: 40px; align-items: start; }
-  .store aside #filters .segment { flex-direction: column; width: 100%; border-radius: 24px; }
-  .store #sorts { margin-top: 16px; }
-  .store #count { margin-top: 8px; }
-  .store #list { gap: 24px; }
-  .store #list h2 { font-size: 22px; }
+  .store #list { gap: 32px; }
   .boards { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
 }
 
@@ -368,7 +360,7 @@ footer .menu { margin-bottom: 8px; }
 /* 첫 화면의 장면. 576x288 캡처에서 글자가 있는 x 0~200만 보여 준다. 좁은 화면은 y 44~150, 넓은 화면은 44~284. */
 .intro { display: grid; gap: 16px; }
 .intro > * { min-width: 0; }
-.demo-lens { position: relative; display: grid; place-items: center start; padding-left: 9%; height: 160px; border-radius: var(--lens-radius); background: var(--lens); overflow: hidden; }
+.demo-lens { position: relative; display: grid; place-items: center; height: 168px; border-radius: var(--lens-radius); background: var(--lens); overflow: hidden; }
 .demo-screen { --h: 106; position: relative; display: block; height: calc(100% - 36px); aspect-ratio: 200 / var(--h); overflow: hidden; }
 .demo-screen img { position: absolute; left: 0; top: calc(-44 / var(--h) * 100%); width: calc(576 / 200 * 100%); max-width: none; opacity: 0; transition: opacity .18s; }
 .demo[data-frame='1'] img:nth-child(1), .demo[data-frame='2'] img:nth-child(2), .demo[data-frame='3'] img:nth-child(3) { opacity: 1; }
@@ -377,50 +369,99 @@ footer .menu { margin-bottom: 8px; }
 .demo figcaption i { font-style: normal; }
 /* 다시 보기는 자리를 미리 잡아, 나타날 때 아래가 밀리지 않게 한다. */
 .demo .off { visibility: hidden; }
-.demo figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; margin-top: 4px; }
+.demo { position: relative; }
+.demo figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 12px; margin-top: 8px; }
+/* 다시 보기는 검은 화면 위에 뜨는 유리 단추 */
+.demo .plain { position: absolute; top: 12px; right: 12px; border-radius: 999px; padding: 0 16px; background: rgb(255 255 255 / .16); color: #fff; text-decoration: none; -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
 
 @media (min-width: 768px) {
-  .demo-lens { height: 260px; }
+  .demo-lens { height: 340px; }
   .demo-screen { --h: 240; height: calc(100% - 64px); }
 }
 @media (min-width: 1024px) {
-  .intro { grid-template-columns: minmax(0, 1fr) 480px; gap: 56px; align-items: center; margin-top: 12px; }
-  .demo-lens { height: 300px; }
+  .demo-lens { height: 400px; }
 }
 /* 좁은 화면에서는 "순서"를 한 줄에 두어 첫 앱이 보이게 한다. */
 @media (max-width: 767px) {
   #sorts.field { display: flex; align-items: center; gap: 12px; }
   #sorts.field select { margin-top: 0; flex: 1; }
-  .home .intro { gap: 8px; }
+  .home .intro { gap: 12px; }
   .home .intro h1 + p { margin-top: 4px; }
-  .demo figcaption { flex-wrap: nowrap; margin-top: 0; }
-  .demo figcaption span { min-height: 36px; align-content: center; font-size: 14px; }
+  .demo figcaption { margin-top: 4px; }
+  .demo figcaption span { font-size: 14px; }
   .demo figcaption .wide { display: none; }
-  .demo .plain { flex: none; }
   .home .intro .lead-text { font-size: 16px; line-height: 1.55; }
 }
 
 /* 로고 */
 .brand::before { content: ''; display: inline-block; width: 30px; height: 30px; margin-right: 8px; vertical-align: -6px; background: url('/images/logo.svg') center / contain; }
 
-/* 안경을 쓰고 본 모습. 배경, 화면, 안경테 순서로 겹친다. 화면은 빛을 더하기만 하므로 screen으로 섞는다. */
-.demo-scene, .demo-rim, .pov .scene, .pov .rim { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.demo-rim, .pov .rim { object-fit: fill; pointer-events: none; }
-.demo-lens, .pov { isolation: isolate; }
-.demo-screen { z-index: 1; mix-blend-mode: screen; }
-.demo-press { z-index: 1; background: rgb(0 0 0 / .65); }
-.demo-screen img, .pov img.hud { filter: brightness(1.45) drop-shadow(0 0 1px rgb(61 240 90 / .7)) drop-shadow(0 0 7px rgb(61 240 90 / .4)); }
-.demo-scene, .pov .scene { filter: brightness(.66); }
-.wear { margin: 0; max-width: 800px; }
-.pov { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 10; border-radius: var(--lens-radius); overflow: hidden; background: var(--lens); }
-.pov .hud { position: relative; width: 74%; mix-blend-mode: screen; }
-.pov p.hud { white-space: pre-line; }
-.wear .actions { align-items: center; margin-top: 12px; }
+/* 앱 상세의 안경 화면 미리보기 */
+.wear { margin: 24px auto 0; max-width: 980px; text-align: center; }
+.wear .words, .wear .read { text-align: left; }
+.wear .read { margin-inline: auto; }
+.wear .lens { container-type: inline-size; padding: 32px 16px 44px; }
+.wear .lens-view { width: min(100%, calc(var(--w) * 2px), calc(440px * var(--w) / var(--h))); }
+@media (min-width: 1024px) { .wear .lens-view { width: min(100%, calc(var(--w) * 2px), calc(400px * var(--w) / var(--h))); } }
+.wear .actions { align-items: center; justify-content: center; width: fit-content; margin: -28px auto 0; position: relative; padding: 6px 8px 6px 20px; border-radius: 999px; background: var(--glass); box-shadow: var(--rim), var(--lift); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
 .wear figcaption { margin-top: 8px; }
 .wear .words { white-space: pre-line; margin-top: 8px; padding: 16px 20px; border-radius: 16px; background: var(--lens); color: var(--lens-text); }
+.demo-press { background: rgb(0 0 0 / .65); }
+
+/* 첫 화면과 앱 상세의 윗부분은 가운데 축에 둔다. */
+.home .intro { text-align: center; justify-items: center; }
+.home .demo { width: 100%; max-width: 1040px; }
+.home .lead-text { max-width: 640px; margin-inline: auto; color: var(--muted); font-size: 21px; line-height: 1.5; }
+.home .intro h1 + p { margin-top: 12px; }
+#app .detail header { text-align: center; }
+#app .detail header .actions, #app .detail header .jumps { justify-content: center; }
+#app .detail section { margin-inline: auto; }
+#app .detail .about { display: block; }
+#app .detail .about > .phone { margin: 40px auto 0; }
+
+/* 분류와 검색은 목록 위 한 줄에 둔다. */
+.store { gap: 16px; margin-top: 48px; }
+.store aside { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 16px; }
+.store aside .field { margin: 0; width: min(100%, 360px); }
+.store #count { order: 1; }
+.store aside .field label, .store #filters legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.store #filters { margin: 0; }
+.store #filters .segment { margin: 0; }
+.store #count { width: 100%; margin: 0; text-align: center; }
+.store #mine-label { margin: 0; }
+.store #q { margin-top: 0; }
+.wear .actions .small { color: var(--text); }
+/* 상단 바가 두 줄로 감기는 폭에서는 둥근 정도를 줄인다. */
+@media (min-width: 768px) and (max-width: 1023px) { .bar { border-radius: 28px; } }
+.store #sorts.field { display: flex; align-items: center; gap: 8px; width: auto; max-width: none; margin: 0; }
+.store #sorts.field label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.store #sorts.field select { width: auto; height: 52px; margin: 0; border-radius: 999px; }
+@media (min-width: 1024px) {
+  main.home { padding-top: 64px; }
+  .home .intro { gap: 40px; }
+  .home .lead-text { font-size: 24px; }
+}
 @media (max-width: 767px) {
-  .pov { aspect-ratio: 1; margin-inline: calc(var(--gutter) / -2); border-radius: 24px; }
-  /* 좁은 화면에서는 글자가 있는 폭(--used)에 맞춰 키운다. 왼쪽 자리는 그대로다. */
-  .pov .hud { justify-self: start; left: 7%; width: min(87% * 576 / var(--used, 576), 160%); max-width: none; }
-  .pov p.hud { width: 90%; }
+  .home .lead-text { font-size: 16px; }
+  .store { gap: 8px; margin-top: 16px; }
+  .store aside { gap: 8px; }
+  .store aside .field { flex: 1; width: auto; min-width: 0; }
+  .store #q, .store #sorts.field select { height: 44px; min-height: 44px; }
+  .store #filters { width: 100%; }
+  /* 분류는 옆으로 미는 한 줄. 앱 수는 '전체' 옆 숫자가 대신한다. */
+  .store #filters .segment { width: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .store #filters .segment label { flex: none; }
+  /* 옆으로 미는 줄에서 초점 테두리가 잘리지 않게 안쪽에 그린다. */
+  .store #filters label:has(:focus-visible) { outline-offset: -3px; }
+  .store #count { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .store #sorts.field { flex: none; }
+  .store #sorts.field select { width: 124px; padding-inline: 12px; }
+  .home .demo-lens { height: 140px; }
+  .home .intro { gap: 8px; }
+  .home .lead-text { line-height: 1.5; }
+  #notice { font-size: 14px; }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .segment, .demo .plain, .wear .actions { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .demo .plain { background: #333; }
 }

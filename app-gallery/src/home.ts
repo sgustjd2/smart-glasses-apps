@@ -30,6 +30,9 @@ function choices(box: string, name: string, options: [string, string, number?][]
     const label = segment.querySelector<HTMLElement>('label:has(:checked)')
     // 숨겨져 있으면 잴 수 없다. 다시 보일 때는 미끄러지지 않고 바로 놓는다.
     if (!label?.offsetWidth) return void pill.classList.remove('ready')
+    // 옆으로 미는 줄에서는 고른 칸이 보이는 자리로 옮긴다. 화면은 움직이지 않는다.
+    const hidden = label.offsetLeft < segment.scrollLeft || label.offsetLeft + label.offsetWidth > segment.scrollLeft + segment.clientWidth
+    if (hidden) segment.scrollLeft = label.offsetLeft - 4
     pill.style.width = `${label.offsetWidth}px`
     pill.style.height = `${label.offsetHeight}px`
     pill.style.transform = `translate(${label.offsetLeft}px, ${label.offsetTop}px)`

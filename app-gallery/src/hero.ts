@@ -1,5 +1,5 @@
 // 첫 화면의 장면: "챙길 것 확인"을 누를 때 안경 화면이 바뀌는 모습.
-// 그림은 checklist/captures의 시뮬레이터 캡처를 배경 그림에 겹친 것이다. 4.2초 한 번 재생하고 결과에서 멈춘다.
+// 그림은 checklist/captures의 시뮬레이터 캡처다. 4.2초 한 번 재생하고 결과에서 멈춘다.
 import { $ } from './dom.ts'
 
 const demo = $('#demo')

@@ -1,9 +1,7 @@
-// 안경을 쓴 사람의 눈으로 본 모습: 배경 장면 위에 576×288 안경 화면을 겹치고 안경테를 덮는다.
-import { el } from './dom.ts'
+// 앱 상세의 안경 화면 미리보기. 검은 바탕에 글자가 있는 부분만 크게 보여 주고, 눌러서 다음 화면을 본다.
+import { el, lens } from './dom.ts'
 import type { Entry } from './catalog.ts'
-
-const SCENES: Record<string, string> = { '강의·회의': 'class', '여행·외국어': 'station', '장보기·집안일': 'market', '외출·모임': 'street' }
-const PLACES: Record<string, string> = { 'cooking-guide': 'kitchen', 'home-appliances': 'kitchen', 'exhibit-guide': 'gallery' }
+import type { Screen } from './screens.ts'
 
 /** 눌러 볼 수 있는 앱. 화면마다 [그 화면을 만든 조작, 화면에 나온 글]. 그림은 각 앱의 시뮬레이터 캡처다. */
 const STEPS: Record<string, [string, string][]> = {
@@ -63,53 +61,48 @@ const STEPS: Record<string, [string, string][]> = {
   ],
 }
 
-/** 그림에서 글자가 있는 오른쪽 끝(576 기준). 읽지 못하면 576 */
-function used(image: HTMLImageElement) {
-  const canvas = el('canvas', { width: 576, height: 288 })
-  const context = canvas.getContext('2d', { willReadFrequently: true })
-  if (!context) return 576
-  context.drawImage(image, 0, 0, 576, 288)
-  const { data } = context.getImageData(0, 0, 576, 288)
-  for (let x = 575; x > 0; x--) for (let y = 0; y < 288; y++) if (data[(y * 576 + x) * 4 + 3] > 40 && data[(y * 576 + x) * 4 + 1] > 40) return x + 1
-  return 576
+/** 눌러 보는 앱의 모든 화면을 담는 자리. 눌러도 글자 크기와 자리가 바뀌지 않는다. `images/view`의 그림에서 잰 값. */
+const CROPS: Record<string, Screen['crop']> = {
+  'checklist': { x: 4, y: 48, w: 184, h: 229 },
+  'cooking-guide': { x: 4, y: 91, w: 463, h: 186 },
+  'daily-words': { x: 5, y: 99, w: 309, h: 178 },
+  'home-appliances': { x: 4, y: 159, w: 246, h: 116 },
+  'lecture-feedback': { x: 5, y: 134, w: 198, h: 143 },
+  'lecture-timer': { x: 4, y: 215, w: 199, h: 62 },
+  'parcel-track': { x: 4, y: 99, w: 162, h: 178 },
+  'shopping-list': { x: 4, y: 91, w: 226, h: 186 },
+  'slide-remote': { x: 4, y: 91, w: 266, h: 186 },
+  'speak-abroad': { x: 4, y: 64, w: 288, h: 217 },
+  'split-bill': { x: 5, y: 153, w: 333, h: 124 },
+  'trip-plan': { x: 4, y: 91, w: 520, h: 186 },
 }
 
-export function view(app: Pick<Entry, 'id' | 'category' | 'screen' | 'glassesImage' | 'maker'>): HTMLElement {
+export function view(app: Pick<Entry, 'id' | 'screen' | 'glassesImage' | 'maker'>): HTMLElement {
   // 다른 사람이 올린 앱이 같은 이름이어도 우리 캡처를 붙이지 않는다.
   const steps = app.maker === undefined ? STEPS[app.id] : undefined
-  const scene = (app.maker === undefined && PLACES[app.id]) || SCENES[app.category] || 'class'
-  const hud = el('img', { className: 'hud' })
-  // 좁고 긴 화면에서는 테가 찌그러지지 않게 다른 그림을 쓴다.
-  const rim = el('picture', {}, el('source', { media: '(max-width: 767px)', srcset: 'images/view/frame-tall.svg' }), el('img', { src: 'images/view/frame.svg', alt: '', className: 'rim' }))
-  const box = el('div', { className: 'pov' }, el('img', { src: `images/view/${scene}.svg`, alt: '', className: 'scene' }), hud, rim)
-  // 좁은 화면에서는 글자가 작아서 처음부터 펼쳐 둔다.
+  const src = (i: number) => (steps ? `images/view/${app.id}-${i + 1}.png` : app.glassesImage)
+  const box = el('div')
   const words = el('p', { className: 'words' })
-  const read = el('details', { className: 'read', open: matchMedia('(max-width: 767px)').matches }, el('summary', {}, '화면에 나온 글 크게 보기'), words)
-  const note = el('figcaption', { className: 'small' }, '시뮬레이터 화면을 배경 그림에 겹친 예상 모습입니다. 실제 크기와 밝기는 다를 수 있습니다.')
+  const read = el('details', { className: 'read' }, el('summary', {}, '화면에 나온 글 크게 보기'), words)
   const figure = el('figure', { className: 'wear' }, box)
+  const crop = (steps && CROPS[app.id]) || app.screen.crop
   let at = 0
   const press = el('button', { type: 'button', className: 'button second' })
   const show = () => {
-    const step = steps?.[at]
-    hud.src = step ? `images/view/${app.id}-${at + 1}.png` : app.glassesImage
-    hud.alt = words.textContent = step ? step[1] : app.screen.text
+    const text = steps ? steps[at][1] : app.screen.text
+    words.textContent = text
+    box.replaceChildren(lens({ screen: { text, crop }, glassesImage: src(at) }))
     const next = steps?.[at + 1]
     press.textContent = next ? next[0] : '처음부터 보기'
   }
-  // 누를 때 글자 크기가 바뀌지 않게, 모든 화면 가운데 가장 넓은 폭 하나를 쓴다.
-  let widest = 0
-  for (const src of steps ? steps.map((_, i) => `images/view/${app.id}-${i + 1}.png`) : [app.glassesImage]) {
-    const image = new Image()
-    image.onload = () => box.style.setProperty('--used', String((widest = Math.max(widest, used(image)))))
-    image.src = src
-  }
-  hud.onerror = () => hud.replaceWith(el('p', { className: 'hud lens-text' }, hud.alt))
   press.onclick = () => {
     at = steps && at + 1 < steps.length ? at + 1 : 0
     show()
   }
   show()
+  // 글줄이 긴 화면은 좁은 화면에서 작게 보여, 글을 처음부터 펼쳐 둔다.
+  read.open = crop.w > 400 && matchMedia('(max-width: 767px)').matches
   if (steps) figure.append(el('div', { className: 'actions' }, el('span', { className: 'small' }, '눌러 보기'), press))
-  figure.append(note, read)
+  figure.append(el('figcaption', { className: 'small' }, '시뮬레이터 화면입니다. 실제 안경에서는 크기와 밝기가 다를 수 있습니다.'), read)
   return figure
 }
