@@ -27,7 +27,7 @@ const kit = (needs: string[] = [], after: string[] = [], before: string[] = []):
   note: '내 컴퓨터를 켜 둔 동안 쓸 수 있습니다. 맥에서 켜지는 것까지만 확인했고, 윈도우와 실제 폰 연결은 확인하지 않았습니다.',
   needs: [GLASSES, '켜 둘 수 있는 컴퓨터와 Node.js 24 이상 (https://nodejs.org)', '컴퓨터와 폰에 같은 계정으로 로그인한 Tailscale (https://tailscale.com/download)', ...needs],
   steps: [
-    '위 링크에서 my-glasses-apps.zip을 받아 압축을 풉니다. 앱 18개가 함께 들어 있습니다.',
+    '위 링크에서 my-glasses-apps.zip을 받아 압축을 풉니다. 앱 19개가 함께 들어 있습니다.',
     'my-glasses-apps 폴더에서 맥은 start-mac.command, 윈도우는 start-windows.cmd를 두 번 누릅니다.',
     '실행이 막히면 맥은 시스템 설정 → 개인정보 보호 및 보안에서 그래도 열기, 윈도우는 추가 정보 → 실행을 누릅니다.',
     ...before,
@@ -37,7 +37,7 @@ const kit = (needs: string[] = [], after: string[] = [], before: string[] = []):
     ...after,
     '쓰는 동안 검은 창을 닫지 말고, 컴퓨터가 잠들지 않게 합니다.',
   ],
-  link: { label: '내 안경 앱 묶음 0.6.0 받는 곳', url: release('home-kit-v0.6.0') },
+  link: { label: '내 안경 앱 묶음 0.7.0 받는 곳', url: release('home-kit-v0.7.0') },
 })
 
 const BETA_TROUBLES: App['troubles'] = [
@@ -629,5 +629,32 @@ export const APPS: App[] = [
       ...KIT_TROUBLES,
     ],
     privacy: ['위치는 가까운 역을 찾을 때 내 컴퓨터까지만 보내고 저장하지 않습니다.', '내 컴퓨터는 역 이름만 서울시에 보냅니다. 서울시 서버가 https를 받지 않아 인증키는 암호화되지 않은 채 갑니다.'],
+  },
+  {
+    ...common('bike-station'), updated: on('2026-12-28'),
+    name: '자전거 대여소',
+    summary: '가까운 따릉이 대여소의 자전거 수를 봅니다',
+    category: '외출·모임',
+    version: '0.1.0',
+    status: '시뮬레이터에서만 확인',
+    checked: [...SIM, '서울시 실시간 데이터'],
+    unchecked: [...REAL, '위치로 가까운 대여소 찾기(폰에서)'],
+    caution: '서울에서만 됩니다. 가는 동안 자전거 수가 달라질 수 있습니다. 빈 반납 자리는 보여 주지 않습니다.',
+    controls: [['밀기', '다른 대여소 보기'], ['누르기', '바로 새로 고침'], ['두 번 누르기', '종료']],
+    usage: [
+      '앱을 열면 폰 위치로 1km 안의 대여소를 가까운 순서로 5곳까지 찾습니다.',
+      '자주 쓰는 대여소는 폰 화면에서 이름을 찾아 저장합니다. 위치를 받지 못해도 볼 수 있습니다.',
+      '안경에 대여소 이름, 자전거 수, 직선거리가 나옵니다. 밀면 다음 대여소를 봅니다.',
+    ],
+    installs: [kit(
+      ['서울 열린데이터광장(https://data.seoul.go.kr)에서 각자 받은 무료 인증키. 일반 인증키를 쓰면 될 것으로 보이지만 종류별로 확인하지 않았습니다'],
+      [],
+      ['브라우저에 열린 안내 화면의 자전거 대여소 칸에 인증키를 넣고 켜기를 누릅니다. 키는 저장하지 않아 켤 때마다 넣습니다.'],
+    )],
+    troubles: [
+      ['서버의 인증키를 확인해야 한다고 나와요', '인증키를 끝까지 붙여넣었는지 확인하고, 묶음을 닫았다가 다시 켜서 넣으세요.'],
+      ...KIT_TROUBLES,
+    ],
+    privacy: ['위치는 가까운 대여소를 찾을 때 내 컴퓨터까지만 보내고 저장하지 않습니다.', '내 컴퓨터는 서울시에서 전체 대여소 목록을 받아 옵니다. 서울시 서버가 https를 받지 않아 인증키는 암호화되지 않은 채 갑니다.'],
   },
 ]

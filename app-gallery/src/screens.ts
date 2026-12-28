@@ -86,4 +86,8 @@ export const SCREENS: Record<string, Screen> = {
     text: '강남역 · 2호선 · 16:40 기준\n내선 · 역삼방면\n1분 성수 · 6분 성수\n외선 · 교대방면\n3분 신도림 · 9분 신도림\n밀면 다른 노선·역',
     crop: { x: 4, y: 99, w: 220, h: 178 },
   },
+  'bike-station': {
+    text: '1/4 · 19:24 기준\n시청역 1번 출구\n자전거 7대 · 9m\n밀면 다른 대여소',
+    crop: { x: 4, y: 153, w: 136, h: 124 },
+  },
 }
