@@ -46,7 +46,9 @@ function choices(box: string, name: string, options: [string, string, number?][]
       pick(value)
       update()
     }
-    segment.append(el('label', {}, radio, label, count !== undefined && el('span', { className: 'many' }, String(count))))
+    // 좁은 화면에서는 가운뎃점 뒤를 눈에서만 감춰 다섯 칸에 다 넣는다.
+    const [short, ...rest] = label.split('·')
+    segment.append(el('label', {}, radio, el('span', {}, short, rest.length > 0 && el('span', { className: 'rest' }, `·${rest.join('·')}`)), count !== undefined && el('span', { className: 'many' }, String(count))))
     return radio
   })
   const counted = (numbers: number[]) => segment.querySelectorAll('.many').forEach((node, i) => (node.textContent = String(numbers[i])))
