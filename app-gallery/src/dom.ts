@@ -51,12 +51,16 @@ export function lens({ screen: { text, crop }, glassesImage }: Pick<Entry, 'scre
 /** 문장이 화면 끝까지 이어지는 앱. 두 단으로 나눈 화면은 자르면 한쪽이 사라져 넣지 않는다. */
 const LONG_LINES = ['lecture-prompter', 'slide-remote', 'cooking-guide', 'live-chat']
 
-/** 작은 그림용. 글줄이 긴 화면은 왼쪽 위만 크게 보여 주고 오른쪽을 흐리게 끊는다. */
+/** 작은 그림용. 글줄이 길면 왼쪽을, 줄이 많으면 위쪽을 크게 보여 주고 잘린 쪽을 흐리게 끊는다. */
 export function peek(app: Pick<Entry, 'id' | 'maker' | 'screen' | 'glassesImage'>): HTMLElement {
   const { text, crop } = app.screen
-  // 다른 사람이 올린 앱이 같은 이름이어도 자르지 않는다.
-  if (app.maker !== undefined || !LONG_LINES.includes(app.id)) return lens(app)
-  const box = lens({ glassesImage: app.glassesImage, screen: { text, crop: { ...crop, w: 280, h: Math.min(crop.h, 150) } } })
-  box.classList.add('cut')
+  // 다른 사람이 올린 그림은 어디에 무엇이 있는지 몰라 자르지 않는다.
+  const wide = app.maker === undefined && LONG_LINES.includes(app.id)
+  // 전시관 안내는 약도라 자르면 못 알아본다.
+  const tall = app.maker === undefined && crop.h > 180 && app.id !== 'exhibit-guide'
+  if (!wide && !tall) return lens(app)
+  const box = lens({ glassesImage: app.glassesImage, screen: { text, crop: { ...crop, w: wide ? 280 : crop.w, h: Math.min(crop.h, tall ? 170 : 150) } } })
+  box.classList.toggle('cut', wide)
+  box.classList.toggle('low', tall)
   return box
 }

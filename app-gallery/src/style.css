@@ -86,7 +86,7 @@ footer { max-width: calc(1200px + var(--gutter) * 2); margin: 0 auto; padding: 0
 .wear .lens img { filter: brightness(1.3); }
 /* 목록과 첫 화면은 검정·초록이 여럿 모이면 어지러워 흰 바탕에 짙은 글씨로 뒤집는다. 안경에서의 색은 상세에서 본다. */
 #list .lens, .tile .lens { background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
-#list .lens img, .tile img { filter: brightness(2) grayscale(1) invert(1) contrast(1.25); }
+#list .lens img, .tile img { filter: brightness(3.4) grayscale(1) invert(1) contrast(1.5); }
 #list .lens-text, .tile .lens-text { color: var(--text); }
 .lens-view.pixelated img { image-rendering: pixelated; }
 .lens-text { color: var(--lens-text); white-space: pre-line; }
@@ -577,8 +577,10 @@ main.manage, body:has(> main.manage) > footer { max-width: calc(960px + var(--gu
   .pov .hud, .pov .card { width: 94%; }
   #app .wear .pov { width: calc(100% + var(--gutter) * 2); max-width: none; margin-inline: calc(var(--gutter) * -1); aspect-ratio: 4 / 3; border-radius: 0; }
 }
-/* 오른쪽이 잘린 작은 그림 */
+/* 아래나 오른쪽이 잘린 작은 그림 */
+.lens.low .lens-view { -webkit-mask-image: linear-gradient(#000 74%, transparent 90%); mask-image: linear-gradient(#000 74%, transparent 90%); }
 .lens.cut .lens-view { -webkit-mask-image: linear-gradient(90deg, #000 76%, transparent); mask-image: linear-gradient(90deg, #000 76%, transparent); }
+.lens.cut.low .lens-view { -webkit-mask-image: linear-gradient(90deg, #000 76%, transparent), linear-gradient(#000 74%, transparent 90%); mask-image: linear-gradient(90deg, #000 76%, transparent), linear-gradient(#000 74%, transparent 90%); -webkit-mask-composite: source-in; mask-composite: intersect; }
 .wear .pad .button { justify-content: center; text-align: center; padding-inline: 8px; }
 /* 안내의 붙여 넣을 글 */
 .guide { grid-template-columns: minmax(0, 1fr); }
