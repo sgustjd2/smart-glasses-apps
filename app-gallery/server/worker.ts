@@ -4,6 +4,7 @@ import * as admin from './admin.ts'
 import * as community from './community.ts'
 import { ApiError, done, fail, HEADERS, json, now, random, sha256, type User } from './common.ts'
 import * as gallery from './gallery.ts'
+import { checkLogins } from './logins.ts'
 
 export type Env = {
   DB: D1Database
@@ -270,4 +271,5 @@ export default {
       console.error(error)
       return fail(503, '지금은 답할 수 없습니다')
     }),
+  scheduled: (controller: ScheduledController, env: Env) => checkLogins(env, Math.floor(controller.scheduledTime / 3_600_000)),
 }

@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test, { after, before, beforeEach } from 'node:test'
 import { getPlatformProxy } from 'wrangler'
+import { PER_RUN } from '../server/logins.ts'
 import worker, { safeBack, type Env } from '../server/worker.ts'
 import type { Feedback, LogEntry, Members, Mine, Published, Ratings, Report, Review, State } from '../src/state.ts'
 
@@ -633,4 +634,69 @@ test('올린 앱은 올린 사람이 별점을 주지 못하고, 내리면 리�
   assert.equal((await page.write('PUT', '/api/ratings/umine', { stars: 5 })).status, 403)
   assert.equal((await page.send('DELETE', '/api/apps/umine')).status, 204)
   assert.equal(await base.DB.prepare('SELECT COUNT(*) AS n FROM ratings').first('n'), 0)
+})
+
+const APP = "INSERT INTO published (app_id, user_id, login, rev, data, glasses) VALUES (?, ?, ?, 'r', '{\"name\":\"앱\"}', '')"
+const maker = (id: number, login: string) => [base.DB.prepare('INSERT INTO users (id, login) VALUES (?, ?)').bind(id, login), base.DB.prepare(APP).bind(`u${id}`, id, login)]
+const check = (hour = 0) => worker.scheduled({ scheduledTime: hour * 3_600_000 } as ScheduledController, { ...base, ...GITHUB })
+const logins = async () => (await base.DB.prepare('SELECT login FROM users ORDER BY id').all<{ login: string }>()).results.map((row) => row.login)
+const listed = async () => (await browser().read<Published[]>('/api/apps')).map((app) => app.id).sort()
+
+/** 번호마다 정한 답을 주는 GitHub */
+function accounts(answers: Record<number, string | number>) {
+  const asked: number[] = []
+  globalThis.fetch = async (input, init) => {
+    const id = Number(String(input).split('/').at(-1))
+    assert.match(String(input), /^https:\/\/api\.github\.com\/user\/\d+$/)
+    assert.equal(new Headers(init?.headers).get('Authorization'), `Basic ${btoa('id:secret')}`)
+    asked.push(id)
+    const answer = answers[id] ?? `user${id}`
+    return typeof answer === 'number' ? new Response('', { status: answer }) : Response.json({ login: answer })
+  }
+  return asked
+}
+
+test('아이디를 바꿨거나 없어진 사람의 앱은 로그인하지 않아도 내려 둔다', async () => {
+  await base.DB.batch([...maker(1, 'user1'), ...maker(2, 'old-name'), ...maker(3, 'gone'), ...maker(4, 'Same')])
+  accounts({ 2: 'new-name', 3: 404, 4: 'same' })
+  await check()
+  assert.deepEqual(await logins(), ['user1', 'new-name', '', 'Same'])
+  assert.deepEqual(await listed(), ['u1', 'u4'])
+  const { results } = await base.DB.prepare('SELECT action, target FROM log ORDER BY id').all()
+  assert.deepEqual(results, [{ action: 'GitHub 아이디 바뀜', target: 'old-name' }, { action: 'GitHub 계정 없어짐', target: 'gone' }])
+})
+
+test('GitHub가 답하지 못하면 아무것도 바꾸지 않는다', async () => {
+  await base.DB.batch([...maker(1, 'a'), ...maker(2, 'b')])
+  for (const status of [403, 429, 500]) {
+    const asked = accounts({ 1: status, 2: status })
+    await check()
+    assert.deepEqual(asked, [1], String(status))
+  }
+  assert.deepEqual(await logins(), ['a', 'b'])
+})
+
+test('사람이 많으면 시간마다 이어서 확인해 모두 돈다', async () => {
+  const ids = Array.from({ length: PER_RUN + 5 }, (_, i) => i + 1)
+  await base.DB.batch(ids.flatMap((id) => maker(id, `user${id}`)))
+  const seen = new Set<number>()
+  for (const hour of [0, 1]) {
+    const asked = accounts({})
+    await check(hour)
+    assert.equal(asked.length, PER_RUN)
+    asked.forEach((id) => seen.add(id))
+  }
+  assert.equal(seen.size, ids.length)
+})
+
+test('승인을 기다리는 동안 아이디를 바꾸면 승인되지 않는다', async () => {
+  await base.DB.batch([
+    base.DB.prepare("INSERT INTO users (id, login) VALUES (5, 'before')"),
+    base.DB.prepare("INSERT INTO submissions (app_id, user_id, login, rev, data, glasses) VALUES ('unew', 5, 'before', 'r', '{}', '')"),
+  ])
+  accounts({ 5: 'after' })
+  await check()
+  const admin = await signIn('?as=admin')
+  assert.equal((await admin.write('POST', '/api/review/unew', { rev: 'r', approve: true })).status, 409)
+  assert.deepEqual(await listed(), [])
 })
