@@ -87,7 +87,18 @@ export function pov(src: string, alt: string): HTMLElement {
   )
 }
 
-export function view(app: Pick<Entry, 'id' | 'screen' | 'glassesImage' | 'maker'>): HTMLElement {
+const GESTURES = ['누르기', '두 번 누르기', '위로 밀기', '아래로 밀기'] as const
+type Gesture = (typeof GESTURES)[number]
+
+/** 그 조작으로 다음 캡처 화면이 나오는지. 캡처에 적힌 조작과 맞을 때만 넘긴다. */
+const leads = (made: string, gesture: Gesture) =>
+  gesture === '누르기'
+    ? made.startsWith('누르기')
+    : gesture === '아래로 밀기'
+      ? made === '아래로 밀기' || made === '밀기'
+      : gesture === '위로 밀기' && (made === '밀기' || (made.startsWith('위로') && made.endsWith('밀기')))
+
+export function view(app: Pick<Entry, 'id' | 'name' | 'controls' | 'screen' | 'glassesImage' | 'maker'>): HTMLElement {
   // 다른 사람이 올린 앱이 같은 이름이어도 우리 캡처를 붙이지 않는다.
   const steps = app.maker === undefined ? STEPS[app.id] : undefined
   const src = (i: number) => (steps ? `images/view/${app.id}-${i + 1}.png` : app.glassesImage)
@@ -98,32 +109,86 @@ export function view(app: Pick<Entry, 'id' | 'screen' | 'glassesImage' | 'maker'
   const crop = (steps && CROPS[app.id]) || app.screen.crop
   let at = 0
   let worn = false
+  // 안경을 쓴 시점의 자리: 안경 메뉴 → 앱 화면 → 종료 확인
+  let where: 'menu' | 'app' | 'exit' = 'menu'
+  let leave = true
+  const hud = el('img', { className: 'hud', alt: '' })
+  const card = el('p', { className: 'hud card' })
+  const scene = el('div', { className: 'pov' }, el('img', { src: 'images/view/street.svg', alt: '', className: 'scene' }), hud, card)
+  const note = el('p', { className: 'small note', role: 'status' })
+  const press = el('button', { type: 'button', className: 'button second' })
+  const pressRow = el('div', { className: 'actions' }, el('span', { className: 'small' }, '눌러 보기'), press)
+  const pad = el('div', { className: 'pad', role: 'group', ariaLabel: '안경 조작' }, ...GESTURES.map((gesture) => {
+    const button = el('button', { type: 'button', className: 'button second' }, gesture)
+    button.onclick = () => act(gesture)
+    return button
+  }))
+  const show = () => {
+    const text = steps ? steps[at][1] : app.screen.text
+    const spoken = where === 'menu' ? `> ${app.name}\n누르면 열기` : where === 'exit' ? `앱을 종료할까요?\n${leave ? '>' : ' '} 종료\n${leave ? ' ' : '>'} 취소` : text
+    words.textContent = worn ? spoken : text
+    if (worn) {
+      hud.hidden = where !== 'app'
+      card.hidden = where === 'app'
+      hud.src = src(at)
+      hud.alt = text
+      card.textContent = spoken
+      if (scene.parentNode !== box) box.replaceChildren(scene)
+    } else box.replaceChildren(lens({ screen: { text, crop }, glassesImage: src(at) }))
+    pressRow.hidden = worn || !steps
+    pad.hidden = note.hidden = !worn
+    const next = steps?.[at + 1]
+    press.textContent = next ? next[0] : '처음부터 보기'
+  }
+  function act(gesture: Gesture) {
+    const does = app.controls.find(([name]) => name === gesture || (name === '밀기' && gesture.endsWith('밀기')))?.[1]
+    const next = steps?.[at + 1]
+    note.textContent = ''
+    if (where === 'menu') {
+      if (gesture === '누르기') {
+        where = 'app'
+        at = 0
+      }
+    } else if (where === 'exit') {
+      if (gesture === '누르기') where = leave ? 'menu' : 'app'
+      else if (gesture === '두 번 누르기') where = 'app'
+      else leave = !leave
+    } else if (gesture === '두 번 누르기') {
+      // 뒤로 가는 앱은 첫 화면에서만 종료를 묻는다.
+      if (at > 0 && /뒤로|처음 화면|취소/.test(does ?? '')) at = does!.includes('취소') ? 0 : at - 1
+      else {
+        where = 'exit'
+        leave = true
+      }
+    } else if (next && leads(next[0], gesture)) {
+      at += 1
+      if (/차례|세 번/.test(next[0])) note.textContent = `${next[0]} 뒤의 화면입니다.`
+    } else note.textContent = does ? `${gesture}: ${does}. 이 화면은 미리 보기에 없습니다.` : `이 앱은 ${gesture}를 쓰지 않습니다.`
+    show()
+  }
+  press.onclick = () => {
+    at = steps && at + 1 < steps.length ? at + 1 : 0
+    show()
+  }
   const modes = ['화면만', '안경 쓴 시점'].map((name, i) => {
     const button = el('button', { type: 'button', ariaPressed: String(i === 0) }, name)
     button.onclick = () => {
       worn = i === 1
+      where = 'menu'
+      at = 0
+      note.textContent = ''
       modes.forEach((other, j) => (other.ariaPressed = String(j === i)))
       show()
     }
     return button
   })
   figure.prepend(el('div', { className: 'modes', role: 'group', ariaLabel: '미리 보기 방식' }, ...modes))
-  const press = el('button', { type: 'button', className: 'button second' })
-  const show = () => {
-    const text = steps ? steps[at][1] : app.screen.text
-    words.textContent = text
-    box.replaceChildren(worn ? pov(src(at), text) : lens({ screen: { text, crop }, glassesImage: src(at) }))
-    const next = steps?.[at + 1]
-    press.textContent = next ? next[0] : '처음부터 보기'
-  }
-  press.onclick = () => {
-    at = steps && at + 1 < steps.length ? at + 1 : 0
-    show()
-  }
+  figure.append(pressRow, pad, note)
+  // 누른 뒤 그림이 늦게 뜨지 않게 미리 받아 둔다.
+  steps?.forEach((_, i) => (new Image().src = src(i)!))
   show()
   // 글줄이 긴 화면은 좁은 화면에서 작게 보여, 글을 처음부터 펼쳐 둔다.
   read.open = crop.w > 400 && matchMedia('(max-width: 767px)').matches
-  if (steps) figure.append(el('div', { className: 'actions' }, el('span', { className: 'small' }, '눌러 보기'), press))
-  figure.append(el('figcaption', { className: 'small' }, '시뮬레이터 화면이라 실제 안경과 다를 수 있습니다. 시점 보기의 풍경은 예시입니다.'), read)
+  figure.append(el('figcaption', { className: 'small' }, '시뮬레이터 화면이라 실제 안경과 다를 수 있습니다. 시점 보기의 풍경, 안경 메뉴, 종료 창은 예시 모양입니다.'), read)
   return figure
 }

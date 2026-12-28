@@ -642,3 +642,11 @@ main.manage, body:has(> main.manage) > footer { max-width: calc(960px + var(--gu
 .form .pov { max-width: 480px; }
 @media (forced-colors: active) { .modes button[aria-pressed='true'] { border: 2px solid Highlight; } }
 .form .lens + p.small { margin: 16px 0 8px; }
+/* 시점 보기의 조작: G2 터치패드와 링의 네 가지 */
+.wear .pad { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-width: 400px; margin: 12px auto 0; }
+.wear .pad[hidden], .wear .actions[hidden], .pov [hidden] { display: none; }
+.wear .note { min-height: 1.6em; margin-top: 8px; }
+.pov .card { width: 74%; aspect-ratio: 2 / 1; margin: 0; padding: 4% 2%; color: #7dff8f; font-size: clamp(15px, 2.4vw, 20px); line-height: 1.7; text-align: left; white-space: pre-wrap; text-shadow: 0 0 8px rgb(61 240 90 / .55); }
+.pov .hud { filter: brightness(1.5) drop-shadow(0 0 4px rgb(61 240 90 / .5)); }
+@media (max-width: 767px) { .pov .hud, .pov .card { width: 96%; } }
+.wear .pad .button { justify-content: center; text-align: center; padding-inline: 8px; }
