@@ -56,7 +56,7 @@
 
 ### 준비
 
-Apple 칩 맥에 [Node.js](https://nodejs.org) 24 이상, [uv](https://docs.astral.sh/uv/), [Ollama](https://ollama.com)와 한국어를 잘하는 모델 하나가 있어야 한다. [내 안경 앱](../home-kit/) 폴더에 넣었고(새 시험판은 아직 안 올림), 이 폴더에서는 이렇게 켠다.
+Apple 칩 맥에 [Node.js](https://nodejs.org) 24 이상, [uv](https://docs.astral.sh/uv/), [Ollama](https://ollama.com)와 한국어를 잘하는 모델 하나가 있어야 한다. [내 안경 앱](../home-kit/) 0.4.0 묶음에 들어 있다. 이 폴더에서는 이렇게 켠다.
 
 ```bash
 npm install
