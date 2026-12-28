@@ -7,6 +7,7 @@ import { https, splitLinks } from './https.ts'
 import { defaultInstall, INSTALLS } from './installs.ts'
 import { day, isDownload } from './state.ts'
 import type { Install } from './types.ts'
+import { view } from './view.ts'
 
 const SVG = 'http://www.w3.org/2000/svg'
 /** 글에 적힌 https 주소를 누를 수 있게 한다. 다른 사람이 올린 글에서는 정해 둔 곳만 된다. */
@@ -117,6 +118,9 @@ export function detail(app: Entry, full = false, invite?: HTMLElement) {
   const phone = app.phoneImage && el('figure', { className: 'phone' }, el('img', { src: app.phoneImage, alt: '' }), el('figcaption', { className: 'small' }, app.phone))
   const read = fold('화면에 나온 글 크게 보기', app.screen.text)
   read.className = 'read'
+  const crop = () => el('figure', { className: 'screen' }, lens(app), el('figcaption', { className: 'small' }, '글자가 있는 부분만 잘라 보여 줍니다.'))
+  // 올리기와 검토 화면에서는 올린 그림만 보여 준다.
+  if (!full) read.append(crop())
   return el(
     'div',
     { className: 'detail' },
@@ -129,7 +133,7 @@ export function detail(app: Entry, full = false, invite?: HTMLElement) {
       el('div', { className: 'actions' }, el('a', { href: '#install', className: 'button' }, '설치 방법 보기'), el('span', { id: 'favorite' }), el('span', { id: 'share' })),
       el('p', { id: 'saved', className: 'small', role: 'status' }),
     ),
-    el('figure', { className: 'screen' }, lens(app), el('figcaption', { className: 'small' }, '글자가 있는 부분만 잘라 보여 줍니다.')),
+    full ? crop() : view(app),
     read,
     el(
       'div',

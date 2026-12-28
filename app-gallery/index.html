@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="스마트 안경 앱을 찾고, 설치하고, 내가 만든 앱도 올리는 스토어" />
     <title>글래스 스토어</title>
-    <link rel="icon" href="data:," />
+    <link rel="icon" type="image/svg+xml" href="/images/logo.svg" />
     <link rel="stylesheet" href="/src/style.css" />
     <script type="module" src="/src/home.ts"></script>
   </head>
@@ -23,15 +23,17 @@
         </div>
         <figure id="demo" class="demo" data-frame="2">
           <a href="app?id=checklist" class="demo-lens">
+            <img class="demo-scene" src="images/view/market.svg" alt="" />
             <span class="demo-screen">
-              <img src="images/demo-checklist-1.png" alt="" />
-              <img src="images/demo-checklist-2.png" alt="챙길 것 확인의 안경 화면. 2/14 출장, 지갑은 챙김, 다음은 폰." />
-              <img src="images/demo-checklist-3.png" alt="" />
+              <img src="images/view/checklist-1.png" alt="" />
+              <img src="images/view/checklist-2.png" alt="챙길 것 확인의 안경 화면. 2/14 출장, 지갑은 챙김, 다음은 폰." />
+              <img src="images/view/checklist-3.png" alt="" />
             </span>
+            <img class="demo-rim" src="images/view/frame.svg" alt="" />
             <span id="demo-press" class="demo-press" aria-hidden="true"></span>
           </a>
           <figcaption class="small">
-            <span><a href="app?id=checklist">챙길 것 확인</a><i class="wide"> · 누르면 다음 물건</i> · 시뮬레이터 화면</span>
+            <span><a href="app?id=checklist">챙길 것 확인</a><i class="wide"> · 누르면 다음 물건</i> · 시뮬레이터 화면 합성</span>
             <button id="demo-again" class="plain off" type="button">다시 보기</button>
           </figcaption>
         </figure>
