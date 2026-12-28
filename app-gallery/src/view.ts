@@ -77,6 +77,16 @@ const CROPS: Record<string, Screen['crop']> = {
   'trip-plan': { x: 4, y: 91, w: 520, h: 186 },
 }
 
+/** 안경 쓴 사람이 보는 모습. 화면 576×288 전체를 풍경에 겹친다. 검은 곳은 비쳐 보인다. */
+export function pov(src: string, alt: string): HTMLElement {
+  return el(
+    'div',
+    { className: 'pov' },
+    el('img', { src: 'images/view/street.svg', alt: '', className: 'scene' }),
+    el('img', { src, alt, className: 'hud' }),
+  )
+}
+
 export function view(app: Pick<Entry, 'id' | 'screen' | 'glassesImage' | 'maker'>): HTMLElement {
   // 다른 사람이 올린 앱이 같은 이름이어도 우리 캡처를 붙이지 않는다.
   const steps = app.maker === undefined ? STEPS[app.id] : undefined
@@ -87,11 +97,22 @@ export function view(app: Pick<Entry, 'id' | 'screen' | 'glassesImage' | 'maker'
   const figure = el('figure', { className: 'wear' }, box)
   const crop = (steps && CROPS[app.id]) || app.screen.crop
   let at = 0
+  let worn = false
+  const modes = ['화면만', '안경 쓴 시점'].map((name, i) => {
+    const button = el('button', { type: 'button', ariaPressed: String(i === 0) }, name)
+    button.onclick = () => {
+      worn = i === 1
+      modes.forEach((other, j) => (other.ariaPressed = String(j === i)))
+      show()
+    }
+    return button
+  })
+  figure.prepend(el('div', { className: 'modes', role: 'group', ariaLabel: '미리 보기 방식' }, ...modes))
   const press = el('button', { type: 'button', className: 'button second' })
   const show = () => {
     const text = steps ? steps[at][1] : app.screen.text
     words.textContent = text
-    box.replaceChildren(lens({ screen: { text, crop }, glassesImage: src(at) }))
+    box.replaceChildren(worn ? pov(src(at), text) : lens({ screen: { text, crop }, glassesImage: src(at) }))
     const next = steps?.[at + 1]
     press.textContent = next ? next[0] : '처음부터 보기'
   }
@@ -103,6 +124,6 @@ export function view(app: Pick<Entry, 'id' | 'screen' | 'glassesImage' | 'maker'
   // 글줄이 긴 화면은 좁은 화면에서 작게 보여, 글을 처음부터 펼쳐 둔다.
   read.open = crop.w > 400 && matchMedia('(max-width: 767px)').matches
   if (steps) figure.append(el('div', { className: 'actions' }, el('span', { className: 'small' }, '눌러 보기'), press))
-  figure.append(el('figcaption', { className: 'small' }, '시뮬레이터 화면이라 실제 안경과 다를 수 있습니다.'), read)
+  figure.append(el('figcaption', { className: 'small' }, '시뮬레이터 화면이라 실제 안경과 다를 수 있습니다. 시점 보기의 풍경은 예시입니다.'), read)
   return figure
 }

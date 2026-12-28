@@ -4,6 +4,7 @@ import { detail } from './detail.ts'
 import { $, el, lens } from './dom.ts'
 import { cleanDraft, DraftError, GESTURES, KINDS, needsUrl, toApp, type Crop, type Draft, type DraftInstall } from './draft.ts'
 import { glassesImage, phoneImage, toBase64 } from './images.ts'
+import { pov } from './view.ts'
 import { INSTALLS } from './installs.ts'
 import type { Mine } from './state.ts'
 import { CATEGORIES, type InstallKind } from './types.ts'
@@ -171,7 +172,11 @@ function checkedDraft() {
 }
 
 function drawGlasses() {
-  glassesPreview.replaceChildren(...(glasses && crop ? [lens({ glassesImage: glasses, screen: { text: screen.value, crop } })] : []))
+  glassesPreview.replaceChildren(
+    ...(glasses && crop
+      ? [lens({ glassesImage: glasses, screen: { text: screen.value, crop } }), el('p', { className: 'small' }, '안경 쓴 시점 (풍경은 예시)'), pov(glasses, screen.value)]
+      : []),
+  )
 }
 function drawPhone() {
   if (!phone) return phonePreview.replaceChildren()

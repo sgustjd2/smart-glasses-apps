@@ -629,3 +629,16 @@ main.manage, body:has(> main.manage) > footer { max-width: calc(960px + var(--gu
   #app > .detail + .detail, #app > #report, #app > section { margin-right: 360px; }
   #app > #report { max-width: none; margin-left: 0; }
 }
+
+/* 안경 쓴 시점: 풍경 위에 안경 화면을 빛으로 더한다. */
+.pov { position: relative; display: grid; place-items: center; overflow: hidden; width: 100%; aspect-ratio: 16 / 10; border-radius: var(--lens-radius); background: #000; }
+.pov .scene { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.66); }
+.pov .hud { position: relative; width: 74%; height: auto; mix-blend-mode: screen; filter: brightness(1.3); }
+@media (max-width: 767px) { .pov .hud { width: 92%; } }
+.wear .modes { display: inline-flex; gap: 4px; margin-bottom: 12px; padding: 4px; border-radius: 999px; background: var(--surface); }
+.modes button { min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: none; color: var(--text); font: inherit; font-size: 15px; cursor: pointer; }
+.modes button[aria-pressed='true'] { background: var(--card); box-shadow: var(--shadow); font-weight: 700; }
+#app .wear .pov { max-width: 560px; margin-inline: auto; }
+.form .pov { max-width: 480px; }
+@media (forced-colors: active) { .modes button[aria-pressed='true'] { border: 2px solid Highlight; } }
+.form .lens + p.small { margin: 16px 0 8px; }
