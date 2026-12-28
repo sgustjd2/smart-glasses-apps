@@ -1,7 +1,6 @@
 import { connect } from './account.ts'
 import { BUILT_IN, loadShared, type Entry } from './catalog.ts'
 import { $, el, lens, setParams } from './dom.ts'
-import { startDemo } from './hero.ts'
 import { defaultInstall, INSTALLS } from './installs.ts'
 import { rank, scores, search, sortApps, type Sort } from './search.ts'
 import { day, rated, type State } from './state.ts'
@@ -63,12 +62,7 @@ const filter = choices('#filters', 'category', categories.map((name) => [name, n
 const order = $<HTMLSelectElement>('#sort')
 order.append(...SORTS.map(([value, label]) => el('option', { value }, label)))
 order.value = sort
-// 좁은 화면은 검색을 맨 위에 둔다. 키보드 순서도 보이는 순서와 같게 자리를 옮긴다.
 const narrow = matchMedia('(max-width: 767px)')
-const field = input.closest('.field')!
-const place = () => $(narrow.matches ? 'main' : '.store aside').prepend(field)
-narrow.addEventListener('change', place)
-place()
 // 검색칸이 화면 밖으로 나가면 상단 막대의 돋보기로 돌아간다.
 const find = el('button', { type: 'button', className: 'plain find', ariaLabel: '앱 찾기', hidden: true })
 find.onclick = () => {
@@ -91,6 +85,14 @@ order.onchange = () => {
 }
 
 const rows = new Map(BUILT_IN.map(row))
+
+// 첫 화면 둘레에 흩어 놓는 안경 화면. 꾸밈이라 읽어 주지 않는다.
+// 작은 조각에서도 읽히게 글자 자리가 좁은(크게 보이는) 화면을 고른다.
+$('#tiles').append(...[...BUILT_IN].sort((a, b) => a.screen.crop.w - b.screen.crop.w).slice(0, 10).map((app) => el('div', { className: 'tile' }, lens(app))))
+// 검색은 화면 위에 있고 목록은 아래에 있어, Enter를 누르면 목록으로 간다.
+input.onkeydown = (event) => {
+  if (event.key === 'Enter' && !event.isComposing) $('#store').scrollIntoView()
+}
 
 /** 진열대의 앱 하나 */
 function row(app: Entry) {
@@ -138,6 +140,8 @@ function update() {
         : ''
   $('#rank-note').hidden = !state || !$('#rank-note').textContent
   $('#count').textContent = `앱 ${found.length}개`
+  $('#found').hidden = !input.value.trim()
+  $('#found').textContent = found.length ? `앱 ${found.length}개를 찾았습니다. Enter를 누르면 목록으로 갑니다.` : '맞는 앱이 없습니다.'
   $('#empty').hidden = found.length > 0
   const words = input.value.trim()
   const place = [onlyMine && '즐겨찾기', category].filter(Boolean).join(', ')
@@ -157,19 +161,22 @@ $('#reset').onclick = () => {
   mine.checked = false
   filter.reset()
   update()
-  input.focus()
+  input.focus({ preventScroll: true })
 }
 // 앱에서 "앱 목록"으로 돌아오면 보던 자리로 간다. 상태와 올라온 앱을 받아 자리가 정해진 뒤에 옮긴다.
 let returnTo = sessionStorage.getItem('return') ? Number(sessionStorage.getItem('listY')) : 0
 sessionStorage.removeItem('return')
 let waiting = 2
+// 검색이나 분류가 담긴 주소로 들어오면 목록을 먼저 보여 준다.
+const toList = !returnTo && ['q', 'category', 'sort', 'mine'].some((key) => params.has(key))
 function settled() {
-  if (--waiting === 0 && returnTo) scrollTo(0, returnTo)
+  if (--waiting) return
+  if (returnTo) scrollTo(0, returnTo)
+  else if (toList) $('#store').scrollIntoView()
 }
 $('#list').addEventListener('click', () => sessionStorage.setItem('listY', String(scrollY)))
 
 update()
-startDemo()
 let first = true
 connect((next) => {
   state = next

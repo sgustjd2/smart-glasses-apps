@@ -16,32 +16,20 @@
     </div>
     <main class="home">
       <header class="intro">
-        <div>
-          <h1>안경으로 보는 앱</h1>
-          <p class="lead-text"><span class="wide">남은 강의 시간이나 버스 도착 시간을 </span>폰을 꺼내지 않고 확인합니다.</p>
-          <p id="notice" class="small" hidden>아직 실제 안경에서 확인한 앱은 없습니다.<span class="wide"> 앱마다 어디까지 확인했는지 적어 두었습니다.</span></p>
+        <div id="tiles" class="tiles" aria-hidden="true"></div>
+        <h1>안경으로 보는 앱</h1>
+        <p class="lead-text"><span class="wide">남은 강의 시간이나 버스 도착 시간을 </span>폰을 꺼내지 않고 확인합니다.</p>
+        <div class="field">
+          <label for="q">앱 찾기</label>
+          <input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="앱 찾기" />
         </div>
-        <figure id="demo" class="demo" data-frame="2">
-          <a href="app?id=checklist" class="demo-lens">
-            <span class="demo-screen">
-              <img src="images/view/checklist-1.png" alt="" />
-              <img src="images/view/checklist-2.png" alt="챙길 것 확인의 안경 화면. 2/14 출장, 지갑은 챙김, 다음은 폰." />
-              <img src="images/view/checklist-3.png" alt="" />
-            </span>
-            <span id="demo-press" class="demo-press" aria-hidden="true"></span>
-          </a>
-          <button id="demo-again" class="plain off" type="button">다시 보기</button>
-          <figcaption class="small">
-            <span><a href="app?id=checklist">챙길 것 확인</a><i class="wide"> · 누르면 다음 물건</i> · 시뮬레이터 화면</span>
-          </figcaption>
-        </figure>
+        <p id="found" class="small" hidden></p>
+        <a class="button" href="guide">설치 방법 보기</a>
+        <p id="notice" class="small" hidden>아직 실제 안경에서 확인한 앱은 없습니다.<span class="wide"> 앱마다 어디까지 확인했는지 적어 두었습니다.</span></p>
+        <a class="down" href="#store" aria-label="앱 목록으로"></a>
       </header>
-      <div class="store">
+      <div class="store" id="store">
         <aside>
-          <div class="field">
-            <label for="q">앱 찾기</label>
-            <input id="q" type="search" autocomplete="off" placeholder="앱 찾기" />
-          </div>
           <div id="sorts" class="field" hidden>
             <label for="sort">순서</label>
             <select id="sort" autocomplete="off"></select>
