@@ -27,7 +27,7 @@ const kit = (needs: string[] = [], after: string[] = [], before: string[] = []):
   note: '내 컴퓨터를 켜 둔 동안 쓸 수 있습니다. 맥에서 켜지는 것까지만 확인했고, 윈도우와 실제 폰 연결은 확인하지 않았습니다.',
   needs: [GLASSES, '켜 둘 수 있는 컴퓨터와 Node.js 24 이상 (https://nodejs.org)', '컴퓨터와 폰에 같은 계정으로 로그인한 Tailscale (https://tailscale.com/download)', ...needs],
   steps: [
-    '위 링크에서 my-glasses-apps.zip을 받아 압축을 풉니다. 앱 20개가 함께 들어 있습니다.',
+    '위 링크에서 my-glasses-apps.zip을 받아 압축을 풉니다. 앱 21개가 함께 들어 있습니다.',
     'my-glasses-apps 폴더에서 맥은 start-mac.command, 윈도우는 start-windows.cmd를 두 번 누릅니다.',
     '실행이 막히면 맥은 시스템 설정 → 개인정보 보호 및 보안에서 그래도 열기, 윈도우는 추가 정보 → 실행을 누릅니다.',
     ...before,
@@ -37,7 +37,7 @@ const kit = (needs: string[] = [], after: string[] = [], before: string[] = []):
     ...after,
     '쓰는 동안 검은 창을 닫지 말고, 컴퓨터가 잠들지 않게 합니다.',
   ],
-  link: { label: '내 안경 앱 묶음 0.8.0 받는 곳', url: release('home-kit-v0.8.0') },
+  link: { label: '내 안경 앱 묶음 0.9.0 받는 곳', url: release('home-kit-v0.9.0') },
 })
 
 const BETA_TROUBLES: App['troubles'] = [
@@ -679,5 +679,28 @@ export const APPS: App[] = [
       ...KIT_TROUBLES,
     ],
     privacy: ['위치는 1km쯤으로 줄여 내 컴퓨터를 거쳐 예보 서버(Open-Meteo)에 보내며 저장하지 않습니다.', '날씨 자료: https://open-meteo.com (CC BY 4.0). 무료 사용은 비상업 용도입니다.'],
+  },
+  {
+    ...common('exchange-rate'), updated: on('2026-12-28'),
+    name: '환율 보기',
+    summary: '현지 금액이 원화로 얼마인지 봅니다',
+    category: '여행·외국어',
+    version: '0.1.0',
+    status: '시뮬레이터에서만 확인',
+    checked: [...SIM, '실제 환율 자료'],
+    unchecked: [...REAL, 'Even 앱에서 시간대 읽기', '고른 통화 저장'],
+    caution: '하루에 한 번 바뀌는 참고 환율이라 카드 결제나 환전소의 금액과 다릅니다. 해외에서 쓰려면 묶음을 켜 둔 컴퓨터가 계속 켜져 있어야 합니다.',
+    controls: [['밀기', '작은 금액과 큰 금액 넘기기'], ['누르기', '다시 받기'], ['두 번 누르기', '종료']],
+    usage: [
+      '앱을 열면 폰의 시간대를 보고 그 나라의 통화를 고릅니다. 가격표를 읽는 것이 아니라 금액표를 보고 어림합니다.',
+      '통화는 20개입니다. 한국이나 목록에 없는 곳에서는 미국 달러를 보여 줍니다.',
+      '폰에서 통화를 직접 고를 수 있습니다. 고른 통화는 "자동"으로 되돌릴 때까지 그대로입니다.',
+    ],
+    installs: [kit()],
+    troubles: [
+      ['다른 나라 통화가 나와요', '폰 화면의 "볼 통화"에서 직접 고르거나 "자동"으로 되돌리세요.'],
+      ...KIT_TROUBLES,
+    ],
+    privacy: ['위치 권한이 없고, 시간대는 폰 안에서만 봅니다. 내 컴퓨터가 환율 서버(ExchangeRate-API)에서 환율표를 받아 옵니다.', '환율 자료: https://www.exchangerate-api.com (Rates By Exchange Rate API)'],
   },
 ]
