@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>환율 보기</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <p id="loading">불러오는 중입니다. Even 앱에서 열어야 합니다.</p>
+    <main id="app" hidden>
+      <h1>환율 보기</h1>
+      <p id="save-status" class="error" role="status"></p>
+      <section id="now">
+        <p id="now-status" class="note"></p>
+        <p id="now-body"></p>
+        <p id="now-hint" class="error"></p>
+      </section>
+
+      <label for="currency">볼 통화</label>
+      <select id="currency"></select>
+      <p id="auto-note" class="note"></p>
+
+      <h2>금액표</h2>
+      <table>
+        <thead><tr><th>현지 금액</th><th>원화</th></tr></thead>
+        <tbody id="amounts"></tbody>
+      </table>
+
+      <h2>안경 조작</h2>
+      <dl>
+        <dt>밀기</dt><dd>작은 금액, 큰 금액</dd>
+        <dt>누르기</dt><dd>다시 받기</dd>
+        <dt>두 번 누르기</dt><dd>종료</dd>
+      </dl>
+      <p class="note">안경 다리와 R1 반지의 조작이 같습니다. 하루에 한 번 바뀌는 참고 환율이라 카드 결제나 환전소의 금액과 다릅니다. 목록에 있는 20개 통화만 되고, 그 밖의 곳에서는 미국 달러를 보여 줍니다. 직접 고른 통화는 자동으로 되돌릴 때까지 다음 여행에도 그대로입니다.</p>
+      <p class="note">환율 자료: <a href="https://www.exchangerate-api.com">Rates By Exchange Rate API</a></p>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
