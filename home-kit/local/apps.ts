@@ -1,9 +1,9 @@
 // 묶음에 든 앱. port는 이 컴퓨터 안의 포트, https는 폰에서 여는 Tailscale 주소의 포트다.
-export type Need = 'ollama' | 'speech' | 'talk' | 'buskey' | 'ytkey' | 'sms'
+export type Need = 'ollama' | 'speech' | 'talk' | 'buskey' | 'subwaykey' | 'ytkey' | 'sms'
 export type App = { id: string; name: string; what: string; port: number; https: number; needs: Need[] }
 
 /** 켤 때 각자 받은 키를 넣어야 하는 앱 */
-export const KEYS: Partial<Record<Need, string>> = { buskey: '공공데이터포털 인증키', ytkey: '유튜브 API 키' }
+export const KEYS: Partial<Record<Need, string>> = { buskey: '공공데이터포털 인증키', subwaykey: '서울 실시간 지하철 인증키', ytkey: '유튜브 API 키' }
 export const keyOf = (app: App) => app.needs.map((n) => KEYS[n]).find(Boolean)
 
 export const APPS: App[] = [
@@ -24,6 +24,7 @@ export const APPS: App[] = [
   { id: 'exhibit-guide', name: '전시관 안내', what: '전시 설명을 약도와 함께 봅니다', port: 5409, https: 8459, needs: [] },
   { id: 'speaking-coach', name: '말하기 코치', what: '말이 빨라지거나 오래 쉬지 않으면 알립니다', port: 5410, https: 8460, needs: [] },
   { id: 'next-event', name: '다음 일정', what: '내 캘린더의 다음 일정과 남은 시간을 봅니다', port: 5425, https: 8462, needs: [] },
+  { id: 'subway-arrival', name: '지하철 도착', what: '가까운 지하철역의 다음 열차를 봅니다', port: 5435, https: 8463, needs: ['subwaykey'] },
 ]
 /** 안내 화면의 포트. 이 컴퓨터에서만 열린다 */
 export const HOME_PORT = 5400

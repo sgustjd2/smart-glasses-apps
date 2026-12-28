@@ -1,0 +1,17 @@
+{
+  "package_id": "com.hsmin.subwayarrival",
+  "edition": "202601",
+  "name": "지하철 도착",
+  "version": "0.1.0",
+  "min_sdk_version": "0.0.16",
+  "entrypoint": "index.html",
+  "permissions": [
+    {
+      "name": "location",
+      "desc": "가까운 지하철역을 찾습니다. 위치는 저장하지 않습니다."
+    }
+  ],
+  "supported_languages": [
+    "ko"
+  ]
+}
