@@ -24,7 +24,7 @@ const beta = (name: string, needs: string[] = []): Install => ({
 
 const kit = (needs: string[] = [], after: string[] = [], before: string[] = []): Install => ({
   kind: 'kit',
-  note: '내 컴퓨터를 켜 둔 동안 쓸 수 있습니다. 맥에서 켜지는 것까지만 확인했고, 윈도우와 실제 폰 연결은 확인하지 않았습니다.',
+  note: '내 컴퓨터를 켜 둔 동안 쓸 수 있습니다. 폰을 잠그거나 다른 앱으로 바꾸면 안경 화면이 멈출 수 있습니다. 맥에서 켜지는 것까지만 확인했고, 윈도우와 실제 폰 연결은 확인하지 않았습니다.',
   needs: [GLASSES, '켜 둘 수 있는 컴퓨터와 Node.js 24 이상 (https://nodejs.org)', '컴퓨터와 폰에 같은 계정으로 로그인한 Tailscale (https://tailscale.com/download)', ...needs],
   steps: [
     '위 링크에서 my-glasses-apps.zip을 받아 압축을 풉니다. 앱 25개가 함께 들어 있습니다.',
@@ -37,7 +37,7 @@ const kit = (needs: string[] = [], after: string[] = [], before: string[] = []):
     ...after,
     '쓰는 동안 검은 창을 닫지 말고, 컴퓨터가 잠들지 않게 합니다.',
   ],
-  link: { label: '내 안경 앱 묶음 0.13.0 받는 곳', url: release('home-kit-v0.13.0') },
+  link: { label: '내 안경 앱 묶음 0.14.0 받는 곳', url: release('home-kit-v0.14.0') },
 })
 
 const BETA_TROUBLES: App['troubles'] = [
@@ -717,7 +717,7 @@ export const APPS: App[] = [
     usage: [
       '앱을 열고 밀어서 운동을 고른 뒤 누르면 시작합니다. 적을 것은 없습니다.',
       '타바타, 30초·30초, 40초·20초, 1분·1분, 세트 사이 휴식 60초·90초가 있습니다. 시간을 직접 정하는 기능은 없습니다.',
-      '앱을 닫으면 진행 중인 시간은 사라집니다.',
+      '앱을 다시 열면 하던 운동이 이어집니다.',
     ],
     installs: [kit()],
     troubles: [
