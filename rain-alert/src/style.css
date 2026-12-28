@@ -1,0 +1,55 @@
+:root {
+  color-scheme: dark;
+  --surface: #232323;
+  --field: #323232;
+  --line: #6b6b6b;
+  --text: #e5e5e5;
+  --muted: #b0b0b0;
+  --error: #ff9a90;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0 auto;
+  max-width: 560px;
+  padding: 20px 16px 40px;
+  background: var(--surface);
+  color: var(--text);
+  font: 16px/1.5 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+body:has(#app:not([hidden])) #loading { display: none; }
+h1 { margin: 0 0 12px; font-size: 22px; }
+h2 { margin: 28px 0 4px; font-size: 17px; }
+p { margin: 0; }
+.note { color: var(--muted); font-size: 14px; }
+.error { color: var(--error); }
+
+input, button { min-height: 44px; border: 1px solid var(--line); border-radius: 6px; color: inherit; font: inherit; }
+input { display: block; width: 100%; margin-top: 6px; background: var(--field); }
+input { padding: 0 12px; }
+label { display: block; margin-top: 16px; }
+button { padding: 0 12px; background: transparent; }
+button:disabled { opacity: 0.4; }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+ul { margin: 8px 0 0; padding: 0; list-style: none; }
+li { padding: 8px 0; border-top: 1px solid #444; }
+.row { display: flex; gap: 8px; margin-top: 6px; }
+.row > button { flex: none; }
+.row > .choose { flex: 1; min-width: 0; padding: 8px 12px; text-align: left; }
+.row input { flex: 1; min-width: 0; margin-top: 0; }
+.choose[aria-pressed='true'] { border: 2px solid var(--text); font-weight: 600; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 8px 0 12px; }
+dt { color: var(--muted); }
+dd { margin: 0; }
+#now { margin-top: 12px; padding: 10px 12px; border: 1px solid #444; border-radius: 6px; }
+#now-body { white-space: pre-line; font-weight: 600; }
+#search-status:not(:empty), .error:not(:empty) { margin-top: 12px; }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 6px 4px; text-align: left; border-bottom: 1px solid #8884; }
+#refresh { margin-top: 12px; }

@@ -1,0 +1,17 @@
+{
+  "package_id": "com.hsmin.rainalert",
+  "edition": "202601",
+  "name": "비 알림",
+  "version": "0.1.0",
+  "min_sdk_version": "0.0.16",
+  "entrypoint": "index.html",
+  "permissions": [
+    {
+      "name": "location",
+      "desc": "지금 있는 곳의 예보를 받으려고 1km쯤으로 줄인 위치를 Open-Meteo에 보냅니다. 저장하지 않습니다."
+    }
+  ],
+  "supported_languages": [
+    "ko"
+  ]
+}
