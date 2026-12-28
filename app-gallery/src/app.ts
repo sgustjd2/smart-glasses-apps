@@ -115,6 +115,21 @@ function placeJumps(nav = document.querySelector('.jumps')) {
 }
 narrow.addEventListener('change', () => placeJumps())
 
+const wide = matchMedia('(min-width: 1024px)')
+/** 넓은 화면에서는 확인 상태와 앱 정보를 오른쪽 칸에 모은다. */
+function placeSide() {
+  const detail = document.querySelector<HTMLElement>('#app > .detail')
+  if (!detail) return
+  const side = detail.querySelector(':scope > .side')
+  if (wide.matches && !side) detail.append(el('aside', { className: 'side' }, ...['.checks', '.info', '.privacy'].map((name) => detail.querySelector<HTMLElement>(name)!)))
+  if (!wide.matches && side) {
+    detail.querySelector('.about > div')!.prepend(side.querySelector('.checks')!)
+    detail.append(side.querySelector('.privacy')!, side.querySelector('.info')!)
+    side.remove()
+  }
+}
+wide.addEventListener('change', placeSide)
+
 /** 지금 읽는 구역의 탭을 표시한다. */
 function mark() {
   const links = [...document.querySelectorAll<HTMLAnchorElement>('.jumps a')]
@@ -175,6 +190,7 @@ function show(entry: Entry, others: Entry[] = []) {
   $('#app').append(el('div', { className: 'detail' }, el('section', { id: 'ratings' })))
   $('#share').replaceChildren(shareButton(entry))
   placeJumps(jumps())
+  placeSide()
   reviewer = undefined
   drawFavorite(entry, state)
   asker = undefined

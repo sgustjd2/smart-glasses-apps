@@ -154,11 +154,11 @@ export function detail(app: Entry, full = false, invite?: HTMLElement) {
     installs(app, full, invite),
     app.changes && section(`버전 ${app.version}에서 바뀐 점`, list('ul', app.changes, app.maker)),
     app.troubles.length > 0 && Object.assign(section('막힐 때', ...app.troubles.map(([problem, fix]) => fold(problem, fix))), { id: 'troubles' }),
-    section('개인정보', list('ul', app.privacy, app.maker)),
-    section(
+    Object.assign(section('개인정보', list('ul', app.privacy, app.maker)), { className: 'privacy' }),
+    Object.assign(section(
       '앱 정보',
       table([['분류', app.category], ['버전', app.version], ['만든 사람', app.author], ...(app.updated ? [['업데이트', day(app.updated)] as [string, string]] : [])]),
       outLink('소스 보기', app.source),
-    ),
+    ), { className: 'info' }),
   )
 }
