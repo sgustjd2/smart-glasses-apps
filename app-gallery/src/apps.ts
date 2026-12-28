@@ -27,7 +27,7 @@ const kit = (needs: string[] = [], after: string[] = [], before: string[] = []):
   note: '내 컴퓨터를 켜 둔 동안 쓸 수 있습니다. 맥에서 켜지는 것까지만 확인했고, 윈도우와 실제 폰 연결은 확인하지 않았습니다.',
   needs: [GLASSES, '켜 둘 수 있는 컴퓨터와 Node.js 24 이상 (https://nodejs.org)', '컴퓨터와 폰에 같은 계정으로 로그인한 Tailscale (https://tailscale.com/download)', ...needs],
   steps: [
-    '위 링크에서 my-glasses-apps.zip을 받아 압축을 풉니다. 앱 21개가 함께 들어 있습니다.',
+    '위 링크에서 my-glasses-apps.zip을 받아 압축을 풉니다. 앱 22개가 함께 들어 있습니다.',
     'my-glasses-apps 폴더에서 맥은 start-mac.command, 윈도우는 start-windows.cmd를 두 번 누릅니다.',
     '실행이 막히면 맥은 시스템 설정 → 개인정보 보호 및 보안에서 그래도 열기, 윈도우는 추가 정보 → 실행을 누릅니다.',
     ...before,
@@ -37,7 +37,7 @@ const kit = (needs: string[] = [], after: string[] = [], before: string[] = []):
     ...after,
     '쓰는 동안 검은 창을 닫지 말고, 컴퓨터가 잠들지 않게 합니다.',
   ],
-  link: { label: '내 안경 앱 묶음 0.9.0 받는 곳', url: release('home-kit-v0.9.0') },
+  link: { label: '내 안경 앱 묶음 0.10.0 받는 곳', url: release('home-kit-v0.10.0') },
 })
 
 const BETA_TROUBLES: App['troubles'] = [
@@ -702,5 +702,28 @@ export const APPS: App[] = [
       ...KIT_TROUBLES,
     ],
     privacy: ['위치 권한이 없고, 시간대는 폰 안에서만 봅니다. 내 컴퓨터가 환율 서버(ExchangeRate-API)에서 환율표를 받아 옵니다.', '환율 자료: https://www.exchangerate-api.com (Rates By Exchange Rate API)'],
+  },
+  {
+    ...common('workout-timer'), updated: on('2026-12-28'),
+    name: '운동 타이머',
+    summary: '운동과 휴식의 남은 시간을 봅니다',
+    category: '외출·모임',
+    version: '0.1.0',
+    status: '시뮬레이터에서만 확인',
+    checked: SIM,
+    unchecked: [...REAL, '폰을 잠갔을 때도 시간이 바뀌는지'],
+    caution: '소리나 진동은 없고 화면으로만 알립니다. 폰을 잠갔을 때도 안경의 초가 바뀌는지는 확인하지 않았습니다.',
+    controls: [['밀기', '시작 전에는 고르기, 운동 중에는 앞뒤 구간, 멈췄을 때는 그만하기'], ['누르기', '시작, 일시정지, 계속'], ['두 번 누르기', '종료']],
+    usage: [
+      '앱을 열고 밀어서 운동을 고른 뒤 누르면 시작합니다. 적을 것은 없습니다.',
+      '타바타, 30초·30초, 40초·20초, 1분·1분, 세트 사이 휴식 60초·90초가 있습니다. 시간을 직접 정하는 기능은 없습니다.',
+      '앱을 닫으면 진행 중인 시간은 사라집니다.',
+    ],
+    installs: [kit()],
+    troubles: [
+      ['시작이 안 돼요', '밀기 직후에는 누르기를 잠시 받지 않습니다. 1.5초쯤 뒤에 다시 누르세요.'],
+      ...KIT_TROUBLES,
+    ],
+    privacy: ['권한과 외부 자료가 없습니다. 고른 운동만 폰에 저장합니다.'],
   },
 ]
