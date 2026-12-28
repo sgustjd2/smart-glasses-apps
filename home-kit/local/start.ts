@@ -33,6 +33,8 @@ import { createRelay as rainRelay } from '../../rain-alert/local/relay.ts'
 import { createApp as rainApp } from '../../rain-alert/local/server.ts'
 import { createRelay as rateRelay } from '../../exchange-rate/local/relay.ts'
 import { createApp as rateApp } from '../../exchange-rate/local/server.ts'
+import { createApi as remindersApi } from '../../reminders/local/api.ts'
+import { createApp as remindersApp } from '../../reminders/local/server.ts'
 import { createApi as billApi } from '../../split-bill/local/api.ts'
 import { createApp as billApp } from '../../split-bill/local/server.ts'
 import { type App, APPS, HOME_PORT, keyOf } from './apps.ts'
@@ -61,6 +63,7 @@ function plainApp(dir: string): Server {
 }
 const make: Record<string, (dir: string) => Server> = {
   'rain-alert': (dir) => rainApp(rainRelay(), dir),
+  'reminders': (dir) => remindersApp(remindersApi(), dir),
   'exchange-rate': (dir) => rateApp(rateRelay(), dir),
   'daily-words': (dir) => wordsApp(wordsApi(wordsStore(join(DATA, 'words.json'), (lang, turn, known) => makeWords(askOllama, lang, turn, known))), dir),
   'meeting-notes': (dir) => meetingApp(meetingApi(meetingStore(join(DATA, 'meetings'), { transcribe, summarize })), dir),
