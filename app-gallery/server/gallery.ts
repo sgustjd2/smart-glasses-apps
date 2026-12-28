@@ -1,4 +1,5 @@
 import { cleanDraft, DraftError, GLASSES_LIMIT, PHONE_LIMIT, PHONE_MAX, type Draft } from '../src/draft.ts'
+import { APPS } from '../src/apps.ts'
 import { pngSize } from '../src/png.ts'
 import type { Mine, Published, Review, Submission } from '../src/state.ts'
 import { appName, record } from './admin.ts'
@@ -29,12 +30,16 @@ export async function list(db: D1Database) {
 }
 
 export async function mine(db: D1Database, user: User) {
-  const [apps, submissions] = await db.batch<Row>([
+  const [apps, submissions, reviews] = await db.batch<Row>([
     db.prepare(`SELECT ${FIELDS}, updated_at, NOT ${SAME_LOGIN} AS hidden FROM published WHERE user_id = ? ORDER BY rowid`).bind(user.id),
     db.prepare(`SELECT ${FIELDS}, status, reason FROM submissions WHERE user_id = ? ORDER BY rowid`).bind(user.id),
+    db.prepare(`SELECT app_id, stars, body, at, (SELECT data FROM published WHERE published.app_id = ratings.app_id AND ${VISIBLE}) AS data FROM ratings WHERE ratings.user_id = ? ORDER BY at DESC`).bind(user.id),
   ])
-  return json({ apps: apps.results.map((row) => ({ ...toPublished(row), hidden: Boolean(row.hidden) })), submissions: submissions.results.map(toSubmission) } satisfies Mine)
+  return json({ apps: apps.results.map((row) => ({ ...toPublished(row), hidden: Boolean(row.hidden) })), submissions: submissions.results.map(toSubmission), reviews: (reviews.results as unknown as ReviewRow[]).map(toReview) } satisfies Mine)
 }
+
+type ReviewRow = { app_id: string; stars: number; body: string; at: number; data: string | null }
+const toReview = ({ app_id, stars, body, at, data }: ReviewRow) => ({ app: app_id, name: APPS.find((app) => app.id === app_id)?.name ?? (data ? (JSON.parse(data) as Draft).name : null), stars, body, at })
 
 /** 승인 전 그림은 올린 사람과 관리자만 본다. */
 export async function image(db: D1Database, id: string, kind: 'glasses' | 'phone', rev: string, viewer: () => Promise<User | null>, isAdmin: (user: User) => boolean) {

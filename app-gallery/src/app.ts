@@ -7,6 +7,8 @@ import { REPORT_REASONS, type State } from './state.ts'
 
 let state: State | null = null
 let app: Entry | undefined
+/** 주소가 #ratings면 리뷰를 그린 뒤 한 번만 간다. */
+let jump = location.hash === '#ratings'
 /** 누가 보는지 바뀔 때만 리뷰를 다시 그린다. 적는 중인 글이 지워지지 않는다. */
 let reviewer: string | undefined
 
@@ -14,7 +16,10 @@ function drawReviews(app: Entry, state: State | null) {
   const now = `${app.id} ${state?.me?.login} ${state?.me?.banned} ${state?.login}`
   if (now === reviewer) return
   reviewer = now
-  drawRatings($('#ratings'), app.id, state)
+  drawRatings($('#ratings'), app.id, state).then(() => {
+    if (jump) $('#ratings').scrollIntoView()
+    jump = false
+  })
 }
 
 function drawFavorite(app: Entry, state: State | null) {
@@ -39,6 +44,33 @@ function drawFavorite(app: Entry, state: State | null) {
     if (!ok && status !== 401) $('#saved').textContent = '저장하지 못했습니다. 잠시 뒤에 다시 눌러 주세요.'
   }
   box.replaceChildren(button)
+}
+
+/** 폰의 공유 창을 연다. 없으면 주소를 복사한다. */
+function shareButton(app: Entry) {
+  const url = `${location.origin}/app?id=${encodeURIComponent(app.id)}`
+  const button = el('button', { type: 'button', className: 'button second' }, '링크 공유')
+  button.onclick = async () => {
+    try {
+      if (navigator.share) return await navigator.share({ title: app.name, url })
+    } catch (error) {
+      // 공유 창을 그냥 닫았다.
+      if ((error as Error).name === 'AbortError') return
+    }
+    try {
+      await navigator.clipboard.writeText(url)
+      $('#saved').textContent = '주소를 복사했습니다.'
+    } catch {
+      $('#saved').textContent = `복사하지 못했습니다. 이 주소를 직접 복사해 주세요: ${url}`
+    }
+  }
+  return button
+}
+
+/** 긴 화면에서 구역으로 바로 간다. */
+function jumps() {
+  const parts: [string, string][] = [['install', '설치'], ['usage', '쓰는 방법'], ['troubles', '막힐 때'], ['ratings', '리뷰']]
+  return el('nav', { className: 'jumps menu', ariaLabel: '이 화면 안에서 이동' }, ...parts.filter(([id]) => document.getElementById(id)).map(([id, label]) => el('a', { href: `#${id}` }, label)))
 }
 
 /** 로그인한 사람에게 보이는 신고 칸 */
@@ -85,13 +117,15 @@ function show(entry: Entry, others: Entry[] = []) {
   $('#app').replaceChildren(detail(entry))
   if (others.length) $('#app').append(section('만든 사람의 다른 앱', el('ul', {}, ...others.map((item) => el('li', {}, el('a', { href: `app?id=${item.id}` }, item.name))))))
   $('#app').append(el('div', { className: 'detail' }, el('section', { id: 'ratings' })))
+  $('#share').replaceChildren(shareButton(entry))
+  $('#app header').append(jumps())
   reviewer = undefined
   drawFavorite(entry, state)
   // 상태를 받기 전이면 받은 뒤에 그린다.
   if (state) drawReviews(entry, state)
   drawReport(entry, state)
   // 다른 사람이 올린 앱은 늦게 그려져서 브라우저가 #install로 가지 못한다.
-  if (location.hash === '#install') $('#install').scrollIntoView()
+  if (['#install', '#usage', '#troubles'].includes(location.hash)) document.querySelector(location.hash)?.scrollIntoView()
 }
 
 function missing(title: string, again: boolean) {
@@ -113,6 +147,9 @@ async function open() {
   else missing('지금은 앱을 불러오지 못했습니다', true)
 }
 
-// 목록에서 쓰던 검색과 분류로 돌아간다.
-$<HTMLAnchorElement>('nav a').href = `./${sessionStorage.getItem('list') ?? ''}`
+// 목록에서 쓰던 검색과 분류, 보던 자리로 돌아간다.
+for (const link of document.querySelectorAll<HTMLAnchorElement>('a.back')) {
+  link.href = `./${sessionStorage.getItem('list') ?? ''}`
+  link.onclick = () => sessionStorage.setItem('return', '1')
+}
 open()

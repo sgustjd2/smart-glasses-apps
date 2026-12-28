@@ -91,3 +91,10 @@ test('평점 순은 평균 별점으로 놓고, 리뷰가 없으면 순위가 �
   assert.equal(counts.checklist.downloads, 9)
   assert.equal(rank(APPS, counts, 'rating', APPS.find((app) => app.id === 'trip-plan')!), undefined)
 })
+
+test('처음부터 있던 앱에는 모두 업데이트 날짜가 있고, 최근 순으로 놓는다', () => {
+  assert.deepEqual(APPS.filter((app) => !app.updated).map((app) => app.id), [])
+  const sorted = sortApps(APPS, {}, 'updated')
+  assert.ok(sorted.every((app, i) => !i || sorted[i - 1].updated! >= app.updated!))
+  assert.equal(rank(APPS, {}, 'updated', APPS[0]), undefined)
+})

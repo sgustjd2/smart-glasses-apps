@@ -14,7 +14,7 @@ export function search<T extends App>(apps: T[], query: string, category: string
   })
 }
 
-export type Sort = '' | 'downloads' | 'favorites' | 'rating'
+export type Sort = '' | 'updated' | 'downloads' | 'favorites' | 'rating'
 
 /** 평균 별점을 순서를 정하는 수에 합친다. */
 export const scores = (state: Pick<State, 'counts' | 'stars'> | null): State['counts'] => {
@@ -25,11 +25,14 @@ export const scores = (state: Pick<State, 'counts' | 'stars'> | null): State['co
 
 /** 많은 순서로 놓는다. 수가 같으면 원래 순서다. */
 export function sortApps<T extends App>(apps: T[], counts: State['counts'], sort: Sort): T[] {
-  return sort ? apps.toSorted((a, b) => (counts[b.id]?.[sort] ?? 0) - (counts[a.id]?.[sort] ?? 0)) : apps
+  if (!sort) return apps
+  const value = (app: T) => (sort === 'updated' ? app.updated : counts[app.id]?.[sort]) ?? 0
+  return apps.toSorted((a, b) => value(b) - value(a))
 }
 
 /** 모든 앱 가운데 몇 위인지. 아무도 누르지 않은 앱에는 순위가 없다. */
 export function rank(apps: App[], counts: State['counts'], sort: Sort, app: App): number | undefined {
-  const own = sort && counts[app.id]?.[sort]
-  if (own) return 1 + apps.filter((other) => (counts[other.id]?.[sort as 'downloads'] ?? 0) > own).length
+  if (!sort || sort === 'updated') return
+  const own = counts[app.id]?.[sort]
+  if (own) return 1 + apps.filter((other) => (counts[other.id]?.[sort] ?? 0) > own).length
 }

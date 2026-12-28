@@ -39,7 +39,7 @@ export type App = {
   privacy: string[]
   /** 이번 버전에서 바뀐 점 */
   changes?: string[]
-  /** 올린 앱을 마지막으로 승인한 때(초) */
+  /** 처음부터 있던 앱은 버전을 낸 날, 올린 앱은 마지막으로 승인한 때(초) */
   updated?: number
   /** 폰 화면 그림의 설명. 그림이 없으면 비운다 */
   phone: string

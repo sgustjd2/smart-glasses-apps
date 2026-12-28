@@ -20,13 +20,13 @@ export const read = <T>(path: string) =>
     .then((response) => (response.ok ? (response.json() as Promise<T>) : null))
     .catch(() => null)
 
-export const loginUrl = () => `/api/login?back=${encodeURIComponent(location.pathname + location.search)}`
+export const loginUrl = (hash = '') => `/api/login?back=${encodeURIComponent(location.pathname + location.search + hash)}`
 
 /** 보던 화면으로 돌아오는 로그인 링크 */
-export function loginLink(label: string, className: string, extra = '') {
-  const link = el('a', { className, href: loginUrl() + extra }, label)
+export function loginLink(label: string, className: string, extra = '', hash = '') {
+  const link = el('a', { className, href: loginUrl(hash) + extra }, label)
   // 검색이나 설치 방법을 바꾼 뒤에도 보던 그대로 돌아온다.
-  link.onclick = () => void (link.href = loginUrl() + extra)
+  link.onclick = () => void (link.href = loginUrl(hash) + extra)
   return link
 }
 
@@ -75,7 +75,7 @@ function drawAccount(state: State | null, logout: () => void, message: string) {
     out.onclick = logout
     nodes.push(
       state.me.admin && el('a', { className: 'link', href: 'manage' }, todo ? `스토어 관리 (할 일 ${todo})` : '스토어 관리'),
-      el('a', { className: 'link', href: 'mine' }, '내가 올린 앱'),
+      el('a', { className: 'link', href: 'mine' }, '내 활동'),
       el('span', {}, state.me.login),
       out,
     )

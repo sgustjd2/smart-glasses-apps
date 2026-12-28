@@ -3,13 +3,13 @@ import { BUILT_IN, loadShared, type Entry } from './catalog.ts'
 import { $, el, lens, setParams } from './dom.ts'
 import { defaultInstall, INSTALLS } from './installs.ts'
 import { rank, scores, search, sortApps, type Sort } from './search.ts'
-import { rated, type State } from './state.ts'
+import { day, rated, type State } from './state.ts'
 import { CATEGORIES } from './types.ts'
 
 const input = $<HTMLInputElement>('#q')
 const mine = $<HTMLInputElement>('#mine')
 
-const SORTS: [Sort, string][] = [['', '기본 순'], ['downloads', '받기 누른 순'], ['favorites', '즐겨찾기 순'], ['rating', '평점 순']]
+const SORTS: [Sort, string][] = [['', '기본 순'], ['updated', '최근 업데이트 순'], ['downloads', '받기 누른 순'], ['favorites', '즐겨찾기 순'], ['rating', '평점 순']]
 const categories = ['', ...CATEGORIES]
 const params = new URLSearchParams(location.search)
 let category = categories.find((name) => name === params.get('category')) ?? ''
@@ -54,7 +54,13 @@ function choices(box: string, name: string, options: [string, string, number?][]
   return { reset, counted }
 }
 const filter = choices('#filters', 'category', categories.map((name) => [name, name || '전체', BUILT_IN.filter((app) => !name || app.category === name).length]), category, (value) => (category = value))
-choices('#sorts', 'sort', SORTS, sort, (value) => (sort = value as Sort))
+const order = $<HTMLSelectElement>('#sort')
+order.append(...SORTS.map(([value, label]) => el('option', { value }, label)))
+order.value = sort
+order.onchange = () => {
+  sort = order.value as Sort
+  update()
+}
 
 const rows = new Map(BUILT_IN.map(row))
 
@@ -77,7 +83,7 @@ function row(app: Entry) {
 function countText(app: Entry) {
   const own = state?.counts[app.id]
   const place = rank(apps, scores(state), sort, app)
-  return [rated(state?.stars[app.id]), place && `${place}위`, own?.downloads && `받기 누른 수 ${own.downloads}`, own?.favorites && `즐겨찾기 ${own.favorites}`].filter(Boolean).join(' · ')
+  return [sort === 'updated' && app.updated && `업데이트 ${day(app.updated)}`, rated(state?.stars[app.id]), place && `${place}위`, own?.downloads && `받기 누른 수 ${own.downloads}`, own?.favorites && `즐겨찾기 ${own.favorites}`].filter(Boolean).join(' · ')
 }
 
 function update() {
@@ -93,11 +99,11 @@ function update() {
     counts.hidden = !counts.textContent
   }
   // 순서가 그대로면 옮기지 않는다. 옮기면 초점과 스크롤이 흔들린다.
-  const order = sorted.map((app) => rows.get(app)!.row)
-  if (order.some((row, i) => $('#list').children[i] !== row)) $('#list').replaceChildren(...order)
+  const items = sorted.map((app) => rows.get(app)!.row)
+  if (items.some((row, i) => $('#list').children[i] !== row)) $('#list').replaceChildren(...items)
 
   $('#rank-note').textContent =
-    sort && !sorted.some((app) => counts[app.id]?.[sort as 'downloads'])
+    sort && sort !== 'updated' && !sorted.some((app) => counts[app.id]?.[sort as 'downloads'])
       ? '아직 순위가 없습니다.'
       : sort === 'downloads'
         ? '설치한 수가 아니라, 앱 페이지에서 받는 링크를 누른 사람의 수입니다. 받는 파일이 없는 앱은 순위가 없습니다.'
@@ -125,18 +131,32 @@ $('#reset').onclick = () => {
   update()
   input.focus()
 }
+// 앱에서 "앱 목록"으로 돌아오면 보던 자리로 간다. 상태와 올라온 앱을 받아 자리가 정해진 뒤에 옮긴다.
+let returnTo = sessionStorage.getItem('return') ? Number(sessionStorage.getItem('listY')) : 0
+sessionStorage.removeItem('return')
+let waiting = 2
+function settled() {
+  if (--waiting === 0 && returnTo) scrollTo(0, returnTo)
+}
+$('#list').addEventListener('click', () => sessionStorage.setItem('listY', String(scrollY)))
+
 update()
+let first = true
 connect((next) => {
   state = next
   $('#sorts').hidden = !state
   $('#mine-label').hidden = !state?.me
   update()
+  if (first) settled()
+  first = false
 })
 
 loadShared().then((shared) => {
   $('#shared-failed').hidden = shared !== null
-  if (!shared?.length) return
-  apps = [...BUILT_IN, ...shared]
-  for (const app of shared) rows.set(...row(app))
-  update()
+  if (shared?.length) {
+    apps = [...BUILT_IN, ...shared]
+    for (const app of shared) rows.set(...row(app))
+    update()
+  }
+  settled()
 })

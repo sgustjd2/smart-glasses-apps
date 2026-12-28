@@ -27,7 +27,7 @@ npm run dev
 
 처음부터 있는 앱 19개의 설명은 `src/apps.ts`에 모여 있습니다. 적을 수 있는 항목은 `src/types.ts`에 있습니다.
 
-- 앱의 새 버전을 배포하면 `version`과 설명, 그림을 함께 고칩니다. 버전이 다르면 `npm test`가 알려 줍니다.
+- 앱의 새 버전을 배포하면 `version`, `updated`의 날짜, 설명, 그림을 함께 고칩니다. 버전이 다르면 `npm test`가 알려 줍니다.
 - 그림은 `public/images/<앱>-glasses.png`와 `<앱>-phone.png`입니다. 안경 그림을 바꾸면 `src/screens.ts`의 글과 자르는 위치도 고칩니다.
 - `qr`에는 실제로 올려 둔 주소만 적습니다.
 

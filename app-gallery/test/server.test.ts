@@ -700,3 +700,35 @@ test('승인을 기다리는 동안 아이디를 바꾸면 승인되지 않는�
   assert.equal((await admin.write('POST', '/api/review/unew', { rev: 'r', approve: true })).status, 409)
   assert.deepEqual(await listed(), [])
 })
+
+test('내 활동에는 내 리뷰만 나오고, 볼 수 없게 된 앱의 리뷰도 지울 수 있다', async () => {
+  const page = await signIn()
+  await base.DB.batch([
+    base.DB.prepare("INSERT INTO users (id, login) VALUES (7, 'other')"),
+    base.DB.prepare("INSERT INTO ratings (app_id, user_id, stars, body, at) VALUES ('checklist', 7, 1, '남의 글', 1), ('gone-app', -1, 3, '사라진 앱', 2)"),
+  ])
+  await page.write('PUT', '/api/ratings/trip-plan', { stars: 5, body: '내 글' })
+  const { reviews } = await page.read<Mine>('/api/mine')
+  assert.deepEqual(reviews.map(({ app, name, body }) => [app, name, body]), [['trip-plan', '여행 일정', '내 글'], ['gone-app', null, '사라진 앱']])
+  assert.equal((await page.send('DELETE', '/api/ratings/gone-app')).status, 204)
+})
+
+test('로그인한 뒤 화면 안의 위치로 돌아간다', async () => {
+  assert.equal(safeBack('/app?id=checklist#ratings', SITE), '/app?id=checklist#ratings')
+  assert.equal(safeBack('//evil.example/#x', SITE), '/')
+  const response = await browser().send('GET', '/api/login?back=' + encodeURIComponent('/app?id=checklist#ratings'))
+  assert.equal(response.headers.get('Location'), '/app?id=checklist#ratings')
+})
+
+test('올린 앱이 숨으면 내 활동에서 이름이 빠지고, 즐겨찾기와 리뷰는 지울 수 있다', async () => {
+  await base.DB.batch(maker(9, 'other'))
+  const page = await signIn()
+  assert.equal((await page.write('PUT', '/api/favorites/u9', undefined)).status, 204)
+  assert.equal((await page.write('PUT', '/api/ratings/u9', { stars: 4 })).status, 204)
+  assert.deepEqual((await page.read<Mine>('/api/mine')).reviews.map((one) => one.name), ['앱'])
+  await base.DB.prepare("UPDATE users SET login = 'renamed' WHERE id = 9").run()
+  assert.deepEqual((await page.read<Mine>('/api/mine')).reviews.map((one) => one.name), [null])
+  assert.equal((await page.send('DELETE', '/api/favorites/u9')).status, 204)
+  assert.equal((await page.send('DELETE', '/api/ratings/u9')).status, 204)
+  assert.deepEqual((await page.state()).favorites, [])
+})

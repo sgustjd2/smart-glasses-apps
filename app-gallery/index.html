@@ -26,6 +26,7 @@
             <label for="q">앱 찾기</label>
             <input id="q" type="search" autocomplete="off" />
           </div>
+          <p id="count" class="small" role="status"></p>
           <fieldset id="filters">
             <legend>분류</legend>
           </fieldset>
@@ -37,12 +38,12 @@
           </div>
         </aside>
         <div>
-          <fieldset id="sorts" hidden>
-            <legend>순서</legend>
-          </fieldset>
+          <div id="sorts" class="field" hidden>
+            <label for="sort">순서</label>
+            <select id="sort" autocomplete="off"></select>
+          </div>
           <p id="rank-note" class="small" hidden></p>
           <p id="shared-failed" class="small" hidden>다른 사람이 올린 앱은 지금 불러오지 못했습니다.</p>
-          <p id="count" class="small" role="status"></p>
           <div id="empty" hidden>
             <p id="empty-text"></p>
             <button id="reset" class="button" type="button">전체 앱 보기</button>
@@ -59,7 +60,7 @@
           <li>리뷰는 아이디와 함께 누구에게나 보입니다. 의견은 보낸 사람과 관리자만 봅니다.</li>
           <li>앱을 올리면 아이디가 만든 사람으로 공개됩니다.</li>
           <li>받는 링크를 누르면 한 사람을 한 번만 세려고 임의 번호를 쿠키로 둡니다.</li>
-          <li>저장한 것은 "내가 올린 앱" 화면에서 모두 지울 수 있습니다. 다만 이용이 정지된 경우에는 GitHub 번호와 아이디, 정지 사유가 남습니다.</li>
+          <li>저장한 것은 "내 활동" 화면에서 모두 지울 수 있습니다. 다만 이용이 정지된 경우에는 GitHub 번호와 아이디, 정지 사유가 남습니다.</li>
           <li>승인·정지 같은 관리 기록에는 앱 이름이나 아이디가 남습니다.</li>
         </ul>
       </details>

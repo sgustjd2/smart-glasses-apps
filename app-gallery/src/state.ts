@@ -30,7 +30,9 @@ export type State = {
 export type Published = { id: string; rev: string; login: string; data: Draft; phone: boolean; /** 마지막으로 승인한 때(초). 기록이 없으면 null */ updated: number | null }
 export type Submission = Published & { status: 'pending' | 'rejected'; reason: string }
 /** hidden은 GitHub 아이디가 바뀌어 내려 둔 앱 */
-export type Mine = { apps: (Published & { hidden: boolean })[]; submissions: Submission[] }
+/** 내가 쓴 리뷰. 지금 볼 수 없는 앱이면 name이 null */
+export type MyReview = { app: string; name: string | null; stars: number; body: string; at: number }
+export type Mine = { apps: (Published & { hidden: boolean })[]; submissions: Submission[]; reviews: MyReview[] }
 /** 관리자가 볼 신청. before는 지금 공개된 내용 */
 export type Review = Submission & { before: Draft | null; images: { glasses: boolean; phone: boolean } }
 

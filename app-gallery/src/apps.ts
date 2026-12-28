@@ -2,6 +2,8 @@ import type { App, Install } from './types.ts'
 
 const REPO = 'https://github.com/sgustjd2/smart-glasses-apps'
 const release = (tag: string) => `${REPO}/releases/tag/${tag}`
+/** 이 버전을 낸 날(한국 시간). 버전을 올리면 함께 고친다. */
+const on = (date: string) => Date.parse(`${date}T12:00:00+09:00`) / 1000
 const common = (id: string) => ({ id, author: 'sgustjd2', source: `${REPO}/tree/main/${id}`, phone: '폰 화면' })
 
 const GLASSES = 'Even Realities G2 안경과 폰의 Even 앱(2.2.10 이상)'
@@ -51,7 +53,7 @@ const SMS_SHORTCUT = '앱의 폰 화면에 나온 순서대로 아이폰 단축�
 
 export const APPS: App[] = [
   {
-    ...common('lecture-timer'),
+    ...common('lecture-timer'), updated: on('2026-12-25'),
     name: '강의 타이머',
     summary: '남은 시간과 강의 진도를 봅니다',
     category: '강의·회의',
@@ -88,7 +90,7 @@ export const APPS: App[] = [
     privacy: ['구간 이름, 시간, 진행 상태만 폰의 Even 앱에 저장합니다.', '앱이 밖으로 보내는 것은 없고, 붙여넣은 강의안은 저장하지 않습니다.'],
   },
   {
-    ...common('lecture-prompter'),
+    ...common('lecture-prompter'), updated: on('2026-12-24'),
     name: '강의 프롬프터',
     summary: '말하는 속도에 맞춰 대본을 넘깁니다',
     category: '강의·회의',
@@ -113,7 +115,7 @@ export const APPS: App[] = [
     privacy: ['대본은 폰에 저장하고, 소리는 폰 안에서만 처리하며 저장하지 않습니다.', '음성 모델을 받을 때만 Hugging Face에 접속합니다. 이때 IP 주소 같은 접속 정보가 보일 수 있습니다.'],
   },
   {
-    ...common('lecture-feedback'),
+    ...common('lecture-feedback'), updated: on('2026-12-24'),
     phone: '수강생의 폰 화면',
     name: '강의 반응판',
     summary: '수강생이 폰으로 보낸 반응과 질문을 봅니다',
@@ -155,7 +157,7 @@ export const APPS: App[] = [
     privacy: ['이름, 연락처, 계정을 받지 않습니다. 반응과 질문은 노트북 메모리에만 있고 끄면 사라집니다.', '와이파이 통신이 암호화되지 않습니다. 공용 와이파이에서는 민감한 질문을 받지 마세요.'],
   },
   {
-    ...common('slide-remote'),
+    ...common('slide-remote'), updated: on('2026-12-24'),
     name: '발표 리모컨',
     summary: '슬라이드를 넘기고 발표자 노트를 봅니다',
     category: '강의·회의',
@@ -194,7 +196,7 @@ export const APPS: App[] = [
     privacy: ['PDF와 PPTX는 노트북 브라우저 안에서만 읽고 저장하지 않습니다.', '노트와 제목은 암호화되지 않은 와이파이로 폰에 갑니다. 남에게 보이면 안 되는 내용은 노트에 적지 마세요.'],
   },
   {
-    ...common('meeting-notes'),
+    ...common('meeting-notes'), updated: on('2026-12-25'),
     name: '회의 정리',
     summary: '회의를 녹음하고 정한 것과 할 일을 요약합니다',
     category: '강의·회의',
@@ -220,7 +222,7 @@ export const APPS: App[] = [
     privacy: ['소리와 글은 내 컴퓨터 밖으로 나가지 않습니다.', '정리가 끝나면 녹음을 지우고 글과 요약만 컴퓨터에 남깁니다.'],
   },
   {
-    ...common('speak-abroad'),
+    ...common('speak-abroad'), updated: on('2026-12-28'),
     name: '내 말 통역',
     summary: '외국어를 한글 발음으로 보고 말합니다',
     category: '여행·외국어',
@@ -246,7 +248,7 @@ export const APPS: App[] = [
     privacy: ['추가한 문장, 고른 언어, 읽는 속도만 폰의 Even 앱에 저장합니다.', '비공개 베타는 마이크를 쓰지 않습니다. 내 컴퓨터 방식의 대화하기는 상대 목소리를 포함한 소리를 내 컴퓨터로 보내 처리하고 저장하지 않습니다. 위치는 쓰지 않습니다.'],
   },
   {
-    ...common('trip-plan'),
+    ...common('trip-plan'), updated: on('2026-12-25'),
     name: '여행 일정',
     summary: '지금 할 일과 다음 일정을 봅니다',
     category: '여행·외국어',
@@ -271,7 +273,7 @@ export const APPS: App[] = [
     privacy: ['붙여넣은 일정은 폰의 Even 앱에만 저장합니다. 일정에 적은 주소나 예약번호도 함께 저장됩니다.', '마이크, 위치, 인터넷 권한을 쓰지 않습니다.'],
   },
   {
-    ...common('daily-words'),
+    ...common('daily-words'), updated: on('2026-12-25'),
     name: '오늘의 단어',
     summary: '일본어와 영어 단어를 하나씩 외웁니다',
     category: '여행·외국어',
@@ -295,7 +297,7 @@ export const APPS: App[] = [
     privacy: ['만든 단어는 내 컴퓨터에, 외운 기록은 폰의 Even 앱에만 저장합니다.', '단어를 만들 때 밖으로 보내는 것은 없습니다.'],
   },
   {
-    ...common('checklist'),
+    ...common('checklist'), updated: on('2026-12-24'),
     name: '챙길 것 확인',
     summary: '짐과 장볼 것을 하나씩 확인합니다',
     category: '장보기·집안일',
@@ -321,7 +323,7 @@ export const APPS: App[] = [
     privacy: ['목록과 챙긴 표시는 폰의 Even 앱에만 저장합니다.', '마이크, 위치, 인터넷 권한을 쓰지 않습니다.'],
   },
   {
-    ...common('shopping-list'),
+    ...common('shopping-list'), updated: on('2026-12-24'),
     name: '장보기 계산',
     summary: '상품과 가격을 적거나 말하면 합계를 봅니다',
     category: '장보기·집안일',
@@ -346,7 +348,7 @@ export const APPS: App[] = [
     privacy: ['마이크는 눌러서 듣는 동안에만 켜고, 소리는 폰 안에서만 처리하며 저장하지 않습니다.', '음성 모델을 받을 때만 Hugging Face에 접속합니다. 이때 IP 주소 같은 접속 정보가 보일 수 있습니다.'],
   },
   {
-    ...common('cooking-guide'),
+    ...common('cooking-guide'), updated: on('2026-12-25'),
     name: '요리 도우미',
     summary: '레시피를 한 단계씩 보고 타이머를 켭니다',
     category: '장보기·집안일',
@@ -371,7 +373,7 @@ export const APPS: App[] = [
     privacy: ['레시피와 타이머는 폰의 Even 앱에만 저장합니다.', '권한을 쓰지 않고 인터넷에 접속하지 않습니다.'],
   },
   {
-    ...common('parcel-track'),
+    ...common('parcel-track'), updated: on('2026-12-25'),
     name: '택배 위치',
     summary: '택배 문자를 읽어 오늘 오는 택배를 보여 줍니다',
     category: '장보기·집안일',
@@ -395,7 +397,7 @@ export const APPS: App[] = [
     privacy: ['"택배"나 "배송"이 든 문자만 내 컴퓨터로 가고, 문자 원문은 저장하지 않습니다.', '배송 조회 키를 직접 넣었을 때만 택배사와 송장 번호가 tracker.delivery로 갑니다.'],
   },
   {
-    ...common('home-appliances'),
+    ...common('home-appliances'), updated: on('2026-12-24'),
     name: '가전 리모컨',
     summary: 'LG 가전의 상태를 보고 켜고 끕니다',
     category: '장보기·집안일',
@@ -434,7 +436,7 @@ export const APPS: App[] = [
     privacy: ['LG 토큰은 내 서버에만 있고, 앱에는 서버 접속 비밀값만 저장됩니다.', '가전의 상태와 명령은 내 서버를 거쳐 LG로 갑니다.'],
   },
   {
-    ...common('bus-arrival'),
+    ...common('bus-arrival'), updated: on('2026-12-25'),
     name: '버스 도착',
     summary: '가까운 서울 정류장의 버스 시간을 크게 봅니다',
     category: '외출·모임',
@@ -460,7 +462,7 @@ export const APPS: App[] = [
     privacy: ['정류장과 버스 목록은 폰에만 저장합니다.', '정류장 번호와 검색어, 가까운 정류장을 찾을 때의 위치(약 10m 단위)가 내 컴퓨터를 거쳐 서울 버스 서버로 갑니다. 위치는 저장하지 않습니다.'],
   },
   {
-    ...common('split-bill'),
+    ...common('split-bill'), updated: on('2026-12-25'),
     name: '더치페이 계산',
     summary: '카드 문자의 금액을 사람 수로 바로 나눕니다',
     category: '외출·모임',
@@ -484,7 +486,7 @@ export const APPS: App[] = [
     privacy: ['금액, 가게, 시각만 내 컴퓨터에 하루 동안 저장합니다.', '문자 원문은 저장하지 않습니다.'],
   },
   {
-    ...common('sing-along'),
+    ...common('sing-along'), updated: on('2026-12-24'),
     name: '따라 부르기',
     summary: '노래 가사를 한 소절씩 봅니다',
     category: '외출·모임',
@@ -510,7 +512,7 @@ export const APPS: App[] = [
     privacy: ['노래 제목, 가사, 박자는 폰의 Even 앱에만 저장합니다.', '마이크, 위치, 인터넷 권한을 쓰지 않습니다.'],
   },
   {
-    ...common('live-chat'),
+    ...common('live-chat'), updated: on('2026-12-25'),
     name: '방송 채팅',
     summary: '내 유튜브 생방송의 채팅을 봅니다',
     category: '강의·회의',
@@ -533,7 +535,7 @@ export const APPS: App[] = [
     privacy: ['채팅과 닉네임은 저장하지 않습니다. 채널 이름만 폰에 저장합니다.', '유튜브 키는 내 컴퓨터의 서버만 쓰고, 폰이나 안경으로 보내지 않습니다.'],
   },
   {
-    ...common('exhibit-guide'),
+    ...common('exhibit-guide'), updated: on('2026-12-25'),
     name: '전시관 안내',
     summary: '전시 설명을 약도와 함께 봅니다',
     category: '외출·모임',
@@ -556,7 +558,7 @@ export const APPS: App[] = [
     privacy: ['인터넷에 연결하지 않습니다.', '사진은 저장하지 않고, 글과 자리와 선 그림만 폰에 저장합니다.'],
   },
   {
-    ...common('speaking-coach'),
+    ...common('speaking-coach'), updated: on('2026-12-25'),
     name: '말하기 코치',
     summary: '말이 빨라지면 안경이 알려 줍니다',
     category: '강의·회의',

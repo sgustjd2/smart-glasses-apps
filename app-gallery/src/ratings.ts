@@ -61,7 +61,7 @@ export async function drawRatings(box: HTMLElement, id: string, state: State | n
     el('p', { className: 'small', role: 'status' }, rated(average) || '아직 리뷰가 없습니다.'),
     write && form(id, list.find((one) => one.mine), again),
     maker && el('p', { className: 'small' }, '내가 만든 앱에는 별점을 줄 수 없습니다.'),
-    !state?.me && Boolean(state?.login) && el('p', {}, loginLink('로그인하고 리뷰 쓰기', 'button second')),
+    !state?.me && Boolean(state?.login) && el('p', {}, loginLink('로그인하고 리뷰 쓰기', 'button second', '', '#ratings')),
     list.length > 0 && el('ul', { className: 'rows' }, ...list.map((one) => item(one, admin, id, again))),
   ]
   box.replaceChildren(...nodes.filter((node) => node !== false))

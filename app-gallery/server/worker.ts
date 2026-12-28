@@ -44,11 +44,14 @@ export function safeBack(back: string | null, origin: string) {
   const url = new URL(back, origin)
   // 경로가 //로 시작하면 브라우저가 다른 사이트로 읽는다.
   if (url.origin !== origin || url.pathname.startsWith('//') || url.pathname.startsWith('/api/')) return '/'
-  return url.pathname + url.search
+  return url.pathname + url.search + url.hash
 }
 
 /** 로그인하지 못했다고 화면에 알린다. */
-const failed = (back: string) => `${back}${back.includes('?') ? '&' : '?'}login=failed`
+const failed = (back: string) => {
+  const [path, hash] = back.split('#')
+  return `${path}${path.includes('?') ? '&' : '?'}login=failed${hash ? `#${hash}` : ''}`
+}
 
 const redirect = (location: string) => new Response(null, { status: 302, headers: { ...HEADERS, Location: location } })
 
@@ -242,7 +245,8 @@ async function handle(request: Request, env: Env): Promise<Response> {
   if (route === 'POST /api/feedback') return community.sendFeedback(env.DB, user, request)
   if (route === 'GET /api/feedback') return community.feedback(env.DB, user, manager(user) && url.searchParams.has('all'))
   if (kind === 'favorites' && (method === 'PUT' || method === 'DELETE')) {
-    if (!APPS.some((item) => item.id === id) && !(await gallery.published(env.DB, id))) return fail(404, '없는 앱입니다')
+    // 빼는 것은 숨겨진 앱도 된다. 내 활동에서 지운다.
+    if (method === 'PUT' && !APPS.some((item) => item.id === id) && !(await gallery.published(env.DB, id))) return fail(404, '없는 앱입니다')
     return favorite(request, env, user, id)
   }
   if (route === 'DELETE /api/me') return deleteAccount(env, url, user)

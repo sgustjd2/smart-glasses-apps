@@ -81,17 +81,19 @@ footer { max-width: calc(1200px + var(--gutter) * 2); margin: 0 auto; padding: 0
 .lead { font-size: var(--h2); font-weight: 700; line-height: 1.35; }
 #notice { margin-top: 8px; }
 .field { margin-top: 24px; max-width: 440px; }
-.field label, #filters legend, #sorts legend { font-weight: 700; }
+.field label, #filters legend { font-weight: 700; }
 #q { display: block; width: 100%; height: 48px; margin-top: 4px; padding: 0 16px; border: 1px solid var(--control); border-radius: 8px; background: transparent; }
 #filters, #sorts { margin-top: 16px; }
-#filters label, #sorts label { position: relative; display: inline-flex; align-items: center; min-height: 44px; margin: 4px 4px 0 0; padding: 0 16px; border-radius: 8px; cursor: pointer; }
-#filters input, #sorts input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-#filters label:has(:checked), #sorts label:has(:checked) { background: var(--text); color: var(--bg); }
-#filters label:has(:focus-visible), #sorts label:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
+#sorts.field { max-width: 280px; }
+#filters label { position: relative; display: inline-flex; align-items: center; min-height: 44px; margin: 4px 4px 0 0; padding: 0 16px; border-radius: 8px; cursor: pointer; }
+#filters input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+#filters label:has(:checked) { background: var(--text); color: var(--bg); }
+#filters label:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
 #mine-label { display: flex; align-items: center; gap: 12px; width: fit-content; min-height: 44px; margin-top: 8px; cursor: pointer; }
 #mine { width: 20px; height: 20px; margin: 0; }
 #rank-note { margin-top: 8px; max-width: 640px; }
-#count { margin: 24px 0 16px; }
+#count { margin: 8px 0 0; }
+#list { margin-top: 16px; }
 #empty .button { margin-top: 16px; }
 #list { display: grid; gap: 40px; list-style: none; }
 #list a { display: block; color: inherit; text-decoration: none; }
@@ -188,7 +190,7 @@ details p { padding-bottom: 16px; }
 }
 @media (hover: hover) {
   #list a:hover h2 { text-decoration: underline; text-underline-offset: 4px; }
-  #filters label:not(:has(:checked)):hover, #sorts label:not(:has(:checked)):hover, .plain:hover, .second:hover, .choose label:hover, summary:hover { background: var(--surface); }
+  #filters label:not(:has(:checked)):hover, .plain:hover, .second:hover, .choose label:hover, summary:hover { background: var(--surface); }
 }
 
 @media (min-width: 768px) {
@@ -213,19 +215,19 @@ details p { padding-bottom: 16px; }
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .34), inset 0 -8px 16px rgb(255 255 255 / .07), var(--lift);
 }
 .second { border: 0; background: var(--glass); box-shadow: var(--rim), var(--lift); }
-.button, .plain, .choose label, #filters label, #sorts label { transition: transform .28s var(--spring), background-color .2s, color .2s; }
-.button:active:not(:disabled), .plain:active, #filters label:active, #sorts label:active { transform: scale(.95); }
+.button, .plain, .choose label, #filters label { transition: transform .28s var(--spring), background-color .2s, color .2s; }
+.button:active:not(:disabled), .plain:active, #filters label:active { transform: scale(.95); }
 
 #q, .field input:not([type='file']), .field textarea, .field select { background: var(--glass-strong); }
 #q { height: 52px; border-radius: 999px; padding: 0 24px; }
 .field input:not([type='file']), .field textarea, .field select { border-radius: 14px; }
 
-/* 분류와 순서: 유리 홈 안에서 고른 자리를 물방울이 따라간다. */
+/* 분류: 유리 홈 안에서 고른 자리를 물방울이 따라간다. */
 .segment { position: relative; display: flex; flex-wrap: wrap; gap: 4px; width: fit-content; max-width: 100%; margin-top: 4px; padding: 4px; border-radius: 28px; background: var(--glass); box-shadow: var(--rim), var(--lift); }
-#filters .segment label, #sorts .segment label { margin: 0; border-radius: 999px; }
+#filters .segment label { margin: 0; border-radius: 999px; }
 .pill { position: absolute; top: 0; left: 0; border-radius: 999px; background: var(--text); box-shadow: inset 0 1px 0 rgb(255 255 255 / .34), 0 4px 12px rgb(23 32 26 / .24); pointer-events: none; }
 .pill.ready { transition: transform .3s var(--spring), width .3s var(--spring); }
-#filters .segment label:has(:checked), #sorts .segment label:has(:checked) { background: transparent; }
+#filters .segment label:has(:checked) { background: transparent; }
 .segment:not(:has(.pill)) label:has(:checked) { background: var(--text) !important; }
 
 #list a { height: 100%; padding: 10px 10px 16px; border-radius: 30px; background: var(--glass); box-shadow: var(--rim), var(--lift); transition: transform .35s var(--spring), box-shadow .35s; }
@@ -250,7 +252,7 @@ footer ul { padding-left: 24px; max-width: 640px; }
 @media (hover: hover) {
   #list a:hover { transform: translateY(-3px); box-shadow: var(--rim), 0 16px 40px rgb(23 32 26 / .16); }
   .choose label:hover, .plain:hover, .second:hover, summary:hover { background: var(--glass-strong); }
-  #filters label:not(:has(:checked)):hover, #sorts label:not(:has(:checked)):hover { background: rgb(23 32 26 / .07); }
+  #filters label:not(:has(:checked)):hover { background: rgb(23 32 26 / .07); }
 }
 
 @media (min-width: 768px) {
@@ -271,7 +273,7 @@ footer ul { padding-left: 24px; max-width: 640px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
-  .button:active, .plain:active, #filters label:active, #sorts label:active, #list a:active, #list a:hover { transform: none !important; }
+  .button:active, .plain:active, #filters label:active, #list a:active, #list a:hover { transform: none !important; }
 }
 
 /* 관리 메뉴와 신고 */
@@ -301,6 +303,14 @@ footer .menu { margin-bottom: 8px; }
 .share .button { margin-top: 8px; }
 @media (max-width: 1023px) { .share { display: none; } }
 
+/* 상세 위쪽 */
+.detail header .actions { margin-top: 16px; }
+.jumps { margin-top: 8px; }
+.detail #usage, .detail #troubles, #ratings { scroll-margin-top: 16px; }
+#own section { margin-top: 40px; max-width: 640px; }
+#own section.danger { margin-top: 96px; }
+#own h3 { font-size: 20px; }
+
 /* 리뷰와 의견 */
 .write { margin: 16px 0; }
 .write fieldset { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; }
@@ -328,7 +338,21 @@ footer .menu { margin-bottom: 8px; }
   .store { grid-template-columns: 240px minmax(0, 1fr); gap: 40px; align-items: start; }
   .store aside #filters .segment { flex-direction: column; width: 100%; border-radius: 24px; }
   .store #sorts { margin-top: 16px; }
+  .store #count { margin-top: 8px; }
   .store #list { gap: 24px; }
   .store #list h2 { font-size: 22px; }
   .boards { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+}
+
+/* 좁은 화면: 첫 화면에 앱이 보이게 위를 줄인다. */
+@media (max-width: 767px) {
+  main { padding-top: 12px; }
+  .bar { padding-top: 8px; padding-bottom: 8px; }
+  .menu a { padding: 0 9px; }
+  /* 계정이 이름 옆에 오고 메뉴는 아랫줄을 모두 쓴다. */
+  .bar .menu { order: 1; width: 100%; }
+  .home .field { margin-top: 12px; }
+  .home #filters { margin-top: 12px; }
+  #filters .segment label { padding: 0 12px; }
+  #list .lens { padding: 12px; }
 }
