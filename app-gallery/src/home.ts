@@ -87,8 +87,8 @@ order.onchange = () => {
 const rows = new Map(BUILT_IN.map(row))
 
 // 첫 화면 둘레에 흩어 놓는 안경 화면. 꾸밈이라 읽어 주지 않는다.
-// 작은 조각에서도 읽히게 글자 자리가 좁고 낮은(크게 보이는) 화면 여섯 개만 고른다.
-$('#tiles').append(...BUILT_IN.filter((app) => app.screen.crop.w <= 260 && app.screen.crop.h <= 190).slice(0, 6).map((app) => el('div', { className: 'tile' }, peek(app))))
+// 작은 조각에서도 읽히게 글자 자리가 좁고 낮은(크게 보이는) 화면 네 개만 고른다.
+$('#tiles').append(...BUILT_IN.filter((app) => app.screen.crop.w <= 260 && app.screen.crop.h <= 190).slice(0, 4).map((app) => el('div', { className: 'tile' }, peek(app))))
 // 검색은 화면 위에 있고 목록은 아래에 있어, Enter를 누르면 목록으로 간다.
 input.onkeydown = (event) => {
   if (event.key === 'Enter' && !event.isComposing) $('#store').scrollIntoView()

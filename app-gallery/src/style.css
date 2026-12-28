@@ -65,7 +65,7 @@ a { color: var(--accent); text-underline-offset: 4px; }
 .link { display: inline-block; padding: 8px 0; min-height: 44px; }
 .button {
   display: inline-flex; align-items: center; min-height: 48px; padding: 8px 24px;
-  border: 0; border-radius: 8px; background: var(--text); color: var(--bg); font-weight: 700; text-decoration: none; cursor: pointer;
+  border: 0; border-radius: 8px; background: var(--accent); color: #fff; font-weight: 700; text-decoration: none; cursor: pointer;
 }
 
 .second { background: transparent; color: var(--text); border: 1px solid var(--control); }
@@ -83,7 +83,11 @@ footer { max-width: calc(1200px + var(--gutter) * 2); margin: 0 auto; padding: 0
 .lens-view { position: relative; overflow: hidden; margin: 0 auto; width: min(100%, calc(var(--w) * var(--cap) * 1px)); aspect-ratio: var(--w) / var(--h); }
 .lens-view img { position: absolute; }
 /* 흐린 줄이 검은 바탕에서 읽히게 조금 밝힌다. 올리기와 검토 화면은 올린 그림 그대로 둔다. */
-#list .lens img, .wear .lens img, .tile img { filter: brightness(1.3); }
+.wear .lens img { filter: brightness(1.3); }
+/* 목록과 첫 화면은 검정·초록이 여럿 모이면 어지러워 흰 바탕에 짙은 글씨로 뒤집는다. 안경에서의 색은 상세에서 본다. */
+#list .lens, .tile .lens { background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
+#list .lens img, .tile img { filter: brightness(2) grayscale(1) invert(1) contrast(1.25); }
+#list .lens-text, .tile .lens-text { color: var(--text); }
 .lens-view.pixelated img { image-rendering: pixelated; }
 .lens-text { color: var(--lens-text); white-space: pre-line; }
 
@@ -97,7 +101,7 @@ footer { max-width: calc(1200px + var(--gutter) * 2); margin: 0 auto; padding: 0
 #sorts.field { max-width: 280px; }
 #filters label { position: relative; display: inline-flex; align-items: center; min-height: 44px; margin: 4px 4px 0 0; padding: 0 16px; border-radius: 8px; cursor: pointer; }
 #filters input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-#filters label:has(:checked) { background: var(--aqua); color: var(--text); }
+#filters label:has(:checked) { background: var(--surface); color: var(--accent); font-weight: 700; }
 #filters label:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
 #mine-label { display: flex; align-items: center; gap: 12px; width: fit-content; min-height: 44px; margin-top: 8px; cursor: pointer; }
 #mine { width: 20px; height: 20px; margin: 0; }
@@ -238,10 +242,10 @@ details p { padding-bottom: 16px; }
 /* 분류: 유리 홈 안에서 고른 자리를 물방울이 따라간다. */
 .segment { position: relative; display: flex; flex-wrap: wrap; gap: 4px; width: fit-content; max-width: 100%; margin-top: 4px; padding: 4px; border-radius: 28px; background: var(--glass); box-shadow: var(--rim), var(--lift); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
 #filters .segment label { margin: 0; border-radius: 999px; }
-.pill { position: absolute; top: 0; left: 0; border-radius: 999px; background: var(--aqua); pointer-events: none; }
+.pill { position: absolute; top: 0; left: 0; border-radius: 999px; background: var(--surface); pointer-events: none; }
 .pill.ready { transition: transform .3s var(--spring), width .3s var(--spring); }
 #filters .segment label:has(:checked) { background: transparent; }
-.segment:not(:has(.pill)) label:has(:checked) { background: var(--aqua) !important; }
+.segment:not(:has(.pill)) label:has(:checked) { background: var(--surface) !important; }
 
 #list a { height: 100%; transition: transform .35s var(--spring); }
 #list a > h2, #list a > p { padding: 0 4px; }
@@ -293,7 +297,7 @@ footer ul { padding-left: 24px; max-width: 640px; }
 .tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 16px; }
 .tabs a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; }
 .tabs a { color: var(--text); text-decoration: none; }
-.tabs a[aria-current='page'] { background: var(--aqua); color: var(--text); font-weight: 700; }
+.tabs a[aria-current='page'] { background: var(--surface); color: var(--accent); font-weight: 700; }
 .tabs ~ h2 { margin-top: 24px; }
 #report { margin-top: 40px; max-width: 440px; }
 @media (forced-colors: active) { .tabs a[aria-current='page'] { outline: 2px solid Highlight; outline-offset: -2px; } }
@@ -303,7 +307,7 @@ footer ul { padding-left: 24px; max-width: 640px; }
 /* 메뉴 */
 .menu { display: flex; flex-wrap: wrap; gap: 0 4px; }
 .menu a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 999px; color: var(--text); text-decoration: none; }
-.menu a[aria-current='page'] { background: var(--aqua); }
+.menu a[aria-current='page'] { background: var(--surface); color: var(--accent); font-weight: 700; }
 footer .menu { margin-bottom: 8px; }
 @media (hover: hover) { .menu a:not([aria-current]):hover { background: rgb(14 95 102 / .09); } }
 @media (forced-colors: active) { .menu a[aria-current='page'] { outline: 2px solid Highlight; outline-offset: -2px; } }
@@ -618,18 +622,15 @@ main.manage, body:has(> main.manage) > footer { max-width: calc(960px + var(--gu
 .down { position: absolute !important; bottom: 16px; left: 50%; translate: -50% 0; width: 44px; height: 44px; border-radius: 999px; background: var(--card) url('/images/chevron.svg') center / 16px no-repeat; box-shadow: var(--lift); }
 .tiles { position: absolute; inset: 0; pointer-events: none; }
 .tile { position: absolute; width: 204px; rotate: var(--turn); animation: settle .7s var(--spring) backwards; }
-.tile .lens { container-type: size; display: grid; align-items: center; aspect-ratio: 4 / 3; padding: 12px; border-radius: 20px; overflow: hidden; box-shadow: 0 14px 30px rgb(10 60 65 / .22); }
+.tile .lens { container-type: size; display: grid; align-items: center; aspect-ratio: 4 / 3; padding: 12px; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 24px rgb(10 60 65 / .14); }
 .tile .lens-view { width: min(100cqw, calc(100cqh * var(--w) / var(--h))); }
-.tile:nth-child(1) { left: 3%; top: 7%; --turn: -7deg; }
-.tile:nth-child(2) { right: 3%; top: 6%; --turn: 6deg; }
-.tile:nth-child(3) { left: 2%; bottom: 7%; --turn: 5deg; }
-.tile:nth-child(4) { right: 2%; bottom: 8%; --turn: -6deg; }
-.tile:nth-child(5) { left: 6%; top: 39%; --turn: 3deg; }
-.tile:nth-child(6) { right: 6%; top: 40%; --turn: -4deg; }
+.tile:nth-child(1) { left: 4%; top: 12%; --turn: -3deg; }
+.tile:nth-child(2) { right: 4%; top: 12%; --turn: 3deg; }
+.tile:nth-child(3) { left: 6%; bottom: 12%; --turn: 2deg; }
+.tile:nth-child(4) { right: 6%; bottom: 12%; --turn: -2deg; }
 @keyframes settle { from { opacity: 0; translate: 0 18px; } }
 @media (hover: hover) { .down:hover { background-color: var(--surface); } }
 @media (max-width: 1199px) {
-  .tile:nth-child(n + 5) { display: none; }
   .intro { padding-block: 148px; }
   .tile { width: 148px; }
   .tile:nth-child(1), .tile:nth-child(2) { top: 16px; }
