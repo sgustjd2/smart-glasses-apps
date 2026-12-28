@@ -39,12 +39,19 @@ function drawReviews(app: Entry, state: State | null) {
 function drawFavorite(app: Entry, state: State | null) {
   const box = $('#favorite')
   const { downloads = 0, favorites = 0 } = state?.counts[app.id] ?? {}
-  $('#saved').textContent = [downloads && `받기 누른 수 ${downloads}`, favorites && `즐겨찾기 ${favorites}`].filter(Boolean).join(' · ')
+  clearTimeout(telling)
+  counted = () => {
+    $('#saved').classList.remove('told')
+    $('#saved').textContent = [downloads && `받기 누른 수 ${downloads}`, favorites && `즐겨찾기 ${favorites}`].filter(Boolean).join(' · ')
+  }
+  counted()
   if (!state?.me) {
     box.replaceChildren(...(state?.login ? [loginLink('로그인하고 즐겨찾기', 'button second')] : []))
     return
   }
   const saved = state.favorites.includes(app.id)
+  // 좁은 화면의 하트 모양이 따른다.
+  box.dataset.saved = saved ? '1' : ''
   // 누른 단추를 그대로 두어 초점이 사라지지 않게 한다.
   const button = box.querySelector('button') ?? el('button', { type: 'button', className: 'button second' })
   button.textContent = saved ? '즐겨찾기에서 빼기' : '즐겨찾기에 넣기'
@@ -55,9 +62,21 @@ function drawFavorite(app: Entry, state: State | null) {
     if (ok || status === 401) await reload()
     button.disabled = false
     button.focus()
-    if (!ok && status !== 401) $('#saved').textContent = '저장하지 못했습니다. 잠시 뒤에 다시 눌러 주세요.'
+    if (!ok && status !== 401) tell('저장하지 못했습니다. 잠시 뒤에 다시 눌러 주세요.')
   }
   box.replaceChildren(button)
+}
+
+/** 알림을 거두고 받기와 즐겨찾기 수를 다시 적는다. */
+let counted = () => {}
+
+/** 누른 결과를 알린다. 좁은 화면에서는 아래 막대 위에 뜬다. */
+let telling: ReturnType<typeof setTimeout>
+function tell(message: string, back?: () => void) {
+  clearTimeout(telling)
+  $('#saved').textContent = message
+  $('#saved').classList.add('told')
+  if (back) telling = setTimeout(back, 3000)
 }
 
 /** 폰의 공유 창을 연다. 없으면 주소를 복사한다. */
@@ -73,9 +92,9 @@ function shareButton(app: Entry) {
     }
     try {
       await navigator.clipboard.writeText(url)
-      $('#saved').textContent = '주소를 복사했습니다.'
+      tell('주소를 복사했습니다.', counted)
     } catch {
-      $('#saved').textContent = `복사하지 못했습니다. 이 주소를 직접 복사해 주세요: ${url}`
+      tell(`복사하지 못했습니다. 이 주소를 직접 복사해 주세요: ${url}`)
     }
   }
   return button

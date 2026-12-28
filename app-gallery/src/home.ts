@@ -61,6 +61,19 @@ const filter = choices('#filters', 'category', categories.map((name) => [name, n
 const order = $<HTMLSelectElement>('#sort')
 order.append(...SORTS.map(([value, label]) => el('option', { value }, label)))
 order.value = sort
+// 좁은 화면은 검색을 맨 위에 둔다. 키보드 순서도 보이는 순서와 같게 자리를 옮긴다.
+const narrow = matchMedia('(max-width: 767px)')
+const field = input.closest('.field')!
+const place = () => $(narrow.matches ? 'main' : '.store aside').prepend(field)
+narrow.addEventListener('change', place)
+place()
+// 고정된 분류 줄이 붙을 자리
+new ResizeObserver(() => document.documentElement.style.setProperty('--bar', `${$('.bar').offsetHeight}px`)).observe($('.bar'))
+// 목록 중간에서 분류를 바꾸면 목록의 처음으로 간다.
+$('#filters').addEventListener('change', () => {
+  const top = $('.store').getBoundingClientRect().top + scrollY - $('.bar').offsetHeight
+  if (narrow.matches && scrollY > top) scrollTo(0, top)
+})
 order.onchange = () => {
   sort = order.value as Sort
   update()

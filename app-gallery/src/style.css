@@ -369,7 +369,19 @@ footer .menu { margin-bottom: 8px; }
   footer .menu a[href='feedback'] { --icon: url('/images/tab-feedback.svg'); }
   footer .menu a[href='submit'] { --icon: url('/images/tab-submit.svg'); }
   #filters .segment label { padding: 0 12px; }
-  #list .lens { padding: 12px; }
+  #list .lens { padding: 12px; border-radius: 16px; }
+  /* 카드 상자 없이 화면을 넓게 */
+  #list { gap: 32px; margin-top: 8px; }
+  #list a { padding: 0; border-radius: 0; background: none; box-shadow: none; }
+  #list a > h2, #list a > p { padding: 0; }
+  #account .link { color: var(--text); text-decoration: none; font-size: 15px; }
+  .back { color: var(--text); text-decoration: none; }
+  .back::before { content: '‹ '; font-size: 22px; }
+  /* 순위는 하나씩 본다. */
+  .board-tabs { display: grid; grid-template-columns: repeat(3, 1fr); box-shadow: inset 0 -1px 0 var(--line); }
+  .board-tabs button { min-height: 48px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); cursor: pointer; }
+  .board-tabs [aria-pressed='true'] { border-bottom-color: var(--text); color: var(--text); font-weight: 700; }
+  .boards .board.other, .board h2 { display: none; }
 }
 
 /* 첫 화면의 장면. 576x288 캡처에서 글자가 있는 x 0~200만 보여 준다. 좁은 화면은 y 44~150, 넓은 화면은 44~284. */
@@ -463,31 +475,33 @@ footer .menu { margin-bottom: 8px; }
   /* 확인 안내는 장면 아래에 둔다. */
   .home .intro > div { display: contents; }
   .home .intro #notice { order: 1; margin: 0; }
-  .store { gap: 8px; margin-top: 16px; }
-  .store aside { justify-content: flex-start; gap: 8px; }
-  .store aside .field { width: 100%; }
-  .store #filters { order: 1; }
-  .store #count { order: 2; }
-  .store #sorts.field { order: 3; margin-left: auto; }
-  .store #mine-label { order: 4; width: 100%; }
-  .store #q, .store #sorts.field select { height: 44px; min-height: 44px; }
-  .store #filters { width: 100%; }
-  /* 분류는 옆으로 미는 한 줄. 앱 수는 '전체' 옆 숫자가 대신한다. */
-  .store #filters .segment { width: calc(100% + var(--gutter) * 2); max-width: none; margin-inline: calc(var(--gutter) * -1); padding: 4px var(--gutter); gap: 8px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .store #filters .segment label { flex: none; }
-  .store #filters .segment label:not(:has(:checked)) { background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
-  /* 옆으로 미는 줄에서 초점 테두리가 잘리지 않게 안쪽에 그린다. */
+
+  .home > .field { margin: 0 0 8px; max-width: none; }
+  .home > .field label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .home > .field #q { height: 44px; min-height: 44px; margin: 0; }
+  .home h1 { font-size: 22px; }
+  html:has(.home) { scroll-padding-top: 120px; }
+  .store { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; margin-top: 16px; }
+  .store aside { display: contents; }
+  .store > div { width: 100%; order: 5; }
+  .store #filters { position: sticky; top: var(--bar, 57px); z-index: 5; order: 1; width: calc(100% + var(--gutter) * 2); margin: 0 calc(var(--gutter) * -1); background: var(--bg); box-shadow: inset 0 -1px 0 var(--line); }
+  /* 분류는 옆으로 미는 밑줄 탭. 앱 수는 아래 줄에도 적는다. */
+  .store #filters .segment { width: 100%; max-width: none; margin: 0; padding: 0 var(--gutter); gap: 20px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .store #filters .segment label { flex: none; min-height: 48px; padding: 0; border-bottom: 2px solid transparent; border-radius: 0; color: var(--muted); }
+  .store #filters .segment label:has(:checked) { border-bottom-color: var(--text); background: none !important; color: var(--text); font-weight: 700; }
+  .store #filters .pill { display: none; }
+  /* 고정된 분류 안으로 초점이 가도 화면이 움직이지 않게 한다. */
+  .store #filters label, .store #filters input { scroll-margin-top: -120px; }
   .store #filters label:has(:focus-visible) { outline-offset: -3px; }
-  .store #count { width: auto; }
-  .store #sorts.field select { width: auto; padding-inline: 8px; border: 0; background: transparent; }
-  .home .demo-lens { height: 140px; }
+  .store #count { order: 2; width: auto; margin: 0; }
+  .store #sorts.field { order: 3; margin: 0 0 0 auto; }
+  .store #sorts.field select { field-sizing: content; width: auto; height: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 0; background: transparent; }
+  .store #mine-label { order: 4; width: 100%; }
+  .home .demo-lens { height: 128px; }
   .home .intro { gap: 8px; }
   .home .lead-text { line-height: 1.5; }
   #app .detail header { text-align: left; }
   #app .detail header .jumps { justify-content: flex-start; margin-inline: -12px; }
-  #app .detail header .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .detail header .actions > :first-child { grid-column: 1 / -1; }
-  .detail header .actions .button { justify-content: center; width: 100%; padding-inline: 12px; }
   #notice { font-size: 14px; }
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
@@ -500,3 +514,23 @@ footer .menu { margin-bottom: 8px; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .bar, footer .menu { background: var(--bg); }
 }
+/* 좁은 화면의 앱 상세: 아래 탭 대신 즐겨찾기, 공유, 설치 막대 */
+@media (max-width: 767px) {
+  .home .wide { display: none; }
+  .home .intro h1 + p { margin-top: 0; }
+  .store #filters .many { opacity: 1; }
+  body:has(#app .detail header .actions) { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+  body:has(#app .detail header .actions) footer .menu { display: none; }
+  html:has(#app .detail) { scroll-padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+  #app .detail header .actions { position: fixed; inset: auto 0 0; z-index: 11; display: flex; flex-wrap: nowrap; gap: 8px; margin: 0; padding: 8px var(--gutter) calc(8px + env(safe-area-inset-bottom)); background: #fbfbfd; box-shadow: 0 -1px 0 rgb(0 0 0 / .1); }
+  #app .detail header .actions > a { flex: 1; order: 1; justify-content: center; }
+  #app #favorite:empty, #app #share:empty { display: none; }
+  #app #favorite .button, #app #share .button { display: inline-flex; justify-content: center; width: 52px; min-height: 52px; padding: 0; font-size: 0; }
+  #app #favorite .button::before, #app #share .button::before { content: ''; width: 24px; height: 24px; background: var(--text); -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
+  #app #favorite { --icon: url('/images/act-heart.svg'); }
+  #app #favorite[data-saved='1'] { --icon: url('/images/act-heart-full.svg'); }
+  #app #share { --icon: url('/images/act-share.svg'); }
+  #app #saved.told { position: fixed; inset: auto var(--gutter) calc(80px + env(safe-area-inset-bottom)); z-index: 11; margin: 0; padding: 12px 16px; border-radius: 12px; background: var(--text); color: var(--bg); }
+}
+@media (min-width: 768px) { .board-tabs { display: none; } }
+@media (forced-colors: active) { #app #favorite .button::before, #app #share .button::before { background: ButtonText; } .board-tabs [aria-pressed='true'] { border-bottom-color: Highlight; } }

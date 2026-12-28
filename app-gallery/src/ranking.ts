@@ -12,17 +12,36 @@ const BOARDS = [
 
 let state: State | null | undefined
 let apps = BUILT_IN
+/** 좁은 화면에서 보는 순위 하나 */
+let shown: string = BOARDS[0][0]
+
+function tabs() {
+  return el(
+    'div',
+    { className: 'board-tabs', role: 'group', ariaLabel: '순위 종류' },
+    ...BOARDS.map(([key, title]) => {
+      const button = el('button', { type: 'button', ariaPressed: String(key === shown) }, title)
+      button.onclick = () => {
+        shown = key
+        draw()
+        $<HTMLButtonElement>('.board-tabs [aria-pressed="true"]').focus()
+      }
+      return button
+    }),
+  )
+}
 
 function draw() {
   if (state === undefined) return
   if (!state) return $('#ranking').replaceChildren(el('p', { role: 'alert' }, '지금은 순위를 불러오지 못했습니다. 잠시 뒤에 새로 고쳐 주세요.'))
   const counts = scores(state)
   $('#ranking').replaceChildren(
+    tabs(),
     ...BOARDS.map(([key, title, note]) => {
       const top = sortApps(apps, counts, key).filter((app) => counts[app.id]?.[key]).slice(0, 10)
       return el(
         'section',
-        { className: 'board' },
+        { className: key === shown ? 'board' : 'board other' },
         el('h2', {}, title),
         el('p', { className: 'small' }, note),
         top.length
