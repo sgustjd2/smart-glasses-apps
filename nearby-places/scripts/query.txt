@@ -1,0 +1,1 @@
+[out:json][timeout:180];area["ISO3166-1"="KR"][admin_level=2]->.k;(nwr(area.k)[amenity~"^(toilets|cafe|pharmacy)$"];nwr(area.k)[shop=convenience];);out center tags;
