@@ -153,6 +153,9 @@ function clearErrors() {
 /** 틀린 칸 옆에 이유를 적고 그 칸으로 간다. */
 function showError(message: string, name?: string, extra?: Node) {
   const box = (name && document.querySelector<HTMLElement>(`[data-field="${CSS.escape(name)}"]`)) || $('#send')
+  // 틀린 칸이 있는 단계를 먼저 연다.
+  const at = STEPS.findIndex(({ body }) => body.contains(box))
+  if (at >= 0) go(at, false)
   box.append(el('p', { className: 'error', role: 'alert' }, message, extra))
   const input = box.querySelector<HTMLElement>('input, select, textarea, button')
   if (name) input?.setAttribute('aria-invalid', 'true')
@@ -286,56 +289,130 @@ preview.onclick = () => {
 /** 답을 받지 못해 다시 보내도 한 번만 올라가게 하는 번호 */
 let requestKey = crypto.randomUUID()
 const key = () => `draft:${login}:${id ?? 'new'}`
+// 한 번에 한 단계만 보인다. 순서: 그림, 소개, 쓰는 법, 설치, 보내기.
+const STEPS: { title: string; keys: (keyof Draft)[]; body: HTMLElement }[] = [
+  {
+    title: '그림',
+    keys: ['screen'],
+    body: el(
+      'div',
+      {},
+      group(
+        '파일로 채우기',
+        field({ label: 'store.json과 안경 화면 그림', field: 'store', hint: '두 파일을 함께 고르면 모든 단계가 채워집니다. 채운 내용은 읽고 확인한 뒤 보내세요.', optional: true }, storeFiles),
+        el('p', {}, el('a', { href: 'make#ai' }, 'store.json 만드는 방법')),
+      ),
+      group(
+        '화면',
+        field({ label: '안경 화면 그림', field: 'glasses', hint: '시뮬레이터에서 저장한 576×288 PNG' }, glassesFile),
+        glassesPreview,
+        field({ label: '안경 화면에 나온 글', field: 'screen', hint: '그림을 볼 수 없는 분에게 읽어 줍니다. 그림에 나온 그대로 적어 주세요.' }, screen),
+        field({ label: '폰 화면 그림', field: 'phone', hint: '이름이나 주소 같은 개인정보가 보이지 않는 그림을 골라 주세요.', optional: true }, phoneFile),
+        phonePreview,
+      ),
+    ),
+  },
+  {
+    title: '소개',
+    keys: ['name', 'summary', 'category', 'version', 'changes', 'source'],
+    body: group(
+      '앱 소개',
+      field({ label: '앱 이름', field: 'name' }, name),
+      field({ label: '한 줄 소개', field: 'summary', hint: '무엇을 해 주는지 한 문장으로. 예: 남은 시간과 강의 진도를 봅니다' }, summary),
+      field({ label: '분류', field: 'category' }, category),
+      field({ label: '버전', field: 'version' }, version),
+      field({ label: '소스 주소', field: 'source', hint: '내 아이디로 된 GitHub 저장소만 됩니다. 단체 저장소는 아직 받지 않습니다.' }, source),
+      field({ label: '이번에 바뀐 점', field: 'changes', hint: '고쳐 올릴 때 한 줄에 하나씩. 예: 글자를 더 크게 했습니다', optional: true }, changes),
+    ),
+  },
+  {
+    title: '쓰는 법',
+    keys: ['usage', 'controls', 'caution', 'troubles'],
+    body: group(
+      '쓰는 방법',
+      field({ label: '쓰는 순서', field: 'usage', hint: '한 줄에 한 단계씩' }, usage),
+      el('fieldset', { className: 'field' }, el('legend', {}, '안경 조작'), el('p', { className: 'small' }, '쓰지 않는 동작은 비워 두세요.'), ...GESTURES.map((gesture, i) => el('label', { className: 'gesture' }, el('span', {}, gesture), gestures[i]))),
+      field({ label: '쓰기 전에 알아야 할 주의', field: 'caution', optional: true }, caution),
+      el('fieldset', { className: 'field' }, el('legend', {}, '막힐 때', el('span', { className: 'small' }, ' (선택)')), troubles, moreTrouble),
+    ),
+  },
+  {
+    title: '설치',
+    keys: ['installs'],
+    body: group('설치 방법', el('p', {}, '되는 방법을 모두 골라 주세요.'), el('div', { className: 'options' }, ...installs.map((item) => item.box))),
+  },
+  {
+    title: '보내기',
+    keys: ['checked', 'unchecked', 'privacy'],
+    body: el(
+      'div',
+      {},
+      group(
+        '확인한 것',
+        el('label', { className: 'check' }, real, el('span', {}, '실제 안경에서 직접 확인했습니다')),
+        field({ label: '확인한 것', field: 'checked', hint: '한 줄에 하나씩. 예: 안경 시뮬레이터' }, checked),
+        field({ label: '아직 확인하지 않은 것', field: 'unchecked', hint: '한 줄에 하나씩. 예: 안드로이드 폰', optional: true }, unchecked),
+        field({ label: '개인정보', field: 'privacy', hint: '무엇을 저장하고 어디로 보내는지 한 줄에 하나씩. 예: 아무것도 저장하지 않습니다' }, privacy),
+      ),
+      group(
+        '보내기',
+        el('p', {}, '관리자가 확인하고 승인하면 공개됩니다. 내 GitHub 아이디가 만든 사람으로 보입니다.'),
+        el('div', { id: 'rights' }, el('label', { className: 'check' }, rights, el('span', {}, '내가 만들었거나 공유해도 되는 앱입니다'))),
+      ),
+    ),
+  },
+]
+
+let step = 0
+const tabs = STEPS.map(({ title }, i) => {
+  const tab = el('button', { type: 'button' }, title)
+  tab.onclick = () => go(i)
+  return tab
+})
+const back = el('button', { type: 'button', className: 'button second' }, '이전')
+const forward = el('button', { type: 'button', className: 'button' }, '다음')
+function go(next: number, move = true) {
+  step = next
+  STEPS.forEach(({ body }, i) => (body.hidden = i !== step))
+  tabs.forEach((tab, i) => (tab.ariaPressed = String(i === step)))
+  const last = step === STEPS.length - 1
+  back.hidden = step === 0
+  forward.hidden = last
+  submit.hidden = preview.hidden = previewBox.hidden = !last
+  if (!move) return
+  const title = STEPS[step].body.querySelector('h2')!
+  title.tabIndex = -1
+  title.focus({ preventScroll: true })
+  form.scrollIntoView()
+}
+
+/** 다음 단계로 갈 때는 이 단계의 칸만 본다. 다른 칸은 맞는 값으로 채워 놓고 확인한다. */
+const VALID = {
+  name: '-', summary: '-', category: CATEGORIES[0], version: '1.0', screen: { text: '-', crop: { x: 0, y: 0, w: 1, h: 1 } }, checked: ['-'], unchecked: [], caution: '',
+  controls: [[GESTURES[0], '-']], usage: ['-'], installs: [{ kind: 'hub', url: '', needs: ['-'], steps: ['-'] }], privacy: ['-'], changes: [], troubles: [], real: false,
+}
+function advance() {
+  clearErrors()
+  const filled = collect()
+  const mine = Object.fromEntries(STEPS[step].keys.map((key) => [key, filled[key]]))
+  try {
+    cleanDraft({ ...VALID, source: `https://github.com/${login}/app`, ...mine }, login)
+  } catch (error) {
+    if (!(error instanceof DraftError)) throw error
+    return showError(error.message, error.field)
+  }
+  go(step + 1)
+}
+back.onclick = () => go(step - 1)
+forward.onclick = advance
+
 const form = el(
   'form',
   { noValidate: true },
   el('p', { className: 'small' }, '적은 글은 이 브라우저에 저장됩니다. 그림은 저장되지 않습니다.'),
-  group(
-    '파일로 채우기',
-    field({ label: 'store.json과 안경 화면 그림', field: 'store', hint: '두 파일을 함께 고르면 아래 칸이 채워집니다. 채운 내용은 읽고 확인한 뒤 보내세요.', optional: true }, storeFiles),
-    el('p', {}, el('a', { href: 'make#ai' }, 'store.json 만드는 방법')),
-  ),
-  group(
-    '앱 소개',
-    field({ label: '앱 이름', field: 'name' }, name),
-    field({ label: '한 줄 소개', field: 'summary', hint: '무엇을 해 주는지 한 문장으로. 예: 남은 시간과 강의 진도를 봅니다' }, summary),
-    field({ label: '분류', field: 'category' }, category),
-    field({ label: '버전', field: 'version' }, version),
-    field({ label: '이번에 바뀐 점', field: 'changes', hint: '고쳐 올릴 때 한 줄에 하나씩. 예: 글자를 더 크게 했습니다', optional: true }, changes),
-    field({ label: '소스 주소', field: 'source', hint: '내 아이디로 된 GitHub 저장소만 됩니다. 단체 저장소는 아직 받지 않습니다.' }, source),
-  ),
-  group(
-    '화면',
-    field({ label: '안경 화면 그림', field: 'glasses', hint: '시뮬레이터에서 저장한 576×288 PNG' }, glassesFile),
-    glassesPreview,
-    field({ label: '안경 화면에 나온 글', field: 'screen', hint: '그림을 볼 수 없는 분에게 읽어 줍니다. 그림에 나온 그대로 적어 주세요.' }, screen),
-    field({ label: '폰 화면 그림', field: 'phone', hint: '이름이나 주소 같은 개인정보가 보이지 않는 그림을 골라 주세요.', optional: true }, phoneFile),
-    phonePreview,
-  ),
-  group(
-    '쓰는 방법',
-    field({ label: '쓰는 순서', field: 'usage', hint: '한 줄에 한 단계씩' }, usage),
-    el('fieldset', { className: 'field' }, el('legend', {}, '안경 조작'), el('p', { className: 'small' }, '쓰지 않는 동작은 비워 두세요.'), ...GESTURES.map((gesture, i) => el('label', { className: 'gesture' }, el('span', {}, gesture), gestures[i]))),
-    field({ label: '쓰기 전에 알아야 할 주의', field: 'caution', optional: true }, caution),
-  ),
-  group('설치 방법', el('p', {}, '되는 방법을 모두 골라 주세요.'), el('div', { className: 'options' }, ...installs.map((item) => item.box))),
-  group(
-    '확인한 것',
-    el('label', { className: 'check' }, real, el('span', {}, '실제 안경에서 직접 확인했습니다')),
-    field({ label: '확인한 것', field: 'checked', hint: '한 줄에 하나씩. 예: 안경 시뮬레이터' }, checked),
-    field({ label: '아직 확인하지 않은 것', field: 'unchecked', hint: '한 줄에 하나씩. 예: 안드로이드 폰', optional: true }, unchecked),
-  ),
-  group(
-    '더 알려 줄 것',
-    field({ label: '개인정보', field: 'privacy', hint: '무엇을 저장하고 어디로 보내는지 한 줄에 하나씩. 예: 아무것도 저장하지 않습니다' }, privacy),
-    el('fieldset', { className: 'field' }, el('legend', {}, '막힐 때', el('span', { className: 'small' }, ' (선택)')), troubles, moreTrouble),
-  ),
-  group(
-    '보내기',
-    el('p', {}, '관리자가 확인하고 승인하면 공개됩니다. 내 GitHub 아이디가 만든 사람으로 보입니다.'),
-    el('div', { id: 'rights' }, el('label', { className: 'check' }, rights, el('span', {}, '내가 만들었거나 공유해도 되는 앱입니다'))),
-    el('div', { id: 'send' }, el('div', { className: 'actions' }, submit, preview)),
-  ),
+  el('div', { className: 'modes steps-bar', role: 'group', ariaLabel: '단계' }, ...tabs),
+  ...STEPS.map(({ body }) => body),
+  el('div', { id: 'send' }, el('div', { className: 'actions' }, back, forward, submit, preview)),
   previewBox,
 )
 form.querySelector('fieldset')!.dataset.field = 'controls'
@@ -346,6 +423,8 @@ rights.closest('div')!.dataset.field = 'rights'
 form.oninput = (event) => event.target !== storeFiles && localStorage.setItem(key(), JSON.stringify(collect()))
 form.onsubmit = async (event) => {
   event.preventDefault()
+  // 앞 단계에서 Enter를 누르면 다음 단계로 간다.
+  if (step < STEPS.length - 1) return advance()
   const draft = checkedDraft()
   if (!draft) return
   if (!rights.checked) return showError('공유해도 되는 앱인지 확인해 주세요', 'rights')
@@ -399,6 +478,7 @@ async function open() {
   }
   const saved = localStorage.getItem(key())
   $('#form').replaceChildren(form)
+  go(0, false)
   if (!saved) return
   fill(JSON.parse(saved))
   drawGlasses()

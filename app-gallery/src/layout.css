@@ -172,6 +172,10 @@ p + .actions, p + .button, p:has(> .button), form + p { margin-top: 16px; }
 .form .detail section { margin-top: var(--section); }
 .field { max-width: 440px; margin-top: 24px; }
 .form .field, .decide .field, #feedback .field { max-width: none; }
+/* 올리기의 단계 단추: 다섯 칸이 한 줄에 놓인다. */
+.steps-bar { display: flex; margin-block: 16px; }
+.steps-bar button { flex: 1 0 auto; padding-inline: 8px; }
+#send .actions [hidden] { display: none; }
 .form .lens { margin-top: 16px; }
 .form .lens + p.small { margin: 16px 0 8px; }
 .form .pov { max-width: 480px; }
