@@ -32,6 +32,7 @@ const BY_ID: Record<string, string> = {
   'workout-timer': 'dumbbell',
   'nearby-places': 'map-pin',
   'cave-light': 'map',
+  'walk-run': 'gauge',
   reminders: 'bell',
   'ai-board': 'layout-dashboard',
   'daily-brief': 'newspaper',

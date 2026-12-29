@@ -27,7 +27,7 @@ const kit = (needs: string[] = [], after: string[] = [], before: string[] = []):
   note: '내 컴퓨터를 켜 둔 동안 쓸 수 있습니다. 폰을 잠그거나 다른 앱으로 바꾸면 안경 화면이 멈출 수 있습니다. 맥에서 켜지는 것까지만 확인했고, 윈도우와 실제 폰 연결은 확인하지 않았습니다.',
   needs: [GLASSES, '켜 둘 수 있는 컴퓨터와 Node.js 24 이상 (https://nodejs.org)', '컴퓨터와 폰에 같은 계정으로 로그인한 Tailscale (https://tailscale.com/download)', ...needs],
   steps: [
-    '위 링크에서 my-glasses-apps.zip을 받아 압축을 풉니다. 앱 32개가 함께 들어 있습니다.',
+    '위 링크에서 my-glasses-apps.zip을 받아 압축을 풉니다. 앱 33개가 함께 들어 있습니다.',
     'my-glasses-apps 폴더에서 맥은 start-mac.command, 윈도우는 start-windows.cmd를 두 번 누릅니다.',
     '실행이 막히면 맥은 시스템 설정 → 개인정보 보호 및 보안에서 그래도 열기, 윈도우는 추가 정보 → 실행을 누릅니다.',
     ...before,
@@ -37,7 +37,7 @@ const kit = (needs: string[] = [], after: string[] = [], before: string[] = []):
     ...after,
     '쓰는 동안 검은 창을 닫지 말고, 컴퓨터가 잠들지 않게 합니다.',
   ],
-  link: { label: '내 안경 앱 묶음 0.28.0 받는 곳', url: release('home-kit-v0.28.0') },
+  link: { label: '내 안경 앱 묶음 0.29.0 받는 곳', url: release('home-kit-v0.29.0') },
 })
 
 const BETA_TROUBLES: App['troubles'] = [
@@ -824,6 +824,30 @@ export const APPS: App[] = [
       ...KIT_TROUBLES,
     ],
     privacy: ['권한과 외부 자료가 없습니다. 고른 운동만 폰에 저장합니다.'],
+  },
+  {
+    ...common('walk-run'), updated: on('2026-12-29'),
+    name: '걷기·달리기',
+    summary: '걷거나 달린 거리와 1km 속도를 봅니다',
+    category: '건강·운동',
+    version: '0.1.0',
+    status: '시뮬레이터에서만 확인',
+    checked: SIM,
+    unchecked: [...REAL, '걷는 동안 아이폰이 위치를 계속 보내는지', '거리가 실제와 얼마나 맞는지', '폰을 잠갔을 때도 기록되는지'],
+    caution: '거리는 가짜 위치로만 확인해 실제와 다를 수 있습니다. 화면을 볼 때는 주변을 살피세요.',
+    controls: [['누르기', '시작, 일시정지, 계속'], ['밀기', '기록 중에는 구간 화면, 멈췄을 때는 끝내기'], ['두 번 누르기', '종료']],
+    usage: [
+      '누르면 거리를 재기 시작합니다. 거리를 크게, 시간과 1km에 걸리는 속도를 아래에 보여 줍니다.',
+      '기록 중에 밀면 평균 속도와 1km마다 걸린 시간이 나옵니다.',
+      '폰 화면의 버튼으로도 시작하고 끝낼 수 있습니다.',
+    ],
+    installs: [kit([], [], ['폰에서 앱을 열면 위치 권한을 허용합니다.'])],
+    troubles: [
+      ['위치를 받지 못한다고 나와요', 'Even 앱의 위치 권한을 확인하세요. 건물 안에서는 위치가 늦게 잡히거나 안 잡힐 수 있습니다.'],
+      ['거리가 안 올라가요', '몇 미터 이상 움직여야 더합니다. QR로 열었으면 폰 화면을 켜 두세요.'],
+      ...KIT_TROUBLES,
+    ],
+    privacy: ['위치 권한을 씁니다. 위치는 마지막 한 곳만 폰에 두고, 멈추거나 끝내면 지웁니다. 어디로도 보내지 않습니다.'],
   },
   {
     ...common('cave-light'), updated: on('2026-12-29'),
