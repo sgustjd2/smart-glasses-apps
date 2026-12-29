@@ -37,7 +37,7 @@ const kit = (needs: string[] = [], after: string[] = [], before: string[] = []):
     ...after,
     '쓰는 동안 검은 창을 닫지 말고, 컴퓨터가 잠들지 않게 합니다.',
   ],
-  link: { label: '내 안경 앱 묶음 0.26.0 받는 곳', url: release('home-kit-v0.26.0') },
+  link: { label: '내 안경 앱 묶음 0.27.0 받는 곳', url: release('home-kit-v0.27.0') },
 })
 
 const BETA_TROUBLES: App['troubles'] = [
@@ -592,9 +592,9 @@ export const APPS: App[] = [
     summary: '주요 뉴스 제목을 안경에서 한 건씩 봅니다',
     category: '외출·모임',
     version: '0.1.0',
-    status: '시뮬레이터에서 확인',
-    checked: [...SIM],
-    unchecked: [...REAL, '윈도우'],
+    status: '시뮬레이터와 아이폰에서 확인',
+    checked: [...SIM, '아이폰 Even 앱에서 QR로 열기(0.26.0)'],
+    unchecked: ['실제 안경', 'R1 반지', '윈도우'],
     caution: 'Google 뉴스의 공개 피드는 개인의 비상업 용도로만 쓸 수 있습니다.',
     controls: [['아래로 밀기', '다음 기사'], ['위로 밀기', '이전 기사'], ['누르기', '새로 받고 첫 기사로'], ['두 번 누르기', '종료']],
     usage: [
@@ -761,9 +761,9 @@ export const APPS: App[] = [
     summary: '앞으로 비나 눈이 오는지와 미세먼지 등급을 봅니다',
     category: '교통·날씨',
     version: '0.2.0',
-    status: '시뮬레이터에서만 확인',
-    checked: [...SIM, 'Open-Meteo의 실제 날씨·대기질 예보'],
-    unchecked: [...REAL, '위치 받기(폰에서)', '예보가 얼마나 맞는지'],
+    status: '시뮬레이터와 아이폰에서 확인',
+    checked: [...SIM, '아이폰 Even 앱에서 QR로 열기와 위치 받기(0.26.0)', 'Open-Meteo의 실제 날씨·대기질 예보'],
+    unchecked: ['실제 안경', 'R1 반지', '예보가 얼마나 맞는지'],
     caution: '이름은 "알림"이지만 먼저 알려 주지 않고, 켜서 보는 앱입니다. 예보는 기상청 발표와, 먼지 등급은 에어코리아 발표와 다를 수 있습니다.',
     controls: [['밀기', '요약과 시간별 예보 넘기기'], ['누르기', '바로 새로 고침'], ['두 번 누르기', '종료']],
     usage: [
