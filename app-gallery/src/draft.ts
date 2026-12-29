@@ -147,7 +147,7 @@ export function cleanDraft(value: unknown, login: string): Draft {
 }
 
 const NOTES: Record<InstallKind, string> = {
-  hub: '스토어에 올라간 앱입니다.',
+  hub: 'Even Hub에 올라간 앱입니다.',
   beta: '초대받은 분만 설치할 수 있는 비공개 베타입니다.',
   kit: '내 컴퓨터를 켜 둔 동안 쓸 수 있습니다.',
   laptop: '노트북에서 켜고, 폰과 같은 와이파이로 접속합니다.',

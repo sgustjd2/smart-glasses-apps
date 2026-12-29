@@ -10,6 +10,6 @@
   "triggers": { "crons": ["23 * * * *"] },
   "assets": { "directory": "dist", "run_worker_first": ["/api/*"] },
   "d1_databases": [{ "binding": "DB", "database_name": "app-gallery", "database_id": "9c359dbf-c132-4bba-8048-e414c2d3fd8b" }],
-  "ratelimits": [{ "name": "LIMIT", "namespace_id": "41101", "simple": { "limit": 60, "period": 60 } }],
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "41101", "simple": { "limit": 60, "period": 60 } }, { "name": "AUTH", "namespace_id": "41102", "simple": { "limit": 10, "period": 60 } }],
   "dev": { "ip": "127.0.0.1", "port": 5503, "inspector_port": 5509 }
 }

@@ -348,7 +348,7 @@ async function open() {
     const problem = await loadOwn()
     if (problem) return $('#form').replaceChildren(el('p', { role: 'alert' }, problem))
     $('h1').textContent = '앱 고치기'
-    document.title = '앱 고치기 · 글래스 스토어'
+    document.title = '앱 고치기 · Even 앱 모음'
   } else {
     addTrouble()
     source.placeholder = `https://github.com/${login}/내-앱`

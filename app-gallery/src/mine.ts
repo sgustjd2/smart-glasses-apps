@@ -2,6 +2,7 @@ import { connect, loginLink, read, send, twice } from './account.ts'
 import { BUILT_IN, loadShared } from './catalog.ts'
 import { $, el, setParams, starRow } from './dom.ts'
 import { createPasskey, supported } from './passkey.ts'
+import { proof } from './password.ts'
 import { day, type Mine, type MyReview, type Submission } from './state.ts'
 
 const sent = new URLSearchParams(location.search).has('sent')
@@ -12,6 +13,7 @@ let banned: string | null = null
 let github: string | null = null
 let linkable = false
 let favorites: string[] = []
+let name = ''
 
 function row(id: string, app: Mine['apps'][number] | undefined, submission: Submission | undefined) {
   const { data } = (submission ?? app)!
@@ -64,7 +66,32 @@ function reviewRow({ app, name, stars, body, at }: MyReview) {
   )
 }
 
-/** 패스키를 더하고 GitHub를 연결한다. */
+/** 비밀번호를 정하거나 바꾼다. 패스키나 GitHub로 가입한 사람은 여기에서 처음 정한다. */
+function passwordForm() {
+  const field = (id: string, label: string, autocomplete: AutoFill, required: boolean) => {
+    const input = el('input', { id, type: 'password', autocomplete, required, minLength: 8, maxLength: 100 })
+    return { input, box: el('div', { className: 'field' }, el('label', { htmlFor: id }, label), input) }
+  }
+  const now = field('current', '지금 비밀번호 (처음 정하면 비워 두세요)', 'current-password', false)
+  const next = field('next', '새 비밀번호 (8자 이상)', 'new-password', true)
+  const note = el('p', { role: 'status' })
+  const save = el('button', { className: 'button second' }, '비밀번호 저장')
+  // 브라우저의 암호 저장이 닉네임과 짝을 지을 수 있게 둔다.
+  const who = el('input', { type: 'text', autocomplete: 'username', value: name, hidden: true })
+  const form = el('form', {}, who, now.box, next.box, el('div', { className: 'actions' }, save), note)
+  form.onsubmit = async (event) => {
+    event.preventDefault()
+    save.disabled = true
+    note.textContent = '저장하는 중입니다'
+    const { ok, error } = await send('POST', 'password', { proof: await proof(name, next.input.value), current: now.input.value ? await proof(name, now.input.value) : undefined })
+    save.disabled = false
+    if (ok) form.reset()
+    note.textContent = ok ? '저장했습니다. 다른 기기의 로그인은 풀렸습니다.' : (error ?? '하지 못했습니다. 잠시 뒤에 다시 해 주세요.')
+  }
+  return form
+}
+
+/** 비밀번호를 정하고, 패스키를 더하고, GitHub를 연결한다. */
 function ways() {
   const note = el('p', { role: 'status' })
   const add = el('button', { type: 'button', className: 'button second' }, '이 기기에 패스키 추가')
@@ -79,6 +106,7 @@ function ways() {
     'section',
     {},
     el('h2', {}, '로그인 수단'),
+    passwordForm(),
     el('p', {}, github ? `GitHub ${github} 연결됨` : '앱을 올리려면 GitHub를 연결해야 합니다.'),
     el('div', { className: 'actions' }, supported() && add, !github && linkable && loginLink('GitHub 연결', 'button second', '', '', '/api/login')),
     note,
@@ -106,7 +134,7 @@ async function load() {
       'section',
       { className: 'danger' },
       el('h2', {}, '계정 지우기'),
-      el('p', {}, '이 사이트에 저장된 닉네임, 패스키, GitHub 연결, 즐겨찾기, 올린 앱, 보낸 신고, 리뷰, 의견, 초대 요청을 모두 지웁니다. 정지 기록과 관리 기록은 남습니다. 되돌릴 수 없습니다. 기기에 남은 패스키는 암호 앱에서 지워 주세요.'),
+      el('p', {}, '이 사이트에 저장된 닉네임, 비밀번호, 패스키, GitHub 연결, 즐겨찾기, 올린 앱, 보낸 신고, 리뷰, 의견, 초대 요청을 모두 지웁니다. 정지 기록과 관리 기록은 남습니다. 되돌릴 수 없습니다. 기기에 남은 패스키는 암호 앱에서 지워 주세요.'),
       twice('계정 지우기', '한 번 더 누르면 모두 지웁니다', () => send('DELETE', 'me'), () => location.assign('./')),
     ),
   )
@@ -114,6 +142,7 @@ async function load() {
 
 connect((state) => {
   banned = state?.me?.banned ?? null
+  name = state?.me?.login ?? ''
   favorites = state?.favorites ?? []
   github = state?.me?.github ?? null
   linkable = state?.login === 'github'

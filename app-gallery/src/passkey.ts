@@ -32,7 +32,7 @@ export async function createPasskey(name?: string): Promise<Answer> {
     const credential = (await navigator.credentials.create({
       publicKey: {
         challenge: bytes(options.challenge),
-        rp: { id: options.rpId, name: '글래스 스토어' },
+        rp: { id: options.rpId, name: 'Even 앱 모음' },
         user: { id: bytes(options.user!.id), name: options.user!.name, displayName: options.user!.name },
         pubKeyCredParams: [-7, -257].map((alg) => ({ type: 'public-key' as const, alg })),
         authenticatorSelection: { residentKey: 'required', requireResidentKey: true, userVerification: 'required' },

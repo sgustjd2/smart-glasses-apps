@@ -6,11 +6,14 @@ import { ApiError, done, fail, HEADERS, json, now, random, sha256, type User } f
 import * as gallery from './gallery.ts'
 import * as invites from './invites.ts'
 import * as passkey from './passkey.ts'
+import * as password from './password.ts'
 import { checkLogins } from './logins.ts'
 
 export type Env = {
   DB: D1Database
   LIMIT: RateLimit
+  /** 비밀번호 시도를 더 좁게 센다 */
+  AUTH: RateLimit
   GITHUB_CLIENT_ID?: string
   GITHUB_CLIENT_SECRET?: string
   /** 이 컴퓨터에서 써 볼 때만 명령에 붙인다. 설정 파일에 적지 않는다. */
@@ -214,6 +217,15 @@ async function passkeys(request: Request, env: Env, url: URL, route: string) {
   return fail(404, '없는 주소입니다')
 }
 
+async function passwords(request: Request, env: Env, url: URL, route: string) {
+  if (route === 'POST /api/password/signup') return startSession(env, url, await password.signup(env.DB, env.AUTH, request), done())
+  if (route === 'POST /api/password/login') return startSession(env, url, await password.login(env.DB, env.AUTH, request), done())
+  const user = await currentUser(request, env, url)
+  if (!user) return fail(401, '로그인이 필요합니다')
+  if (route !== 'POST /api/password') return fail(404, '없는 주소입니다')
+  return password.change(env.DB, env.AUTH, request, user, await sha256(readCookie(request, url, 'session')!))
+}
+
 async function favorite(request: Request, env: Env, user: User, id: string) {
   const sql = request.method === 'PUT' ? 'INSERT OR IGNORE INTO favorites (user_id, app_id) VALUES (?, ?)' : 'DELETE FROM favorites WHERE user_id = ? AND app_id = ?'
   await env.DB.prepare(sql).bind(user.id, id).run()
@@ -271,6 +283,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
   }
 
   if (method === 'POST' && pathname.startsWith('/api/passkey/')) return passkeys(request, env, url, route)
+  if (method === 'POST' && /^\/api\/password(\/|$)/.test(pathname)) return passwords(request, env, url, route)
 
   const [, kind, id = ''] = /^\/api\/([a-z]+)(?:\/([\w-]+))?$/.exec(pathname) ?? []
   if (kind === 'downloads' && method === 'POST') {

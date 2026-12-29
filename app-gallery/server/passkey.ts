@@ -57,8 +57,8 @@ async function check(db: D1Database, url: URL, kind: 'register' | 'login', clien
   return { asked, client, auth }
 }
 
-async function freeName(db: D1Database, value: unknown) {
-  const name = typeof value === 'string' ? value.trim() : ''
+export async function freeName(db: D1Database, value: unknown) {
+  const name = typeof value === 'string' ? value.trim().normalize('NFC') : ''
   if (!NAME.test(name)) throw new ApiError(400, '닉네임은 글자, 숫자, -, _로 2~20자입니다', 'name')
   // 다른 사람의 GitHub 아이디나 정지된 이름도 쓸 수 없다.
   const taken = await db
@@ -69,11 +69,13 @@ async function freeName(db: D1Database, value: unknown) {
   return name
 }
 
+/** GitHub 번호보다 훨씬 큰 임의 번호. 지운 계정의 번호를 다시 쓰지 않는다. */
+export const newId = () => 2 ** 48 + Number.parseInt([...crypto.getRandomValues(new Uint8Array(6))].map((byte) => byte.toString(16).padStart(2, '0')).join(''), 16)
+
 /** 로그인한 사람은 패스키를 더하고, 아니면 새 계정을 만든다. */
 export async function registerOptions(db: D1Database, url: URL, request: Request, user: User | null) {
   const name = user ? null : await freeName(db, (await readBody(request)).name)
-  // GitHub 번호보다 훨씬 큰 임의 번호. 지운 계정의 번호를 다시 쓰지 않는다.
-  const id = user?.id ?? 2 ** 48 + Number.parseInt([...crypto.getRandomValues(new Uint8Array(6))].map((byte) => byte.toString(16).padStart(2, '0')).join(''), 16)
+  const id = user?.id ?? newId()
   const { results } = await db.prepare('SELECT id FROM passkeys WHERE user_id = ?').bind(id).all<{ id: string }>()
   return {
     challenge: await challenge(db, 'register', id, name),

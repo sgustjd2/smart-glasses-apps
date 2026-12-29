@@ -213,8 +213,6 @@ p + .actions, p + .button, p:has(> .button), form + p { margin-top: 16px; }
 .narrow h2 { margin-top: 40px; }
 #feedback > form, #login { margin-top: 24px; }
 #feedback > form > :first-child { margin-top: 0; }
-#login h2 { margin-top: var(--section); }
-#login form .button { margin-top: 16px; }
 #login [role='alert']:empty { display: none; }
 .empty { margin-top: 8px; padding: 16px 0; color: var(--muted); }
 
@@ -227,25 +225,35 @@ p + .actions, p + .button, p:has(> .button), form + p { margin-top: 16px; }
 .board .app-icon { width: 40px; height: 40px; border-radius: var(--r); }
 .board .app-icon::before { width: 20px; height: 20px; }
 /* 설치 안내: 목차와 본문. 상자 대신 선으로 나눈다. */
-.docs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 24px; }
-.toc { display: flex; flex-wrap: wrap; gap: 4px; }
+.docs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: var(--section); }
+.toc { display: flex; flex-wrap: wrap; gap: 8px; }
 .toc a { display: inline-flex; align-items: center; min-height: var(--h); padding: 0 12px; border-radius: var(--r); background: var(--surface); color: var(--text); font-size: var(--t-sm); text-decoration: none; }
 .guide { max-width: 760px; gap: 0; margin: 0; }
-.guide section { padding: 32px 0; border-top: 1px solid var(--line); }
+.guide section { padding: 48px 0; border-top: 1px solid var(--line); }
 .guide section:first-child { border-top: 0; }
-.guide dl { margin-top: 16px; }
-.guide dl > div { padding: 16px 0; border-top: 1px solid var(--line); }
+.guide h2 { margin-bottom: 16px; }
+.guide h2 + p { margin-top: 0; line-height: 1.8; }
+.guide dl { margin-top: 24px; }
+.guide dl > div { padding: 20px 0; border-top: 1px solid var(--line); }
 .guide dt { font-weight: var(--w-strong); }
-.guide dd { color: var(--muted); }
-.steps, .detail ol { list-style: none; margin-top: 16px; counter-reset: step; }
-.steps li, .detail ol > li { position: relative; min-height: 28px; padding: 2px 0 16px 44px; counter-increment: step; }
+.guide dd { margin-top: 8px; color: var(--muted); line-height: 1.7; }
+.steps, .detail ol { list-style: none; margin-top: 24px; counter-reset: step; }
+.steps li, .detail ol > li { position: relative; min-height: 28px; padding: 1px 0 24px 44px; counter-increment: step; }
 .steps li::before, .detail ol > li::before { content: counter(step); position: absolute; top: 0; left: 0; display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--r-full); background: var(--accent-soft); color: var(--accent); font-size: var(--t-sm); font-weight: var(--w-bold); }
 .steps li:not(:last-child)::after, .detail ol > li:not(:last-child)::after { content: ''; position: absolute; top: 32px; bottom: 4px; left: 13px; width: 2px; background: var(--line); }
-.prompt { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 16px; margin-top: 24px; border-bottom: 1px solid var(--line); }
+.prompt { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; margin-top: 32px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
 .prompt h3 { margin: 0; }
+.prompt summary { padding-inline: 12px; border-radius: var(--r); }
 .prompt details { grid-column: 1 / -1; grid-row: 2; border: 0; }
-.prompt pre { margin: 0 0 16px; padding: 16px; border-radius: var(--r); background: var(--surface); font: inherit; font-size: var(--t-sm); white-space: pre-wrap; overflow-wrap: anywhere; }
-.guide .prompt + p { margin-top: 16px; }
+.prompt pre { margin: 8px 0 16px; padding: 24px 20px; line-height: 1.8; border-radius: var(--r); background: var(--surface); font: inherit; font-size: var(--t-sm); white-space: pre-wrap; overflow-wrap: anywhere; }
+.guide .prompt + p { margin-top: 24px; }
+
+/* 로그인: 비밀번호 보기는 한 줄 전체가 눌린다. */
+#login .check { display: flex; align-items: center; gap: 8px; min-height: var(--h); margin-top: 8px; cursor: pointer; }
+#login form .actions { margin-top: 24px; }
+/* 아랫줄로 넘어간 글자 단추도 왼쪽 선에 맞춘다. */
+#login .actions .plain { padding-inline: 0; }
+#login form + div { margin-top: var(--section); padding-top: 24px; border-top: 1px solid var(--line); }
 
 /* 아래 */
 footer .menu { margin-bottom: 8px; }
@@ -278,6 +286,7 @@ footer ul { max-width: 640px; padding-left: 24px; }
 
 @media (min-width: 768px) {
   .guide dl > div { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; }
+  .guide dd { margin-top: 0; }
 }
 
 @media (min-width: 768px) and (max-width: 1023px) {

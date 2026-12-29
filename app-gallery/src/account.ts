@@ -33,7 +33,7 @@ export function loginLink(label: string, className: string, extra = '', hash = '
 
 const FAILURES: Record<string, string> = {
   failed: '로그인하지 못했습니다. 다시 해 주세요.',
-  unknown: '그 GitHub로 가입한 계정이 없습니다. 패스키로 새로 만들어 주세요.',
+  unknown: '그 GitHub로 가입한 계정이 없습니다. 닉네임과 비밀번호로 새로 만들어 주세요.',
   taken: '다른 계정에 연결된 GitHub입니다. 로그아웃하고 GitHub로 들어가 주세요.',
   banned: '이용이 정지된 GitHub 계정은 연결할 수 없습니다.',
 }
@@ -89,7 +89,7 @@ function drawAccount(state: State | null, logout: () => void, message: string) {
     const todo = state.pending + state.reports + state.feedback + state.invited
     const out = el('button', { type: 'button', className: 'plain' }, '로그아웃')
     out.onclick = logout
-    const manage = state.me.admin && el('a', { className: 'link', href: 'manage' }, todo ? `스토어 관리 (할 일 ${todo})` : '스토어 관리')
+    const manage = state.me.admin && el('a', { className: 'link', href: 'manage' }, todo ? `사이트 관리 (할 일 ${todo})` : '사이트 관리')
     const mine = el('a', { className: 'link', href: 'mine' }, '내 활동')
     const name = state.me.admin && todo ? `${state.me.login} (${todo})` : state.me.login
     nodes.push(el('details', { className: 'me' }, el('summary', {}, name), el('div', {}, ...[manage, mine, out].filter((node) => node !== false))))

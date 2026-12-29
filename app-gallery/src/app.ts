@@ -194,7 +194,7 @@ const reload = connect((next) => {
 
 function show(entry: Entry, others: Entry[] = []) {
   app = entry
-  document.title = `${entry.name} · 글래스 스토어`
+  document.title = `${entry.name} · Even 앱 모음`
   $('#app').replaceChildren(detail(entry, false, invite))
   if (others.length) $('#app').append(section('만든 사람의 다른 앱', el('ul', {}, ...others.map((item) => el('li', {}, el('a', { href: `app?id=${item.id}` }, item.name))))))
   const ratings = el('section', { id: 'ratings' })
@@ -218,7 +218,7 @@ function show(entry: Entry, others: Entry[] = []) {
 }
 
 function missing(title: string, again: boolean) {
-  document.title = `${title} · 글래스 스토어`
+  document.title = `${title} · Even 앱 모음`
   const button = el('button', { type: 'button', className: 'button' }, '다시 불러오기')
   button.onclick = open
   $('#app').replaceChildren(el('h1', {}, title), ...(again ? [el('p', {}, button)] : []))

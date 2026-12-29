@@ -17,11 +17,12 @@ const realFetch = globalThis.fetch
 let proxy: Awaited<ReturnType<typeof getPlatformProxy>>
 let base: Env
 let allowed = true
+let authAllowed = true
 
 before(async () => {
   execFileSync('npx', ['wrangler', 'd1', 'migrations', 'apply', 'DB', '--local', '--persist-to', folder], { stdio: 'pipe', env: { ...process.env, CI: '1' } })
   proxy = await getPlatformProxy({ persist: { path: join(folder, 'v3') } })
-  base = { DB: proxy.env.DB as D1Database, LIMIT: { limit: async () => ({ success: allowed }) } }
+  base = { DB: proxy.env.DB as D1Database, LIMIT: { limit: async () => ({ success: allowed }) }, AUTH: { limit: async () => ({ success: authAllowed }) } }
 })
 after(async () => {
   await proxy?.dispose()
@@ -29,6 +30,7 @@ after(async () => {
 })
 beforeEach(async () => {
   allowed = true
+  authAllowed = true
   globalThis.fetch = realFetch
   await base.DB.batch(['passkeys', 'challenges', 'favorites', 'downloads', 'sessions', 'submissions', 'published', 'users', 'counts', 'bans', 'reports', 'log', 'ratings', 'feedback', 'invites'].map((table) => base.DB.prepare(`DELETE FROM ${table}`)))
 })
@@ -935,4 +937,62 @@ test('관리자는 닉네임과 다른 GitHub 아이디로도 회원을 찾는�
   await base.DB.prepare("INSERT INTO users (id, login, github_id, github_login) VALUES (7, '별명', 7, 'octo')").run()
   const admin = await signIn('?as=admin')
   for (const q of ['별명', 'OCT']) assert.deepEqual((await admin.read<Members>(`/api/members?q=${encodeURIComponent(q)}`)).list.map((one) => [one.login, one.github]), [['별명', 'octo']], q)
+})
+
+const PROOF = 'a'.repeat(43)
+const OTHER = 'b'.repeat(43)
+const join_ = (page: ReturnType<typeof browser>, name: string, proof = PROOF) => page.write('POST', '/api/password/signup', { name, proof })
+const enterWith = (page: ReturnType<typeof browser>, name: string, proof = PROOF) => page.write('POST', '/api/password/login', { name, proof })
+
+test('닉네임과 비밀번호로 가입하고 들어온다. 저장한 값은 보낸 값이 아니다', async () => {
+  const page = browser(SITE, {})
+  assert.equal((await join_(page, '가나다')).status, 204)
+  assert.equal((await page.state()).me?.login, '가나다')
+  const stored = await base.DB.prepare("SELECT password FROM users WHERE login = '가나다'").first<string>('password')
+  assert.ok(stored && !stored.includes(PROOF))
+  // 자모가 풀린 글자(NFD)로 적어도 같은 닉네임이다.
+  const other = browser(SITE, {})
+  assert.equal((await enterWith(other, '가나다'.normalize('NFD'))).status, 204)
+  assert.equal((await join_(browser(SITE, {}), '가나다'.normalize('NFD'))).status, 409)
+})
+
+test('틀린 비밀번호, 없는 닉네임, 비밀번호 없는 계정은 같은 답을 받는다', async () => {
+  await join_(browser(), 'Maker')
+  await base.DB.prepare("INSERT INTO users (id, login) VALUES (5, 'keyonly')").run()
+  const answers = []
+  for (const [name, proof] of [['maker', OTHER], ['nobody', PROOF], ['keyonly', PROOF]]) {
+    const response = await enterWith(browser(), name, proof)
+    assert.equal(response.status, 400)
+    answers.push(((await response.json()) as { error: string }).error)
+  }
+  assert.equal(new Set(answers).size, 1)
+  assert.equal((await enterWith(browser(), 'MAKER')).status, 204)
+  assert.equal((await join_(browser(), 'maker')).status, 409)
+  assert.equal((await join_(browser(), 'short', 'x')).status, 400)
+})
+
+test('비밀번호 시도가 잦으면 받지 않는다', async () => {
+  authAllowed = false
+  assert.equal((await join_(browser(), 'slow')).status, 429)
+  assert.equal((await enterWith(browser(), 'slow')).status, 429)
+})
+
+test('비밀번호를 바꾸려면 지금 것이 맞아야 하고, 다른 기기의 로그인은 끊긴다', async () => {
+  const [first, second] = [browser(), browser()]
+  await join_(first, 'changer')
+  await enterWith(second, 'changer')
+  assert.equal((await browser().write('POST', '/api/password', { proof: OTHER })).status, 401)
+  assert.equal((await first.write('POST', '/api/password', { proof: OTHER })).status, 400)
+  assert.equal((await first.write('POST', '/api/password', { proof: OTHER, current: PROOF })).status, 204)
+  assert.equal((await first.state()).me?.login, 'changer')
+  assert.equal((await second.state()).me, null)
+  assert.equal((await enterWith(browser(), 'changer')).status, 400)
+  assert.equal((await enterWith(browser(), 'changer', OTHER)).status, 204)
+})
+
+test('비밀번호가 없던 계정은 처음 정할 때 지금 것을 묻지 않고, 정한 뒤에는 그것으로 들어온다', async () => {
+  const page = browser()
+  await page.send('GET', '/api/login')
+  assert.equal((await page.write('POST', '/api/password', { proof: PROOF })).status, 204)
+  assert.equal((await enterWith(browser(), 'test-maker')).status, 204)
 })
