@@ -1,0 +1,12 @@
+{
+  "package_id": "com.hsmin.caption",
+  "edition": "202601",
+  "name": "질문 자막",
+  "version": "0.1.0",
+  "min_sdk_version": "0.0.16",
+  "entrypoint": "index.html",
+  "permissions": [
+    { "name": "g2-microphone", "desc": "누른 동안만 듣습니다. 소리는 내 맥에서 글로 바꾸고 저장하지 않습니다." }
+  ],
+  "supported_languages": ["ko"]
+}

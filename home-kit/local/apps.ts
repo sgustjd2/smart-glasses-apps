@@ -1,5 +1,5 @@
 // 묶음에 든 앱. port는 이 컴퓨터 안의 포트, https는 폰에서 여는 Tailscale 주소의 포트다.
-export type Need = 'ollama' | 'speech' | 'talk' | 'buskey' | 'subwaykey' | 'bikekey' | 'ytkey' | 'sms' | 'mac' | 'claude'
+export type Need = 'ollama' | 'speech' | 'whisper' | 'talk' | 'buskey' | 'subwaykey' | 'bikekey' | 'ytkey' | 'sms' | 'mac' | 'claude'
 /** 안내 화면에서 묶는 분류. 스토어의 분류와 같다 */
 export const GROUPS = ['강의·회의', '외출·모임', '장보기·집안일', '여행·외국어'] as const
 export type App = { id: string; name: string; what: string; port: number; https: number; needs: Need[]; group: (typeof GROUPS)[number] }
@@ -28,6 +28,7 @@ export const APPS: App[] = [
   { id: 'next-event', name: '다음 일정', what: '내 캘린더의 다음 일정과 남은 시간을 봅니다', port: 5425, https: 8462, needs: [], group: '강의·회의' },
   { id: 'subway-arrival', name: '지하철 도착', what: '가까운 지하철역의 다음 열차를 봅니다', port: 5435, https: 8463, needs: ['subwaykey'], group: '외출·모임' },
   { id: 'commute', name: '출근길', what: '가까운 지하철과 버스를 한 화면에서 봅니다. 두 도착 앱의 인증키를 같이 씁니다', port: 5565, https: 8475, needs: [], group: '외출·모임' },
+  { id: 'caption', name: '질문 자막', what: '누르고 들은 말을 글로 띄웁니다', port: 5575, https: 8476, needs: ['whisper'], group: '강의·회의' },
   { id: 'bike-station', name: '자전거 대여소', what: '가까운 따릉이 대여소의 자전거 수를 봅니다', port: 5445, https: 8464, needs: ['bikekey'], group: '외출·모임' },
   { id: 'rain-alert', name: '비 알림', what: '앞으로 비나 눈이 오는지 봅니다', port: 5455, https: 8465, needs: [], group: '외출·모임' },
   { id: 'exchange-rate', name: '환율 보기', what: '현지 금액이 원화로 얼마인지 봅니다', port: 5465, https: 8466, needs: [], group: '여행·외국어' },

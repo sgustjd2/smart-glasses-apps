@@ -7,6 +7,7 @@ import { extname, join, normalize, sep } from 'node:path'
 import { createApi as boardApi, createBoard, watch } from '../../ai-board/local/api.ts'
 import { createApp as boardApp } from '../../ai-board/local/server.ts'
 import { createRelay } from '../../bus-arrival/local/relay.ts'
+import { createApp as captionApp } from '../../caption/local/server.ts'
 import { createApp as commuteApp, type Keys } from '../../commute/local/server.ts'
 import { createApp as newsApp } from '../../news-headlines/local/server.ts'
 import { createFeed as newsFeed } from '../../news-headlines/local/feed.ts'
@@ -82,6 +83,7 @@ const busRelay = createRelay()
 const trainRelay = subwayRelay()
 const commuteKeys: Keys = {}
 const make: Record<string, (dir: string) => Server> = {
+  'caption': (dir) => captionApp(speech, dir),
   'commute': (dir) => commuteApp({ subway: trainRelay, bus: busRelay }, commuteKeys, dir),
   'ai-board': (dir) => { watch(board); return boardApp(agents, dir) },
   'daily-brief': (dir) => briefApp({ forecast: rainRelay(), events: (req, res) => calendar()(req, res), tasks: reminders, jobs: agents, news: newsFeed() }, dir),

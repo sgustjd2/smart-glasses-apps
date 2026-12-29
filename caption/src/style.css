@@ -1,0 +1,6 @@
+/* 모양은 tokens.css와 components.css. 여기에는 배치만 쓴다. */
+@import './tokens.css';
+@import './components.css';
+
+#listen { width: 100%; }
+#status:not(:empty) { margin-top: var(--sp-2); }
