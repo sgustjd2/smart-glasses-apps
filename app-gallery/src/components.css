@@ -47,7 +47,7 @@ p .link { display: inline; min-height: 0; padding: 0; }
   border: 1px solid var(--control); border-radius: var(--r); background: var(--bg); color: inherit; line-height: 1.5;
 }
 .field textarea { resize: vertical; }
-.field select, .store #sorts.field select { appearance: none; padding-right: 40px; background: var(--bg) var(--i-down) right 12px center / 16px no-repeat; }
+.field select { appearance: none; padding-right: 40px; background: var(--bg) var(--i-down) right 12px center / 16px no-repeat; }
 .field label, .field legend, #filters legend { font-weight: var(--w-strong); }
 .field input[type='file'] { display: block; max-width: 100%; min-height: var(--h); margin-top: 8px; }
 ::file-selector-button { min-height: var(--h); margin-right: 12px; padding: 0 16px; border: 0; border-radius: var(--r); background: var(--surface); color: var(--text); font: inherit; cursor: pointer; }
@@ -79,10 +79,14 @@ details p { padding-bottom: 16px; }
 .stars i.on { background: var(--text); -webkit-mask-image: var(--i-star-full); mask-image: var(--i-star-full); }
 
 /* 카드: 선 하나. 그림자는 떠 있는 것에만 */
-.board, #feedback > form, #login, .detail .checks, #app .side,
+.board, #feedback > form, #login, .detail .checks, #app .side, .cards a,
 #own .rows > li, #manage .rows > li, #ratings .rows > li, #feedback .rows > li {
   padding: 24px; border: 1px solid var(--line); border-radius: var(--r-lg);
 }
+.cards a { padding: 16px; }
+/* 목록의 안경 화면 미리보기: 밝은 글자를 뒤집어 어둡게 그린다. 검은 바탕으로 올린 그림도 곱하기로 바탕에 섞인다. */
+.thumb { border-radius: var(--r); background: var(--surface); }
+.thumb img { filter: grayscale(1) invert(1) contrast(1.4); mix-blend-mode: multiply; }
 
 /* 안경 화면 */
 .lens { padding: 24px; border-radius: var(--r-lg); background: var(--lens); }
@@ -100,20 +104,20 @@ details p { padding-bottom: 16px; }
 .pov .card { width: 88%; aspect-ratio: 2 / 1; margin: 0; padding: 4% 2%; color: var(--hud-text); font-size: var(--t-hud); line-height: 1.7; text-align: left; white-space: pre-wrap; text-shadow: 0 0 8px var(--hud-glow); }
 
 /* 누를 때: 눌리는 영역 그대로 칠하고 살짝 줄인다. */
-.button, .plain, .tabbar button, .board-tabs button, .modes button, #list a { transition: transform .15s, background-color .15s; }
+.button, .plain, .tabbar button, .board-tabs button, .modes button, .cards a { transition: transform .15s, background-color .15s; }
 .button:active:not(:disabled), .plain:active, .tabbar button:active, .board-tabs button:active, .modes button:active { transform: scale(.97); }
-#list a:active { transform: scale(.99); }
+.cards a:active { transform: scale(.99); }
 .menu a:active, #filters label:active, summary:active, .me > div > *:active { background: var(--surface-strong); }
 @media (hover: hover) {
   .button:not(.second, :disabled):hover { background: var(--accent-hover); }
   .button.second:hover, .cta:hover { background: var(--surface-strong); }
-  .plain:hover, .choose label:hover, summary:hover, .menu a:not([aria-current]):hover, #filters label:not(:has(:checked)):hover, #list a:hover, .board li a:hover, .me > div > *:hover, .toc a:hover { background: var(--surface); }
+  .plain:hover, .choose label:hover, summary:hover, .menu a:not([aria-current]):hover, #filters label:not(:has(:checked)):hover, .cards a:hover, .board li a:hover, .me > div > *:hover, .toc a:hover { background: var(--surface); }
 }
 /* 줄 바탕과 아이콘 칸이 같은 색이 되지 않게 */
-@media (hover: hover) { #list a:hover .app-icon, .board li a:hover .app-icon { background: var(--surface-strong); } }
+@media (hover: hover) { .cards a:hover .app-icon, .board li a:hover .app-icon { background: var(--surface-strong); } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
-  .button:active, .plain:active, .tabbar button:active, .board-tabs button:active, .modes button:active, #list a:active { transform: none !important; }
+  .button:active, .plain:active, .tabbar button:active, .board-tabs button:active, .modes button:active, .cards a:active { transform: none !important; }
 }
 @media (forced-colors: active) {
   .segment label:has(:checked), .tabs a[aria-current='page'], .menu a[aria-current='page'], .modes button[aria-pressed='true'] { outline: 2px solid Highlight; outline-offset: -2px; }
@@ -123,12 +127,10 @@ details p { padding-bottom: 16px; }
 
 /* 화면에서 쓰는 자리에 따른 단추와 입력의 모양 */
 #filters input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.store #sorts.field select { width: auto; margin: 0; font-size: var(--t-sm); }
 .modes button { min-height: var(--h); padding: 0 16px; border: 0; border-radius: var(--r-full); background: none; font-size: var(--t-sm); cursor: pointer; }
 .modes button[aria-pressed='true'] { background: var(--bg); box-shadow: var(--knob-shadow); font-weight: var(--w-bold); }
 .tabbar button, .board-tabs button { flex: 1; min-height: var(--h-lg); border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); font-size: var(--t-sm); cursor: pointer; }
 .tabbar button[aria-pressed='true'], .board-tabs [aria-pressed='true'] { border-bottom-color: var(--text); color: var(--text); font-weight: var(--w-bold); }@media (max-width: 767px) {
-.store #sorts.field select { field-sizing: content; padding: 0 24px 0 0; border: 0; border-radius: 0; background-position: right center; }
 #app #favorite .button, #app #share .button { width: var(--h-lg); min-height: var(--h-lg); padding: 0; font-size: 0; }
 #app #favorite .button::before, #app #share .button::before { content: ''; width: 22px; height: 22px; background: var(--text); -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
 }

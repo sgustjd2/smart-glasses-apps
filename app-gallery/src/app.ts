@@ -1,4 +1,5 @@
 import { connect, loginLink, send } from './account.ts'
+import { appCard } from './card.ts'
 import { BUILT_IN, loadShared, type Entry } from './catalog.ts'
 import { detail, section } from './detail.ts'
 import { $, el } from './dom.ts'
@@ -197,6 +198,7 @@ function show(entry: Entry, others: Entry[] = []) {
   document.title = `${entry.name} · Even 앱 모음`
   $('#app').replaceChildren(detail(entry, false, invite))
   if (others.length) $('#app').append(section('만든 사람의 다른 앱', el('ul', {}, ...others.map((item) => el('li', {}, el('a', { href: `app?id=${item.id}` }, item.name))))))
+  similar(entry)
   const ratings = el('section', { id: 'ratings' })
   ratings.setAttribute('data-tab', 'ratings')
   // 리뷰는 설치 구역 바로 뒤, 첫 묶음 안에 둔다.
@@ -217,6 +219,18 @@ function show(entry: Entry, others: Entry[] = []) {
   if (['#install', '#usage', '#troubles'].includes(location.hash)) document.querySelector(location.hash)?.scrollIntoView()
 }
 
+/** 같은 분류의 앱 넷까지 */
+function similar(entry: Entry) {
+  const alike = [...BUILT_IN, ...shared].filter((item) => item.category === entry.category && item.id !== entry.id && !(entry.maker !== undefined && item.maker === entry.maker))
+  if (!alike.length) return
+  const box = section('비슷한 앱', el('ul', { className: 'cards' }, ...alike.slice(0, 4).map((item) => el('li', {}, appCard(item)))))
+  box.className = 'similar'
+  $('#app').append(box)
+}
+
+/** 다른 사람이 올린 앱. 올라온 앱을 볼 때만 받는다. */
+let shared: Entry[] = []
+
 function missing(title: string, again: boolean) {
   document.title = `${title} · Even 앱 모음`
   const button = el('button', { type: 'button', className: 'button' }, '다시 불러오기')
@@ -229,10 +243,11 @@ async function open() {
   const own = BUILT_IN.find((item) => item.id === id)
   if (own) return show(own)
   $('#app').replaceChildren(el('p', { role: 'status' }, '불러오는 중입니다.'))
-  const shared = await loadShared()
-  const found = shared?.find((item) => item.id === id)
-  if (found) show(found, shared!.filter((item) => item.maker === found.maker && item.id !== found.id))
-  else if (shared) missing('이 앱을 찾을 수 없습니다', false)
+  const loaded = await loadShared()
+  shared = loaded ?? []
+  const found = loaded?.find((item) => item.id === id)
+  if (found) show(found, shared.filter((item) => item.maker === found.maker && item.id !== found.id))
+  else if (loaded) missing('이 앱을 찾을 수 없습니다', false)
   else missing('지금은 앱을 불러오지 못했습니다', true)
 }
 

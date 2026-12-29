@@ -139,6 +139,7 @@ export function detail(app: Entry, full = false, invite?: HTMLElement) {
       el('h1', {}, app.name),
       el('p', {}, app.summary),
       el('p', { className: 'small' }, `${INSTALLS[defaultInstall(app).kind].short} · ${app.status}`),
+      el('dl', { className: 'facts' }, ...[['분류', app.category], ['버전', app.version], ...(app.updated ? [['업데이트', day(app.updated)]] : [])].map(([name, value]) => el('div', {}, el('dt', {}, name), el('dd', {}, value)))),
       el('div', { className: 'actions' }, el('a', { href: '#install', className: 'button' }, '설치 방법 보기'), el('span', { id: 'favorite' }), el('span', { id: 'share' })),
       el('p', { id: 'saved', className: 'small', role: 'status' }),
     ),
@@ -163,7 +164,7 @@ export function detail(app: Entry, full = false, invite?: HTMLElement) {
     Object.assign(section('개인정보', list('ul', app.privacy, app.maker)), { className: 'privacy' }),
     Object.assign(section(
       '앱 정보',
-      table([['분류', app.category], ['버전', app.version], ['만든 사람', app.author], ...(app.updated ? [['업데이트', day(app.updated)] as [string, string]] : [])]),
+      table([['만든 사람', app.author]]),
       outLink('소스 보기', app.source),
     ), { className: 'info' }),
   )

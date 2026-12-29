@@ -1,8 +1,7 @@
 import { connect } from './account.ts'
+import { appCard } from './card.ts'
 import { BUILT_IN, loadShared, type Entry } from './catalog.ts'
 import { $, el, setParams } from './dom.ts'
-import { appIcon } from './icons.ts'
-import { defaultInstall, INSTALLS } from './installs.ts'
 import { rank, scores, search, sortApps, type Sort } from './search.ts'
 import { day, rated, type State } from './state.ts'
 import { CATEGORIES } from './types.ts'
@@ -10,7 +9,7 @@ import { CATEGORIES } from './types.ts'
 const input = $<HTMLInputElement>('#q')
 const mine = $<HTMLInputElement>('#mine')
 
-const SORTS: [Sort, string][] = [['', '기본 순'], ['updated', '최근 업데이트 순'], ['downloads', '받기 누른 순'], ['favorites', '즐겨찾기 순'], ['rating', '평점 순']]
+const SORTS: [Sort, string][] = [['', '기본'], ['updated', '최근'], ['downloads', '인기'], ['favorites', '즐겨찾기'], ['rating', '평점']]
 const categories = ['', ...CATEGORIES]
 const params = new URLSearchParams(location.search)
 let category = categories.find((name) => name === params.get('category')) ?? ''
@@ -67,9 +66,16 @@ function choices(box: string, name: string, options: [string, string, number?][]
   return { reset, counted }
 }
 const filter = choices('#filters', 'category', categories.map((name) => [name, name || '전체', BUILT_IN.filter((app) => !name || app.category === name).length]), category, (value) => (category = value))
-const order = $<HTMLSelectElement>('#sort')
-order.append(...SORTS.map(([value, label]) => el('option', { value }, label)))
-order.value = sort
+// 순서는 목록 위의 조각 단추로 고른다.
+const order = SORTS.map(([value, label]) => {
+  const button = el('button', { type: 'button', value }, label)
+  button.onclick = () => {
+    sort = value
+    update()
+  }
+  return button
+})
+$('#sorts').append(...order)
 const narrow = matchMedia('(max-width: 767px)')
 // 검색칸이 화면 밖으로 나가면 상단 막대의 돋보기로 돌아간다.
 const find = el('button', { type: 'button', className: 'plain find', ariaLabel: '앱 찾기', hidden: true })
@@ -87,11 +93,6 @@ $('#filters').addEventListener('change', () => {
   const top = $('.store').getBoundingClientRect().top + scrollY - $('.bar').offsetHeight
   if (narrow.matches && scrollY > top) scrollTo(0, top)
 })
-order.onchange = () => {
-  sort = order.value as Sort
-  update()
-}
-
 const rows = new Map(BUILT_IN.map(row))
 
 // Enter를 누르면 폰 자판을 내려 목록이 보이게 한다.
@@ -102,21 +103,8 @@ input.onkeydown = (event) => {
 /** 진열대의 앱 하나 */
 function row(app: Entry) {
   const counts = el('p', { className: 'small', hidden: true })
-  const link = el(
-    'a',
-    { href: `app?id=${encodeURIComponent(app.id)}` },
-    appIcon(app),
-    el(
-      'div',
-      {},
-      el('h2', {}, app.name),
-      el('p', { className: 'summary' }, app.summary),
-      el('p', { className: 'small' }, INSTALLS[defaultInstall(app).kind].short, el('span', { className: 'status' }, ` · ${app.status}`)),
-      app.maker !== undefined && el('p', { className: 'small' }, `만든 사람 ${app.maker}`),
-      counts,
-    ),
-  )
-  return [app, { row: el('li', {}, link), counts }] as const
+  const maker = app.maker !== undefined && el('p', { className: 'small' }, `만든 사람 ${app.maker}`)
+  return [app, { row: el('li', {}, appCard(app, maker, counts)), counts }] as const
 }
 
 function countText(app: Entry) {
@@ -130,6 +118,7 @@ function update() {
   const none = apps.every((app) => app.unchecked.includes('실제 안경'))
   $('#notice').hidden = !none
   $('#list').classList.toggle('none-checked', none)
+  for (const button of order) button.ariaPressed = String(button.value === sort)
   const counts = scores(state)
   filter.counted(categories.map((name) => apps.filter((app) => !name || app.category === name).length))
   const onlyMine = Boolean(state?.me) && mine.checked
