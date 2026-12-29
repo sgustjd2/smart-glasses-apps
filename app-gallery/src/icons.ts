@@ -32,6 +32,7 @@ const BY_ID: Record<string, string> = {
   reminders: 'bell',
   'ai-board': 'layout-dashboard',
   'daily-brief': 'newspaper',
+  'daily-recap': 'notebook-pen',
 }
 
 /** 이름 옆의 그림이라 읽어 주지 않는다. 다른 사람이 올린 앱은 모두 안경 모양이다. */
