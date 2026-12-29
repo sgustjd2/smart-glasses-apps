@@ -284,18 +284,9 @@ footer ul { max-width: 640px; padding-left: 24px; }
   footer .menu { gap: 0; padding-top: 16px; border-top: 1px solid var(--line); }
   footer .menu a:first-child { margin-left: -10px; }
   footer .menu a, footer .menu a[aria-current='page'] { padding: 0 12px; }
-  /* 첫 화면: 분류 칩 줄, 그 아래 순서·즐겨찾기·개수, 그 아래 카드가 전체 폭을 쓴다. */
-  .store { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 16px; }
-  .store aside, .store > div { display: contents; }
-  .store > div > * { order: 5; width: 100%; }
   .store #filters { order: 1; }
-  .store > div > #sorts { order: 2; width: auto; margin: 0; }
-  .store #mine-label { order: 3; margin-left: auto; }
-  .store #count { order: 4; }
-  .store #filters label { box-shadow: inset 0 0 0 1px var(--line); }
-  .store #filters label:has(:checked) { box-shadow: none; }
-  .store .segment { gap: 8px; }
-  .store #mine-label[hidden] ~ #count { margin-left: auto; }
+  .store aside #count { order: 2; margin-right: auto; }
+  .store #mine-label { order: 3; }
   .board-tabs { display: none; }
 }
 
@@ -314,7 +305,21 @@ footer ul { max-width: 640px; padding-left: 24px; }
 }
 
 @media (min-width: 1024px) {
-  /* 설치 안내는 왼쪽 208px 목차 */
+  /* 첫 화면: 왼쪽에서 고르고 오른쪽에서 본다. */
+  .store { display: grid; grid-template-columns: 208px minmax(0, 1fr); gap: 40px; align-items: start; }
+  .store aside { position: sticky; top: 88px; display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 8px; max-height: calc(100vh - 104px); overflow-y: auto; scrollbar-width: thin; }
+  .store aside > * { flex-shrink: 0; }
+  .store .segment { flex-direction: column; flex-wrap: nowrap; }
+  .store #filters label { justify-content: space-between; padding: 0 12px; border-radius: var(--r); }
+  .store .pill, .store .segment:not(:has(.pill)) label:has(:checked) { border-radius: var(--r); }
+  .store #mine-label { padding: 0 12px; }
+  .store #count { margin: 0; padding: 0 12px; }
+  /* 왼쪽 칸은 분류, 즐겨찾기, 개수 차례 */
+  .store #filters { order: 1; }
+  .store #mine-label { order: 2; }
+  .store aside #count { order: 4; }
+
+  /* 설치 안내도 첫 화면처럼 왼쪽 208px 칸 */
   .docs { grid-template-columns: 208px minmax(0, 1fr); gap: 40px; align-items: start; }
   .toc { position: sticky; top: 88px; flex-direction: column; flex-wrap: nowrap; }
   .toc a { background: none; }
