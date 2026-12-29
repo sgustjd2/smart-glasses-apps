@@ -27,7 +27,7 @@ const kit = (needs: string[] = [], after: string[] = [], before: string[] = []):
   note: '내 컴퓨터를 켜 둔 동안 쓸 수 있습니다. 폰을 잠그거나 다른 앱으로 바꾸면 안경 화면이 멈출 수 있습니다. 맥에서 켜지는 것까지만 확인했고, 윈도우와 실제 폰 연결은 확인하지 않았습니다.',
   needs: [GLASSES, '켜 둘 수 있는 컴퓨터와 Node.js 24 이상 (https://nodejs.org)', '컴퓨터와 폰에 같은 계정으로 로그인한 Tailscale (https://tailscale.com/download)', ...needs],
   steps: [
-    '위 링크에서 my-glasses-apps.zip을 받아 압축을 풉니다. 앱 27개가 함께 들어 있습니다.',
+    '위 링크에서 my-glasses-apps.zip을 받아 압축을 풉니다. 앱 28개가 함께 들어 있습니다.',
     'my-glasses-apps 폴더에서 맥은 start-mac.command, 윈도우는 start-windows.cmd를 두 번 누릅니다.',
     '실행이 막히면 맥은 시스템 설정 → 개인정보 보호 및 보안에서 그래도 열기, 윈도우는 추가 정보 → 실행을 누릅니다.',
     ...before,
@@ -37,7 +37,7 @@ const kit = (needs: string[] = [], after: string[] = [], before: string[] = []):
     ...after,
     '쓰는 동안 검은 창을 닫지 말고, 컴퓨터가 잠들지 않게 합니다.',
   ],
-  link: { label: '내 안경 앱 묶음 0.20.0 받는 곳', url: release('home-kit-v0.20.0') },
+  link: { label: '내 안경 앱 묶음 0.21.0 받는 곳', url: release('home-kit-v0.21.0') },
 })
 
 const BETA_TROUBLES: App['troubles'] = [
@@ -510,6 +510,31 @@ export const APPS: App[] = [
       ...BETA_TROUBLES,
     ],
     privacy: ['노래 제목, 가사, 박자는 폰의 Even 앱에만 저장합니다.', '마이크, 위치, 인터넷 권한을 쓰지 않습니다.'],
+  },
+  {
+    ...common('music-remote'), updated: on('2026-12-29'),
+    name: '음악 리모컨',
+    summary: '폰의 음악 파일을 틀고 가사를 맞춰 보며 반지로 넘깁니다',
+    category: '놀이·취미',
+    version: '0.1.0',
+    status: '시험 음원으로 시뮬레이터 확인',
+    checked: [...SIM],
+    unchecked: [...REAL, '실제 폰에서 파일 고르기, 소리 재생, 가사 검색', '폰을 잠갔을 때', '윈도우'],
+    caution: '가사 파일이 없는 곡은 곡 이름이 가사 서비스(LRCLIB)로 전송됩니다.',
+    controls: [['누르기', '재생, 멈춤'], ['아래로 밀기', '다음 곡'], ['위로 밀기', '이전 곡'], ['두 번 누르기', '종료']],
+    usage: [
+      '폰의 파일 앱에 음악 파일(mp3, m4a 등)을 넣어 두고, 앱에서 음악 파일 고르기로 여러 곡을 고릅니다. 폰에서 재생을 한 번 누른 뒤에는 반지로 조작합니다.',
+      '이름이 같은 .lrc 가사 파일을 함께 고르면 가사가 노래에 맞춰 나옵니다.',
+      '가사 파일이 없는 곡은 LRCLIB에서 제목이 같고 길이가 맞는 가사를 찾습니다. 못 찾거나 틀릴 수 있습니다. 파일 이름을 "가수 - 제목"으로 두면 잘 찾습니다.',
+      '애플뮤직, 멜론, 유튜브 뮤직 같은 앱의 곡은 틀거나 조작할 수 없습니다. 앱을 다시 열면 파일을 다시 골라야 합니다.',
+    ],
+    installs: [kit()],
+    troubles: [
+      ['눌러도 소리가 안 나요', '폰 화면에서 재생을 한 번 눌러 주세요.'],
+      ['가사가 안 나와요', '파일 이름을 "가수 - 제목"으로 바꾸거나, 이름이 같은 .lrc 파일을 함께 고르세요.'],
+      ...KIT_TROUBLES,
+    ],
+    privacy: ['음악 파일은 폰 밖으로 보내지 않고 저장하지도 않습니다. 듣던 곡의 이름과 위치만 폰의 Even 앱에 저장합니다.', '가사 파일이 없는 곡은 곡 이름을 https://lrclib.net 에 보냅니다.', 'LRCLIB의 가사는 여러 사람이 올린 것이며 저작권은 원저작자에게 있습니다.'],
   },
   {
     ...common('live-chat'), updated: on('2026-12-25'),
