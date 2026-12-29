@@ -11,6 +11,10 @@ export function el<K extends keyof HTMLElementTagNameMap>(
   return node
 }
 
+/** 별점. 채운 별이 점수다. */
+export const starRow = (count: number) =>
+  el('span', { className: 'stars', role: 'img', ariaLabel: `5점 만점에 ${count}점` }, ...[1, 2, 3, 4, 5].map((n) => el('i', { className: n <= count ? 'on' : '' })))
+
 export const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!
 
 /** 주소의 값을 바꾼다. 빈 값은 지우고, 적지 않은 값과 #은 그대로 둔다. */
@@ -46,9 +50,4 @@ export function lens({ screen: { text, crop }, glassesImage }: Pick<Entry, 'scre
     box.replaceChildren(el('p', { className: 'lens-text' }, text))
   }
   return box
-}
-
-/** 목록의 작은 그림. 그림을 줄이면 글자가 흐리고 잘려, 화면의 글 첫 두 줄을 또렷하게 적는다. 이름 옆이라 읽어 주지 않는다. */
-export function peek({ screen: { text } }: Pick<Entry, 'screen'>): HTMLElement {
-  return el('div', { className: 'peek', ariaHidden: 'true' }, ...text.split('\n').slice(0, 2).map((line) => el('span', {}, line)))
 }

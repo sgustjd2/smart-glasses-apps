@@ -1,15 +1,13 @@
 // 앱 상세의 리뷰
 import { loginLink, read, send, twice } from './account.ts'
-import { el } from './dom.ts'
+import { el, starRow } from './dom.ts'
 import { day, rated, type Rating, type Ratings, type State } from './state.ts'
-
-const stars = (count: number) => '★'.repeat(count) + '☆'.repeat(5 - count)
 
 function item(rating: Rating, admin: boolean, id: string, again: () => void) {
   return el(
     'li',
     {},
-    el('p', {}, el('span', { className: 'stars', role: 'img', ariaLabel: `5점 만점에 ${rating.stars}점` }, stars(rating.stars)), ` ${rating.login}${rating.mine ? ' (나)' : ''} · ${day(rating.at)}`),
+    el('p', {}, starRow(rating.stars), ` ${rating.login}${rating.mine ? ' (나)' : ''} · ${day(rating.at)}`),
     rating.body !== '' && el('p', { className: 'said' }, rating.body),
     el(
       'div',

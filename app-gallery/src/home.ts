@@ -1,6 +1,7 @@
 import { connect } from './account.ts'
 import { BUILT_IN, loadShared, type Entry } from './catalog.ts'
-import { $, el, peek, setParams } from './dom.ts'
+import { $, el, setParams } from './dom.ts'
+import { appIcon } from './icons.ts'
 import { defaultInstall, INSTALLS } from './installs.ts'
 import { rank, scores, search, sortApps, type Sort } from './search.ts'
 import { day, rated, type State } from './state.ts'
@@ -97,7 +98,7 @@ function row(app: Entry) {
   const link = el(
     'a',
     { href: `app?id=${encodeURIComponent(app.id)}` },
-    peek(app),
+    appIcon(app),
     el(
       'div',
       {},

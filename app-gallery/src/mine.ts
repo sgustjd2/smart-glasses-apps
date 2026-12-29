@@ -1,6 +1,6 @@
 import { connect, loginLink, read, send, twice } from './account.ts'
 import { BUILT_IN, loadShared } from './catalog.ts'
-import { $, el, setParams } from './dom.ts'
+import { $, el, setParams, starRow } from './dom.ts'
 import { createPasskey, supported } from './passkey.ts'
 import { day, type Mine, type MyReview, type Submission } from './state.ts'
 
@@ -58,7 +58,7 @@ function reviewRow({ app, name, stars, body, at }: MyReview) {
     'li',
     {},
     el('p', {}, name ? el('b', {}, name) : '지금 볼 수 없는 앱'),
-    el('p', {}, el('span', { className: 'stars', role: 'img', ariaLabel: `5점 만점에 ${stars}점` }, '★'.repeat(stars) + '☆'.repeat(5 - stars)), ` ${day(at)}`),
+    el('p', {}, starRow(stars), ` ${day(at)}`),
     body !== '' && el('p', { className: 'said' }, body),
     el('div', { className: 'actions' }, name !== null && el('a', { className: 'button second', href: `app?id=${encodeURIComponent(app)}#ratings` }, '리뷰 고치기'), twice('리뷰 지우기', '한 번 더 누르면 지웁니다', () => send('DELETE', `ratings/${app}`), load)),
   )

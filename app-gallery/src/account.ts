@@ -51,7 +51,7 @@ function drawMenu() {
   // 넓은 화면은 메뉴, 이름, 계정 순서다. 올리기는 오른쪽 끝의 단추로 둔다.
   $('.brand').before(el('nav', { className: 'menu', ariaLabel: '메뉴' }, ...links().slice(0, -1)))
   // 돋보기(첫 화면), 계정, 올리기 단추는 오른쪽 한 묶음이다.
-  const cta = el('a', { className: 'button cta', href: 'submit', ariaCurrent: current('submit') }, '앱 올리기')
+  const cta = el('a', { className: 'button second cta', href: 'submit', ariaCurrent: current('submit') }, '앱 올리기')
   const find = document.querySelector('.bar > .find')
   $('.bar').append(el('div', { className: 'bar-end' }, ...(find ? [find] : []), $('#account'), cta))
   document.querySelector('footer')?.prepend(el('nav', { className: 'menu', ariaLabel: '아래 메뉴' }, ...links()))

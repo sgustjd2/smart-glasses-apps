@@ -1,6 +1,7 @@
 import { connect } from './account.ts'
 import { BUILT_IN, loadShared } from './catalog.ts'
 import { $, el } from './dom.ts'
+import { appIcon } from './icons.ts'
 import { rank, scores, sortApps } from './search.ts'
 import { rated, type State } from './state.ts'
 
@@ -56,6 +57,7 @@ function draw() {
                     'a',
                     { href: `app?id=${encodeURIComponent(app.id)}` },
                     el('b', {}, `${rank(apps, counts, key, app)}위`),
+                    appIcon(app),
                     el('span', {}, app.name),
                     el('span', { className: 'small' }, key === 'rating' ? rated(state!.stars[app.id]) : String(counts[app.id][key])),
                   ),

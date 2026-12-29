@@ -55,7 +55,7 @@ export type Members = { list: Member[]; more: boolean }
 export type Report = { id: string; name: string; builtIn: boolean; hidden: boolean; login: string; reason: string; detail: string; at: number }
 export type LogEntry = { at: number; action: string; target: string; reason: string }
 
-export const rated = (stars?: Stars) => (stars ? `★ ${stars.average.toFixed(1)} · 리뷰 ${stars.n}` : '')
+export const rated = (stars?: Stars) => (stars ? `평점 ${stars.average.toFixed(1)} · 리뷰 ${stars.n}` : '')
 
 /** 초를 날짜로. 기록이 생기기 전 것은 비어 있다. */
 export const day = (seconds: number | null) => (seconds ? new Date(seconds * 1000).toLocaleDateString('ko-KR') : '기록 없음')

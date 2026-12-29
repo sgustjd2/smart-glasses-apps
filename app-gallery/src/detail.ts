@@ -4,6 +4,7 @@ import type { Entry } from './catalog.ts'
 import { el, lens, setParams } from './dom.ts'
 import { allowedLink } from './draft.ts'
 import { https, splitLinks } from './https.ts'
+import { appIcon } from './icons.ts'
 import { defaultInstall, INSTALLS } from './installs.ts'
 import { day, isDownload } from './state.ts'
 import type { Install } from './types.ts'
@@ -134,6 +135,7 @@ export function detail(app: Entry, full = false, invite?: HTMLElement) {
     el(
       'header',
       {},
+      appIcon(app),
       el('h1', {}, app.name),
       el('p', {}, app.summary),
       el('p', { className: 'small' }, `${INSTALLS[defaultInstall(app).kind].short} · ${app.status}`),
