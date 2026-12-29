@@ -91,7 +91,7 @@ function passwordForm() {
   return form
 }
 
-/** 비밀번호를 정하고, 패스키를 더하고, GitHub를 연결한다. */
+/** 비밀번호를 정하고, 패스키를 더한다. */
 function ways() {
   const note = el('p', { role: 'status' })
   const add = el('button', { type: 'button', className: 'button second' }, '이 기기에 패스키 추가')
@@ -107,8 +107,8 @@ function ways() {
     {},
     el('h2', {}, '로그인 수단'),
     passwordForm(),
-    el('p', {}, github ? `GitHub ${github} 연결됨` : '앱을 올리려면 GitHub를 연결해야 합니다.'),
-    el('div', { className: 'actions' }, supported() && add, !github && linkable && loginLink('GitHub 연결', 'button second', '', '', '/api/login')),
+    github !== null && el('p', {}, `GitHub ${github} 연결됨`),
+    el('div', { className: 'actions' }, supported() && add),
     note,
   )
 }
@@ -120,22 +120,30 @@ async function load() {
   const rows = ids.map((id) => row(id, mine.apps.find((item) => item.id === id), mine.submissions.find((item) => item.id === id)))
   $('#own').replaceChildren(
     ...(banned ? [el('p', { role: 'alert' }, `이용이 정지되어 올린 앱이 목록에서 숨겨졌고, 새로 올리거나 고칠 수 없습니다. 사유: ${banned}`)] : []),
-    el('section', {}, el('h2', {}, '즐겨찾기'), favoriteRows(shared)),
-    el('section', {}, el('h2', {}, '내 리뷰'), mine.reviews.length ? el('ul', { className: 'rows' }, ...mine.reviews.map(reviewRow)) : el('p', { className: 'empty' }, '아직 쓴 리뷰가 없습니다.')),
     el(
       'section',
       {},
       el('h2', {}, '내가 올린 앱'),
       ids.length ? el('ul', { className: 'rows' }, ...rows) : el('p', { className: 'empty' }, '아직 올린 앱이 없습니다.'),
-      el('p', {}, el('a', { className: 'button', href: 'submit' }, '앱 올리기')),
+      // 올리려면 GitHub 연결이 먼저라, 연결하지 않았으면 여기에서 바로 하게 한다.
+      !github && el('p', {}, '앱을 올리려면 GitHub를 연결해야 합니다.'),
+      el('div', { className: 'actions' }, !github && linkable ? loginLink('GitHub 연결', 'button', '', '', '/api/login') : el('a', { className: 'button', href: 'submit' }, '앱 올리기')),
     ),
-    ways(),
+    el('section', {}, el('h2', {}, '즐겨찾기'), favoriteRows(shared)),
+    el('section', {}, el('h2', {}, '내 리뷰'), mine.reviews.length ? el('ul', { className: 'rows' }, ...mine.reviews.map(reviewRow)) : el('p', { className: 'empty' }, '아직 쓴 리뷰가 없습니다.')),
+    // 자주 쓰지 않아 접어 둔다.
     el(
-      'section',
-      { className: 'danger' },
-      el('h2', {}, '계정 지우기'),
-      el('p', {}, '이 사이트에 저장된 닉네임, 비밀번호, 패스키, GitHub 연결, 즐겨찾기, 올린 앱, 보낸 신고, 리뷰, 의견, 초대 요청을 모두 지웁니다. 정지 기록과 관리 기록은 남습니다. 되돌릴 수 없습니다. 기기에 남은 패스키는 암호 앱에서 지워 주세요.'),
-      twice('계정 지우기', '한 번 더 누르면 모두 지웁니다', () => send('DELETE', 'me'), () => location.assign('./')),
+      'details',
+      { className: 'account' },
+      el('summary', {}, '계정 설정: 비밀번호, 패스키, 계정 지우기'),
+      ways(),
+      el(
+        'section',
+        { className: 'danger' },
+        el('h2', {}, '계정 지우기'),
+        el('p', {}, '이 사이트에 저장된 닉네임, 비밀번호, 패스키, GitHub 연결, 즐겨찾기, 올린 앱, 보낸 신고, 리뷰, 의견, 초대 요청을 모두 지웁니다. 정지 기록과 관리 기록은 남습니다. 되돌릴 수 없습니다. 기기에 남은 패스키는 암호 앱에서 지워 주세요.'),
+        twice('계정 지우기', '한 번 더 누르면 모두 지웁니다', () => send('DELETE', 'me'), () => location.assign('./')),
+      ),
     ),
   )
 }

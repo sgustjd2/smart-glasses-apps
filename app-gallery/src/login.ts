@@ -64,7 +64,7 @@ function form(github: boolean) {
   passkey.onclick = () => run(passkey, usePasskey)
   const before =
     (supported() || github) &&
-    el('div', {}, el('p', { className: 'small' }, '예전에 패스키나 GitHub로 가입했다면 그 방법으로 들어간 뒤, 내 활동에서 비밀번호를 정하세요.'), el('div', { className: 'actions' }, ...(supported() ? [passkey] : []), ...(github ? [loginLink('GitHub로 들어가기', 'link', '', '', '/api/login', '/mine')] : [])))
+    el('div', {}, el('p', { className: 'small' }, '예전에 패스키나 GitHub로 가입했다면 그 방법으로 들어간 뒤, 내 활동의 계정 설정에서 비밀번호를 정하세요.'), el('div', { className: 'actions' }, ...(supported() ? [passkey] : []), ...(github ? [loginLink('GitHub로 들어가기', 'link', '', '', '/api/login', '/mine')] : [])))
   return [entry, ...(before ? [before] : [])]
 }
 

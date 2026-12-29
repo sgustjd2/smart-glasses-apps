@@ -116,6 +116,7 @@ export function view(app: Pick<Entry, 'id' | 'name' | 'controls' | 'screen' | 'g
   const card = el('p', { className: 'hud card' })
   const scene = el('div', { className: 'pov' }, el('img', { src: 'images/view/street.svg', alt: '', className: 'scene' }), hud, card)
   const note = el('p', { className: 'small note', role: 'status' })
+  const povNote = el('span', {}, ' 시점 보기의 풍경, 안경 메뉴, 종료 창은 예시 모양입니다.')
   const press = el('button', { type: 'button', className: 'button second' })
   const pressRow = el('div', { className: 'actions' }, el('span', { className: 'small' }, '눌러 보기'), press)
   const pad = el('div', { className: 'pad', role: 'group', ariaLabel: '안경 조작' }, ...GESTURES.map((gesture) => {
@@ -136,6 +137,7 @@ export function view(app: Pick<Entry, 'id' | 'name' | 'controls' | 'screen' | 'g
       if (scene.parentNode !== box) box.replaceChildren(scene)
     } else box.replaceChildren(lens({ screen: { text, crop }, glassesImage: src(at) }))
     pressRow.hidden = worn || !steps
+    povNote.hidden = !worn
     pad.hidden = note.hidden = !worn
     const next = steps?.[at + 1]
     press.textContent = next ? next[0] : '처음부터 보기'
@@ -189,6 +191,6 @@ export function view(app: Pick<Entry, 'id' | 'name' | 'controls' | 'screen' | 'g
   show()
   // 글줄이 긴 화면은 좁은 화면에서 작게 보여, 글을 처음부터 펼쳐 둔다.
   read.open = crop.w > 400 && matchMedia('(max-width: 767px)').matches
-  figure.append(el('figcaption', { className: 'small' }, '시뮬레이터 화면이라 실제 안경과 다를 수 있습니다. 시점 보기의 풍경, 안경 메뉴, 종료 창은 예시 모양입니다.'), read)
+  figure.append(el('figcaption', { className: 'small' }, '시뮬레이터 화면이라 실제 안경과 다를 수 있습니다.', povNote), read)
   return figure
 }

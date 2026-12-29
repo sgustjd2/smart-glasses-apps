@@ -172,6 +172,12 @@ p + .actions, p + .button, p:has(> .button), form + p { margin-top: 16px; }
 .form .detail section { margin-top: var(--section); }
 .field { max-width: 440px; margin-top: 24px; }
 .form .field, .decide .field, #feedback .field { max-width: none; }
+/* 내 활동의 접힌 계정 설정 */
+#own .account { max-width: 640px; margin-top: 32px; }
+#own .account section + section { margin-top: 32px; }
+#own .account section { margin-top: 16px; padding-bottom: 8px; }
+/* 올리기는 한 단계만 보여 단계 단추 아래에 선을 두지 않는다. */
+#form > form > section { margin-top: 24px; padding-top: 0; border-top: 0; }
 /* 올리기의 단계 단추: 다섯 칸이 한 줄에 놓인다. */
 .steps-bar { display: flex; margin-block: 16px; }
 .steps-bar button { flex: 1 0 auto; padding-inline: 8px; }
@@ -300,6 +306,10 @@ footer ul { max-width: 640px; padding-left: 24px; }
 }
 
 @media (min-width: 768px) and (max-width: 1023px) {
+  /* 분류는 두 줄로 접지 않고 옆으로 민다. */
+  .store .segment { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .store #filters label { flex: none; padding: 0 12px; }
+  .store #filters .rest, .store #filters .many { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .bar { gap: 0 8px; }
   .bar .menu { flex-wrap: nowrap; }
   .bar .menu a { padding: 0 8px; white-space: nowrap; }
@@ -387,8 +397,8 @@ footer ul { max-width: 640px; padding-left: 24px; }
   .store #mine-label .rest, .store #filters .rest, .store #filters .many { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   /* 고정된 분류 안으로 초점이 가도 화면이 움직이지 않게 한다. */
   .store #filters label, .store #filters input { scroll-margin-top: -120px; }
-  .store #count { order: 2; margin-top: 12px; }
-  .store #mine-label { order: 3; gap: 4px; }
+  .store #count { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .store #mine-label { order: 3; gap: 4px; margin-left: auto; }
 
   .cards { gap: 12px; }
 

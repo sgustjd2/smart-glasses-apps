@@ -377,6 +377,7 @@ function go(next: number, move = true) {
   tabs.forEach((tab, i) => (tab.ariaPressed = String(i === step)))
   const last = step === STEPS.length - 1
   back.hidden = step === 0
+  $('#make-link').hidden = saveNote.hidden = step > 0
   forward.hidden = last
   submit.hidden = preview.hidden = previewBox.hidden = !last
   if (!move) return
@@ -406,10 +407,11 @@ function advance() {
 back.onclick = () => go(step - 1)
 forward.onclick = advance
 
+const saveNote = el('p', { className: 'small' }, '적은 글은 이 브라우저에 저장됩니다. 그림은 저장되지 않습니다.')
 const form = el(
   'form',
   { noValidate: true },
-  el('p', { className: 'small' }, '적은 글은 이 브라우저에 저장됩니다. 그림은 저장되지 않습니다.'),
+  saveNote,
   el('div', { className: 'modes steps-bar', role: 'group', ariaLabel: '단계' }, ...tabs),
   ...STEPS.map(({ body }) => body),
   el('div', { id: 'send' }, el('div', { className: 'actions' }, back, forward, submit, preview)),
