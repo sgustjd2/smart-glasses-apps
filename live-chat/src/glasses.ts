@@ -6,26 +6,33 @@ import {
 import { BOX_PADDING, boxHeight, BRIGHT, DIM, MESSAGE_BOXES, MESSAGE_LINES, ROW_X, SCREEN_HEIGHT, SCREEN_WIDTH } from './device.ts'
 import type { GlassesView } from './view.ts'
 
-type Slot = { content: string; textColor: number; y: number; height: number }
-const GAP = 8
+type Slot = { content: string; textColor: number; y: number; height: number; border: number }
+const GAP = 4
 const RETRY_MS = 1000
-const MESSAGE_PITCH = boxHeight(MESSAGE_LINES) + GAP
-/** 다른 앱과 같이 마지막 상자를 화면 아래에서 27px 띄운다 */
-const messageY = (i: number) => SCREEN_HEIGHT - 27 - (MESSAGE_BOXES - i) * MESSAGE_PITCH + GAP
+/** 말풍선 높이. 두 줄과 테두리가 들어간다 */
+const MESSAGE_HEIGHT = boxHeight(MESSAGE_LINES) + 6
+const MESSAGE_PITCH = MESSAGE_HEIGHT + GAP
+const messageY = (i: number) => SCREEN_HEIGHT - 8 - (MESSAGE_BOXES - i) * MESSAGE_PITCH + GAP
 
 /** 첫 상자는 방송 제목이고, 알릴 것(hint)이 있으면 제목 대신 띄운다. 그 아래는 글 하나씩이다 */
 function slots(v: GlassesView): Slot[] {
-  const title = { content: v.hint.trim() ? v.hint : v.status, textColor: v.hintBright ? BRIGHT : DIM, y: messageY(0) - GAP - boxHeight(1), height: boxHeight(1) }
-  return [title, ...v.boxes.map((content, i) => ({ content, textColor: BRIGHT, y: messageY(i), height: boxHeight(MESSAGE_LINES) }))]
+  const title = { content: v.hint.trim() ? v.hint : v.status, textColor: v.hintBright ? BRIGHT : DIM, y: messageY(0) - GAP - boxHeight(1), height: boxHeight(1), border: 0 }
+  // 채팅만 말풍선에 담는다. 후원(★)은 테두리를 굵게 한다. 안내 글과 빈 상자에는 두지 않는다.
+  const border = (content: string) => (!v.count || !content.trim() ? 0 : content.startsWith('★') ? 3 : 1)
+  return [title, ...v.boxes.map((content, i) => ({ content, textColor: BRIGHT, y: messageY(i), height: MESSAGE_HEIGHT, border: border(content) }))]
 }
 
 const sameSlot = (a: Slot, b: Slot) => a.content === b.content && a.textColor === b.textColor
-const same = (a: Slot[], b: Slot[]) => a.every((slot, i) => sameSlot(slot, b[i]))
+/** 테두리가 달라지면 제자리에서 고칠 수 없다 */
+const reshaped = (a: Slot[], b: Slot[]) => a.some((slot, i) => slot.border !== b[i].border)
+const same = (a: Slot[], b: Slot[]) => !reshaped(a, b) && a.every((slot, i) => sameSlot(slot, b[i]))
 
 const pageOf = (list: Slot[]) => ({
   containerTotalNum: list.length,
-  textObject: list.map(({ content, textColor, y, height }, i) => new TextContainerProperty({
-    containerID: i + 1, containerName: `row${i}`, xPosition: ROW_X, yPosition: y, width: SCREEN_WIDTH - ROW_X * 2, height, paddingLength: BOX_PADDING,
+  textObject: list.map(({ content, textColor, y, height, border }, i) => new TextContainerProperty({
+    containerID: i + 1, containerName: `row${i}`, xPosition: ROW_X, yPosition: y, width: SCREEN_WIDTH - ROW_X * 2, height,
+    // 테두리가 두꺼우면 여백을 줄여 두 줄이 그대로 들어가게 한다.
+    paddingLength: border ? 7 - border : BOX_PADDING, borderWidth: border, borderColor: 8, borderRadius: border ? 8 : 0,
     content, textColor, isEventCapture: i ? 0 : 1,
   })),
 })
@@ -49,7 +56,7 @@ export async function createGlasses(bridge: EvenAppBridge, first: GlassesView) {
     try {
       while (shown !== wanted) {
         const next = wanted
-        if (!shown) {
+        if (!shown || reshaped(shown, next)) {
           if (!(await bridge.rebuildPageContainer(new RebuildPageContainer(pageOf(next))))) break
         } else {
           // 눌러서 바뀐 것이 먼저 보이게 밝은 글부터 보낸다.

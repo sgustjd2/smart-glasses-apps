@@ -5,7 +5,7 @@ import { actionOf, createInputFilter } from './input.ts'
 import { createPhone } from './phone.ts'
 import { add, dayOf, lacking, parseState, plan, type State } from './study.ts'
 import { inTurn } from './turn.ts'
-import { glassesView } from './view.ts'
+import { decorOf, glassesView } from './view.ts'
 
 const STORAGE_KEY = 'dailyWords.v1'
 /** 만드는 중이면 자주, 아니면 가끔 받아 본다 */
@@ -24,7 +24,7 @@ async function start() {
   let glasses: Awaited<ReturnType<typeof createGlasses>> | undefined
 
   function render() {
-    const v = glassesView(state, making, trouble)
+    const v = { ...glassesView(state, making, trouble), ...decorOf(state) }
     glasses?.show(v)
     phone.render(state, v, trouble)
   }
@@ -83,7 +83,7 @@ async function start() {
   void poll()
 
   try {
-    glasses = await createGlasses(bridge, glassesView(state, making, trouble))
+    glasses = await createGlasses(bridge, { ...glassesView(state, making, trouble), ...decorOf(state) })
     render()
   } catch (error) {
     console.error('안경 화면을 만들지 못함', error)

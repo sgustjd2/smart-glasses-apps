@@ -5,15 +5,37 @@ import {
 } from '@evenrealities/even_hub_sdk'
 import { getTextWidth } from '@evenrealities/pretext'
 import { BOX_PADDING, boxHeight, BODY_LINES, BRIGHT, DIM, ROW_PITCH, LINE_WIDTH, ROW_X, SCREEN_HEIGHT, SCREEN_WIDTH } from './device.ts'
-import type { GlassesView } from './view.ts'
+import type { Card, GlassesView } from './view.ts'
 
-type Slot = { content: string; textColor: number; y: number; height: number }
+type Slot = { content: string; textColor: number; y: number; height: number; x?: number; width?: number; border?: number }
 const RETRY_MS = 1000
 /** 아래에서부터 쌓는다 */
 const rowY = (row: number) => SCREEN_HEIGHT - boxHeight(1) - 27 - (BODY_LINES - row) * ROW_PITCH
 
+const fitIn = (text: string, width: number) => {
+  if (getTextWidth(text) <= width) return text
+  const chars = [...text]
+  while (chars.length && getTextWidth(`${chars.join('')}…`) > width) chars.pop()
+  return `${chars.join('')}…`
+}
+
+/** 답 화면: 왼쪽 위 배지, 그 옆에 질문(알릴 것이 있으면 그것), 가운데 답, 아래 장 막대. 첫 상자는 답이다 */
+function cardSlots(v: GlassesView, { badge, title, bar }: Card): Slot[] {
+  const name = fitIn(badge, 180)
+  const badgeWidth = Math.ceil(getTextWidth(name)) + 24
+  const x = ROW_X + badgeWidth + 8
+  const width = SCREEN_WIDTH - ROW_X - x
+  return [
+    { content: v.body || ' ', textColor: BRIGHT, y: 68, height: boxHeight(BODY_LINES + 1) },
+    { content: name, textColor: BRIGHT, y: 8, height: boxHeight(1) + 6, width: badgeWidth, border: 1 },
+    { content: v.hint.trim() ? fitIn(v.hint, width - 16) : fitIn(title, width - 16), textColor: v.hintBright ? BRIGHT : DIM, y: 11, height: boxHeight(1), x, width },
+    { content: bar, textColor: DIM, y: 226, height: boxHeight(1) },
+  ]
+}
+
 /** 첫 상자는 제목이고, 알릴 것(hint)이 있으면 제목 대신 띄운다. 그 아래는 본문 한 줄씩이다 */
 export function slots(v: GlassesView): Slot[] {
+  if (v.card) return cardSlots(v, v.card)
   const title = { content: v.hint.trim() ? v.hint : v.status || ' ', textColor: v.hintBright ? BRIGHT : DIM, y: rowY(0), height: boxHeight(1) }
   const lines = v.body.split('\n')
   // 긴 글은 나누지 않고 한 상자에서 여러 줄로 넘긴다. 한 줄에 안 들어가는 오류 문구도 잘리지 않게 여기로 온다.
@@ -22,12 +44,15 @@ export function slots(v: GlassesView): Slot[] {
 }
 
 const same = (a: Slot, b: Slot) => a.content === b.content && a.textColor === b.textColor
-const unchanged = (a: Slot[], b: Slot[]) => a.length === b.length && a.every((slot, i) => same(slot, b[i]))
+/** 상자의 자리나 테두리가 달라지면 페이지를 다시 만든다 */
+const shapeOf = (list: Slot[]) => JSON.stringify(list.map((s) => [s.x, s.y, s.width, s.height, s.border]))
+const unchanged = (a: Slot[], b: Slot[]) => shapeOf(a) === shapeOf(b) && a.every((slot, i) => same(slot, b[i]))
 
 const pageOf = (list: Slot[]) => ({
   containerTotalNum: list.length,
-  textObject: list.map(({ content, textColor, y, height }, i) => new TextContainerProperty({
-    containerID: i + 1, containerName: `row${i}`, xPosition: ROW_X, yPosition: y, width: SCREEN_WIDTH - ROW_X * 2, height, paddingLength: BOX_PADDING,
+  textObject: list.map(({ content, textColor, y, height, x = ROW_X, width = SCREEN_WIDTH - ROW_X * 2, border = 0 }, i) => new TextContainerProperty({
+    containerID: i + 1, containerName: `row${i}`, xPosition: x, yPosition: y, width, height,
+    paddingLength: border ? 6 : BOX_PADDING, borderWidth: border, borderColor: 8, borderRadius: border ? 8 : 0,
     content, textColor, isEventCapture: i ? 0 : 1,
   })),
 })
@@ -48,7 +73,7 @@ export async function createGlasses(bridge: EvenAppBridge, view: GlassesView) {
     try {
       while (shown !== wanted) {
         const next = wanted
-        if (!shown || shown.length !== next.length) {
+        if (!shown || shapeOf(shown) !== shapeOf(next)) {
           if (!(await bridge.rebuildPageContainer(new RebuildPageContainer(pageOf(next))))) break
         } else {
           let ok = true

@@ -7,9 +7,10 @@ import { bigBoxes, createBigs } from './big.ts'
 import { BIG_HEIGHT, BIG_LINES, BOX_PADDING, boxHeight, BODY_LINES, BRIGHT, DIM, ROW_PITCH, ROW_X, SCREEN_HEIGHT, SCREEN_WIDTH } from './device.ts'
 import type { GlassesView } from './view.ts'
 
-type Slot = { content: string; textColor: number; y: number }
+type Slot = { content: string; textColor: number; y: number; framed?: boolean }
 const RETRY_MS = 1000
 const FLASH_MS = 1500
+const BAR_Y = 36
 /** 맨 아래 줄의 위치 */
 const LAST_Y = SCREEN_HEIGHT - boxHeight(1) - 27
 /** 큰 글자는 아래 줄들 위에 둔다. 아래 줄이 없으면 둘째 줄 자리에 둔다 */
@@ -24,12 +25,14 @@ export function slots(v: GlassesView): Slot[] {
   const lines = v.body.split('\n')
   // 큰 글자 아래의 줄은 밝게 볼 줄이 따로 없으면 어둡다.
   const colorOf = (i: number) => (v.focus === undefined ? (v.big ? DIM : BRIGHT) : v.focus === i ? BRIGHT : DIM)
-  return [title, ...Array.from({ length: count }, (_, i) => ({ content: lines[i] || ' ', textColor: colorOf(i), y: firstY + i * ROW_PITCH }))]
+  // 뜻(첫 줄)은 테두리 카드에 담는다. 진행 막대는 맨 뒤 상자다.
+  const rows = Array.from({ length: count }, (_, i) => ({ content: lines[i] || ' ', textColor: colorOf(i), y: firstY + i * ROW_PITCH, framed: !!v.frame && i === 0 }))
+  return [title, ...rows, { content: v.bar || ' ', textColor: DIM, y: BAR_Y }]
 }
 
 const itemsOf = (v: GlassesView) => v.big?.items ?? []
 /** 이 값이 바뀌면 페이지를 다시 만든다. 다른 것의 큰 글자가 새 글 옆에 남지 않게 한다 */
-const pageKey = (v: GlassesView) => (v.big ? `${v.big.of}|${v.big.items.length}` : '')
+const pageKey = (v: GlassesView) => `${v.big ? `${v.big.of}|${v.big.items.length}` : ''}|${v.frame ? 'card' : ''}`
 const sameSlot = (a: Slot, b: Slot) => a.content === b.content && a.textColor === b.textColor
 const same = (a: GlassesView, b: GlassesView) =>
   pageKey(a) === pageKey(b) && JSON.stringify([slots(a), a.big]) === JSON.stringify([slots(b), b.big])
@@ -40,9 +43,10 @@ function pageOf(v: GlassesView) {
   return {
     containerTotalNum: list.length + images,
     ...(images ? { imageObject: bigBoxes(images, BIG_Y, BIG_HEIGHT) } : null),
-    textObject: list.map(({ content, textColor, y }, i) => new TextContainerProperty({
-      containerID: i + 1, containerName: `row${i}`, xPosition: ROW_X, yPosition: y, width: SCREEN_WIDTH - ROW_X * 2, height: boxHeight(1),
-      paddingLength: BOX_PADDING, content, textColor, isEventCapture: i ? 0 : 1,
+    textObject: list.map(({ content, textColor, y, framed }, i) => new TextContainerProperty({
+      containerID: i + 1, containerName: `row${i}`, xPosition: ROW_X, width: SCREEN_WIDTH - ROW_X * 2,
+      ...(framed ? { yPosition: y - 3, height: boxHeight(1) + 6, paddingLength: 6, borderWidth: 1, borderColor: 8, borderRadius: 8 } : { yPosition: y, height: boxHeight(1), paddingLength: BOX_PADDING }),
+      content, textColor, isEventCapture: i ? 0 : 1,
     })),
   }
 }

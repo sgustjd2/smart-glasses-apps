@@ -1,13 +1,15 @@
 // 안경에 띄울 글을 만든다.
+import { getTextWidth } from '@evenrealities/pretext'
 import { LEAD_MS } from './device.ts'
 import { dayText, type Plan } from './plan.ts'
 import type { Look } from './flow.ts'
+import type { Layout, Pic } from './scene.ts'
 import { oneLine, pagesOf } from './text.ts'
 import { clockText, spanText } from './time.ts'
 import { focusOf, timesOf } from './trip.ts'
 
 /** hint가 있으면 제목 대신 띄운다. focus는 밝게 보일 줄(없으면 모두), paragraph는 여러 줄로 넘기는 글 */
-export type GlassesView = { status: string; body: string; hint: string; hintBright: boolean; focus?: number; paragraph?: boolean }
+export type GlassesView = { status: string; body: string; hint: string; hintBright: boolean; focus?: number; paragraph?: boolean; layout?: Layout }
 
 /** 남은 시간. 분 단위로만 바꾼다 */
 export function leftText(ms: number): string {
@@ -32,6 +34,38 @@ function dayLabel(plan: Plan, i: number): string {
   return [plan.days.length > 1 || !day.date ? `${day.number}일차` : '', day.date ? dayText(day.date) : ''].filter(Boolean).join(' ')
 }
 
+/** 상자 폭에 맞게 자른다 */
+const fitIn = (text: string, width: number) => {
+  const line = oneLine(text)
+  if (getTextWidth(line) <= width) return line
+  const chars = [...line]
+  while (chars.length && getTextWidth(`${chars.join('')}…`) > width) chars.pop()
+  return `${chars.join('').trimEnd()}…`
+}
+
+/** 시간선 카드: 점과 큰 시작 시각, 오른쪽에 남은 시간, 아래에 일정 상자와 다음 일정 */
+function sceneOf(plan: Plan, index: number, title: string, bright: boolean, when: string, lines: string[], after: string): Layout {
+  const item = plan.items[index]
+  const day = plan.days[item.day]
+  const start: Pic['ops'] = item.span
+    ? [['run', 48, 68, [[clockText(item.span.start), 60], [item.span.end === null ? '' : ` ~${clockText(item.span.end)}`, 26, '#999']], 236]]
+    : [['text', day.date ? dayText(day.date) : `${day.number}일차`, 48, 64, 48, '#fff', 'left', 236]]
+  // 시각은 위에 크게 있으므로 첫 줄에서 뺀다.
+  const first = item.span && lines[0].startsWith(`${spanText(item.span)} `) ? lines[0].slice(spanText(item.span).length + 1) : lines[0]
+  return {
+    key: `item-${index}`,
+    boxes: [
+      { x: 8, y: 140, w: 560, h: 72, text: [first, ...lines.slice(1)].join('\n'), border: 1 },
+      { x: 8, y: 4, w: 560, h: 35, text: title, color: bright ? 4 : 2 },
+      { x: 8, y: 232, w: 560, h: 35, text: fitIn(`○ ${after}`, 548), color: 2 },
+    ],
+    pics: [
+      { x: 8, y: 44, w: 288, h: 92, ops: [['circle', 20, 46, 11], ['line', 20, 64, 20, 90, 3, '#666'], ...start] },
+      { x: 296, y: 44, w: 280, h: 92, ops: when ? [['text', when, 272, 64, 40, '#fff', 'right', 268]] : [] },
+    ],
+  }
+}
+
 export function glassesView(plan: Plan | null, look: Look, now: number): GlassesView {
   if (!plan?.items.length) return { status: '여행 일정', hint: ' ', hintBright: false, body: '폰에서 일정을\n붙여넣으세요' }
   const focus = focusOf(plan, now)
@@ -42,9 +76,11 @@ export function glassesView(plan: Plan | null, look: Look, now: number): Glasses
 
   const status = [dayLabel(plan, index)]
   const soon = times !== null && times.start > now
-  if (soon) status.push(`${leftText(times.start - now)} 뒤`)
-  else if (focus.when === 'after') status.push('끝난 여행')
-  else if (index === focus.index && focus.when === 'during' && times && now < (times.end ?? Infinity)) status.push('지금')
+  /** 그림에 크게 적을 때. 제목에도 같은 말이 있다 */
+  let when = ''
+  if (soon) status.push((when = `${leftText(times.start - now)} 뒤`))
+  else if (focus.when === 'after') status.push((when = '끝난 여행'))
+  else if (index === focus.index && focus.when === 'during' && times && now < (times.end ?? Infinity)) status.push((when = '지금'))
   if (pages.length > 1 && look.page !== null) status.push(`${page + 1}/${pages.length}`)
 
   const view = (body: string, focus?: number): GlassesView =>
@@ -58,5 +94,7 @@ export function glassesView(plan: Plan | null, look: Look, now: number): Glasses
     const other = after.day !== plan.items[index].day ? `${plan.days[after.day].number}일차 ` : ''
     lines.push(oneLine(`다음: ${other}${after.span ? clockText(after.span.start) + ' ' : ''}${after.title}`))
   } else lines.push('마지막 일정')
-  return view(lines.join('\n'), 0)
+  const last = lines.pop()!
+  const result = view([...lines, last].join('\n'), 0)
+  return { ...result, layout: sceneOf(plan, index, oneLine(status.filter((part) => part !== when).join(' · ')), result.hintBright, when, lines, last) }
 }

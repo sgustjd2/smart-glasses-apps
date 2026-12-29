@@ -8,6 +8,7 @@ import { createGlasses } from './glasses.ts'
 import { actionOf, createInputFilter } from './input.ts'
 import { createListener } from './listener.ts'
 import { createPhone } from './phone.ts'
+import { inTurn } from './turn.ts'
 import { glassesView, pagesOf } from './view.ts'
 
 const CART_KEY = 'shoppingList.v1'
@@ -15,7 +16,7 @@ const LOADING_KEY = 'shoppingList.voiceLoading'
 const NO_SOUND = '마이크 소리가 들어오지 않습니다\n폰에서 마이크 설정을 확인해 주세요'
 
 async function start() {
-  const bridge = await waitForEvenAppBridge()
+  const bridge = inTurn(await waitForEvenAppBridge())
   // 읽기에 실패하면 여기서 멈춘다. 빈 상태로 열면 담은 목록을 덮어쓸 수 있다.
   let flow: Flow = { cart: parseCart((await bridge.getLocalStorage(CART_KEY)) ?? ''), phase: HOME, voice: 'none' }
   let writes: Promise<unknown> = Promise.resolve()

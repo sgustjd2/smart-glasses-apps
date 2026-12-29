@@ -13,6 +13,9 @@ const EARLY_CHARS = 3 // 줄 끝이 이만큼 남으면 다음 줄로 넘긴다(
 const DEAF_SPEECH_MS = 8000 // 말소리가 이만큼 쌓이도록 글이 안 나오면 인식이 안 되는 것으로 본다
 const SOUND_TIMEOUT_MS = 4000 // 이만큼 소리가 안 오면 마이크가 끊긴 것으로 본다
 
+/** 진행 막대. 안경 글꼴에 있는 선 글자만 쓴다 */
+const barOf = (done: number, total: number) => { const n = Math.round((Math.min(done, total) / total) * 12); return '━'.repeat(n) + '─'.repeat(12 - n) }
+
 export class Prompter {
   readonly lines: Line[]
   running = false
@@ -85,13 +88,14 @@ export class Prompter {
     this.tracker.moveTo(Math.floor(this.at)) // 음성이 돌아오면 여기부터 찾는다
   }
 
-  view(now: number): { status: string; rows: Row[] } {
+  view(now: number): { status: string; rows: Row[]; bar?: string } {
     if (!this.lines.length) return { status: '대본 없음', rows: rowsOf(['폰에서 대본을 넣어 주세요'], 0, 0) }
     const percent = `${Math.round((this.current / this.lines.length) * 100)}%`
     let status = `정지  ${percent}`
     if (this.running && this.finished) status = '● 끝'
     else if (this.running) status = `${this.following(now) ? '● 음성' : '▶ 고정 속도'}  ${percent}`
-    return { status, rows: rowsOf(this.lines.map(l => l.text), this.current, this.top) }
+    const bar = barOf(this.running && this.finished ? this.lines.length : this.current, this.lines.length)
+    return { status, bar, rows: rowsOf(this.lines.map(l => l.text), this.current, this.top) }
   }
 
   private get finished() {

@@ -57,7 +57,9 @@ test('곧 받을 것이 앞에 나오고 안경 글을 만든다', () => {
   const list = inOrder([read('[쿠팡] 배송 완료')!, read('[로젠택배] 발송했습니다')!, read(START)!])
   assert.deepEqual(list.map((p) => p.carrier), ['kr.cjlogistics', 'kr.logen', 'kr.coupangls'])
   const board = { at: NOW, parcels: list }
-  assert.deepEqual(glassesView(board, list, null, '', NOW), { status: '1/3 · 14:30 소식', body: '겨울 운동화 · CJ대한통운\n오늘 배달 중', hint: ' ', hintBright: false, focus: 1 })
+  const { layout, ...words } = glassesView(board, list, null, '', NOW)
+  assert.ok(layout?.pics)
+  assert.deepEqual(words, { status: '1/3 · 14:30 소식', body: '겨울 운동화 · CJ대한통운\n오늘 배달 중', hint: ' ', hintBright: false, focus: 1 })
   assert.match(glassesView(board, list, null, '', NOW + 24 * HOUR).body, /\n배달 중$/)
   assert.match(glassesView(board, list, null, '', NOW + 24 * HOUR).status, /12\/25 14:30 소식/)
   assert.equal(glassesView(board, list, null, '', NOW + HOUR).hintBright, true)

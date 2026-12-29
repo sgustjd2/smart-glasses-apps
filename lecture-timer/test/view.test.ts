@@ -4,6 +4,8 @@ import { type AppState, emptyState, nextSection, togglePlay } from '../src/timer
 import { glassesView, paceText, totalText } from '../src/view.ts'
 
 const MIN = 60_000
+/** 안경 배치는 빼고 글만 견준다 */
+const words = ({ layout: _, ...rest }: ReturnType<typeof glassesView>) => rest
 const at = (minutes: number) => 1_800_000_000_000 + minutes * MIN
 const plan = (...names: string[]): AppState => ({
   ...emptyState(), sections: names.map((name) => ({ name, minutes: 10 })),
@@ -34,8 +36,8 @@ test('상태마다 화면에 글이 있다', () => {
   const idle = plan('도입', '실습')
   assert.deepEqual(glassesView(idle, at(0)), { title: '1/2 도입', main: '누르면 시작', sub: '모두 20분', subBright: false })
   const run = togglePlay(idle, at(0))
-  assert.deepEqual(glassesView(run, at(3)), { title: '1/2 도입', main: '17분 남음', sub: '제시간', subBright: false, big: { value: '17분 남음', notes: [] } })
-  assert.deepEqual(glassesView(nextSection(run, at(14)), at(14)), {
+  assert.deepEqual(words(glassesView(run, at(3))), { title: '1/2 도입', main: '17분 남음', sub: '제시간', subBright: false, big: { value: '17분 남음', notes: [] } })
+  assert.deepEqual(words(glassesView(nextSection(run, at(14)), at(14))), {
     title: '2/2 실습', main: '6분 남음', sub: '4분 늦음', subBright: true, big: { value: '6분 남음', notes: [] },
   })
   assert.equal(glassesView(togglePlay(run, at(3)), at(9)).main, '일시정지 · 17분 남음')

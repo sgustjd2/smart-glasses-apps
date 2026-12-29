@@ -9,8 +9,7 @@ export const LINE_HEIGHT = 27
 export const LINE_WIDTH = 544
 /** 제목 아래의 줄 수. 버스 하나에 한 줄을 쓴다 */
 export const BODY_LINES = 3
-/** 큰 글자의 높이와, 그 아래에 글로 보여 주는 줄 수 */
-export const BIG_HEIGHT = 104
+/** 큰 그림 아래에 글로 보여 주는 줄 수 */
 export const BIG_LINES = 2
 /** 줄마다 상자를 따로 둔다. 상자의 왼쪽 여백과 줄 간격(px) */
 export const ROW_X = 8

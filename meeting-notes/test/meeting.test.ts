@@ -38,7 +38,9 @@ test('안건을 옮기면 쓴 시간을 안건마다 센다', () => {
 })
 test('안경 글: 녹음이 안 되면 숨기지 않는다', () => {
   const r = startRun('가 10분\n나', T)
-  assert.deepEqual(runView(r, true, T + 3 * MIN), { status: '1/2 · 녹음 중 · 3분째', body: '가\n7분 남음\n다음: 나', hint: ' ', hintBright: false, focus: 0, paragraph: undefined })
+  const { layout, ...words } = runView(r, true, T + 3 * MIN)
+  assert.equal(layout?.boxes[2].text, '가')
+  assert.deepEqual(words, { status: '1/2 · 녹음 중 · 3분째', body: '가\n7분 남음\n다음: 나', hint: ' ', hintBright: false, focus: 0, paragraph: undefined })
   assert.deepEqual([runView(r, false, T + 3 * MIN).status, runView(r, false, T + 3 * MIN).hintBright], ['1/2 · 녹음 안 됨 · 3분째', true])
   assert.match(runView(r, true, T + 12 * MIN).body, /2분 지났습니다/)
   assert.equal(runView(startRun('', T), true, T).body, '회의')

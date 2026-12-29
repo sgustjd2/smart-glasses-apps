@@ -1,4 +1,6 @@
 // 네 곳에서 받은 것을 안경에 띄울 글로 만든다.
+import { getTextWidth } from '@evenrealities/pretext'
+import type { Box, Layout, Pic } from './scene.ts'
 import { type CalendarEvent, nextOf, upcoming } from '../../next-event/src/events.ts'
 import type { Job } from '../../ai-board/src/jobs.ts'
 import type { Forecast } from '../../rain-alert/src/forecast.ts'
@@ -9,7 +11,7 @@ import { oneLine } from './text.ts'
 /** off 쓰지 않는 것이라 줄을 뺀다. error 확인하지 못한 까닭이고, value가 있으면 이전 값이다 */
 export type Part<T> = { value?: T; at?: number; off?: boolean; error?: string }
 export type Brief = { weather: Part<Forecast>; events: Part<CalendarEvent[]>; tasks: Part<Task[]>; jobs: Part<Job[]> }
-export type GlassesView = { status: string; body: string; hint: string; hintBright: boolean; focus?: number; paragraph?: boolean; labels?: string[] }
+export type GlassesView = { status: string; body: string; hint: string; hintBright: boolean; focus?: number; paragraph?: boolean; labels?: string[]; layout?: Layout }
 
 export const emptyBrief = (): Brief => ({ weather: {}, events: {}, tasks: {}, jobs: {} })
 
@@ -35,12 +37,16 @@ function weatherText({ value, at, error }: Part<Forecast>, now: number): string 
   return [`${Math.round(value.temp)}도`, rain, now - (at ?? now) >= OLD_MS ? '이전 예보' : ''].filter(Boolean).join(' · ')
 }
 
+function pickEvent(events: CalendarEvent[], now: number): CalendarEvent | undefined {
+  const list = upcoming(events, now)
+  // 다음 주의 일정이 오늘의 종일 일정이나 지금 하는 회의를 가리지 않게 오늘 것부터 고른다.
+  return nextOf(list.filter((x) => x.start < startOfDay(now) + 86_400_000), now) ?? nextOf(list, now)
+}
+
 export function eventLine({ value, off, error }: Part<CalendarEvent[]>, now: number): string {
   if (off) return ''
   if (!value) return error ? '일정 확인 못 함' : '일정 확인 중'
-  const list = upcoming(value, now)
-  // 다음 주의 일정이 오늘의 종일 일정이나 지금 하는 회의를 가리지 않게 오늘 것부터 고른다.
-  const e = nextOf(list.filter((x) => x.start < startOfDay(now) + 86_400_000), now) ?? nextOf(list, now)
+  const e = pickEvent(value, now)
   if (!e) return '다가오는 일정 없음'
   const day = dayOf(e.start, now)
   if (e.allDay) return `${day || '오늘'} 종일 · ${e.title}`
@@ -66,6 +72,51 @@ export function jobLine({ value, off, error }: Part<Job[]>): string {
   return busy ? `AI 작업 중 ${busy}` : 'AI 답 기다리는 작업 없음'
 }
 
+/** 상자 폭에 맞게 자른다 */
+const fitIn = (text: string, width: number) => {
+  const line = oneLine(text)
+  if (getTextWidth(line) <= width) return line
+  const chars = [...line.replace(/…$/, '')]
+  while (chars.length && getTextWidth(`${chars.join('')}…`) > width) chars.pop()
+  return `${chars.join('')}…`
+}
+
+/** 시작 시각(지금·종일)을 크게. 남은 시간이나 날짜, 제목은 옆의 글에 둔다 */
+function timePic(e: CalendarEvent, now: number): Pic {
+  const big = e.allDay ? '종일' : e.start <= now ? '지금' : clock(e.start)
+  return { x: 8, y: 48, w: 264, h: 96, ops: [['text', big, 4, 78, e.allDay || e.start <= now ? 72 : 88, '#fff', 'left', 260]] }
+}
+
+function whenText(e: CalendarEvent, now: number): string {
+  const day = dayOf(e.start, now)
+  if (e.allDay) return day || '오늘'
+  if (e.start <= now) return `~${clock(e.end)}까지`
+  return day || until(e.start - now)
+}
+
+/** '할 일 3 · 제목'은 두 줄로 나눈다. 한 줄짜리는 이름과 상태로 나눈다 */
+function cardText(line: string, label: string): string {
+  if (line === '맥에서 미리 알림 접근을 허용해 주세요') return '맥에서 미리 알림\n접근을 허용해 주세요'
+  const at = line.indexOf(' · ')
+  if (at >= 0) return `${fitIn(line.slice(0, at), 260)}\n${fitIn(line.slice(at + 3), 260)}`
+  const rest = line.replace(`오늘 ${label} `, '오늘 ').replace(`${label} `, '')
+  return `${label}\n${fitIn(rest, 260)}`
+}
+
+/** 위에 큰 다음 일정, 아래에 할 일과 AI 테두리 상자 */
+function sceneOf(brief: Brief, e: CalendarEvent, title: string, bright: boolean, now: number): Layout {
+  const cards = [['할 일', taskLine(brief.tasks, now)], ['AI', jobLine(brief.jobs)]].filter(([, line]) => line)
+  return {
+    key: `brief|${e.id}|${e.start}`,
+    boxes: [
+      { x: 8, y: 4, w: 560, h: 35, text: fitIn(title, 548), color: bright ? 4 : 2 },
+      { x: 280, y: 64, w: 292, h: 62, text: `${fitIn(whenText(e, now), 280)}\n${fitIn(e.title, 280)}` },
+      ...cards.map(([label, line], i): Box => ({ x: 8 + i * 284, y: 168, w: cards.length > 1 ? 276 : 560, h: 72, text: cardText(line, label), border: 1 })),
+    ],
+    pics: [timePic(e, now)],
+  }
+}
+
 export function glassesView(brief: Brief, now: number, paused: boolean): GlassesView {
   const date = new Date(now)
   const rows = [['일정', eventLine(brief.events, now)], ['할 일', taskLine(brief.tasks, now)], ['AI', jobLine(brief.jobs)]].filter(([, line]) => line)
@@ -81,5 +132,7 @@ export function glassesView(brief: Brief, now: number, paused: boolean): Glasses
     : paused ? `멈춤 · ${when} · 누르면 새로`
       : stale ? `일부는 이전 내용 · ${when}`
         : ' '
-  return { status: oneLine(status), body: lines.map(oneLine).join('\n') || "'다음 일정' 앱에 캘린더를 연결하면\n일정이 나옵니다", labels: rows.map(([label]) => label), focus: rows.length ? 0 : undefined, hint: oneLine(hint) || ' ', hintBright: offline || stale }
+  const next = !brief.events.off && brief.events.value ? pickEvent(brief.events.value, now) : undefined
+  const layout = next && sceneOf(brief, next, hint.trim() || status, offline || !!stale, now)
+  return { layout, status: oneLine(status), body: lines.map(oneLine).join('\n') || "'다음 일정' 앱에 캘린더를 연결하면\n일정이 나옵니다", labels: rows.map(([label]) => label), focus: rows.length ? 0 : undefined, hint: oneLine(hint) || ' ', hintBright: offline || stale }
 }

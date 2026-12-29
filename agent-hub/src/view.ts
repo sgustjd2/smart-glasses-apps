@@ -3,10 +3,15 @@ import { oneLine, pagesOf } from './text.ts'
 import type { Board, Job } from './types.ts'
 
 /** hint가 있으면 제목 대신 띄운다. focus는 밝게 보일 줄(없으면 모두), paragraph는 여러 줄로 넘기는 글 */
-export type GlassesView = { status: string; body: string; hint: string; hintBright: boolean; focus?: number; paragraph?: boolean }
+export type GlassesView = { status: string; body: string; hint: string; hintBright: boolean; focus?: number; paragraph?: boolean; card?: Card }
+/** 작업을 볼 때의 머리와 발. badge 누가 맡았는지, title 질문, bar 장 위치(한 장이면 비움) */
+export type Card = { badge: string; title: string; bar: string }
 /** id 보고 있는 작업. 비면 가장 새 것을 따라간다 */
 export type Place = { id: string; page: number }
 export const LATEST: Place = { id: '', page: 0 }
+
+/** 진행 막대. 안경 글꼴에 있는 선 글자만 쓴다 */
+const barOf = (done: number, total: number) => { const n = Math.round((Math.min(done, total) / total) * 16); return '━'.repeat(n) + '─'.repeat(16 - n) }
 
 export const jobAt = (board: Board | null, place: Place): Job | undefined => board?.jobs.find((j) => j.id === place.id) ?? board?.jobs[0]
 const bodyOf = (job: Job) => pagesOf(job.state === 'running' ? `${job.question}\n답을 기다리는 중입니다` : job.answer)
@@ -42,5 +47,10 @@ export function glassesView(board: Board | null, place: Place, offline: boolean)
     hint: offline ? [position, '내 컴퓨터에 연결되지 않습니다'].filter(Boolean).join(' · ') : ' ',
     hintBright: offline,
     paragraph: true,
+    card: {
+      badge: oneLine(job.state === 'running' ? `${job.from} · 기다림` : job.from),
+      title: job.state === 'running' ? ' ' : oneLine(job.question),
+      bar: position ? `${barOf(page + 1, pages.length)}  ${position}` : ' ',
+    },
   }
 }

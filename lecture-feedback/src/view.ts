@@ -4,6 +4,7 @@ import type { LinkState } from '../shared/link.ts'
 import type { Counts, HostQuestion } from '../shared/protocol.ts'
 import { LINE_WIDTH, QUESTION_LINES } from './device.ts'
 import { type Nav, openQuestions } from './nav.ts'
+import type { Layout, Pic } from './scene.ts'
 
 export type Board = {
   /** 방이 없으면 null */
@@ -14,7 +15,8 @@ export type Board = {
 }
 
 /** main은 항상 밝다. question 배치에서는 sub가 위, main이 그 아래 네 줄까지다 */
-export type GlassesView = { layout: 'home' | 'question'; main: string; sub: string; subBright: boolean }
+/** layout은 글 화면의 배치, scene은 그림을 쓰는 배치다 */
+export type GlassesView = { layout: 'home' | 'question'; main: string; sub: string; subBright: boolean; scene?: Layout }
 
 const EMOJI = /[\p{Extended_Pictographic}\p{Regional_Indicator}]/gu
 /** 이모지에 붙는 조각. 앞뒤 글자를 띄우지 않고 뺀다 */
@@ -50,13 +52,38 @@ export function summaryText(b: Board): string {
   return `어려워요 ${b.counts?.hard ?? 0} · 질문 ${openQuestions(b.questions).length}`
 }
 
+/** 두 반응의 수와 막대. 많은 쪽을 꽉 찬 막대로 본다 */
+function countsPic(hard: number, ok: number): Pic {
+  const most = Math.max(hard, ok, 1)
+  const row = (name: string, n: number, y: number, color: string): Pic['ops'] => [
+    ['text', name, 4, y + 24, 22, '#999'],
+    ['run', 4, y + 66, [[`${n}`, 44, color]], 92],
+    ['rect', 104, y + 30, 180, 34, '#666'],
+    ...(n ? ([['rect', 104, y + 30, Math.max(12, Math.round((180 * n) / most)), 34, color, true]] as Pic['ops']) : []),
+  ]
+  return { x: 8, y: 66, w: 288, h: 144, ops: [...row('어려워요', hard, 0, '#fff'), ...row('이해했어요', ok, 74, '#999')] }
+}
+
+/** 왼쪽에 반응 막대, 오른쪽 테두리 상자에 남은 질문 수 */
+function sceneOf(hard: number, ok: number, questions: number, lost: boolean): Layout {
+  return {
+    key: 'counts',
+    boxes: [
+      { x: 336, y: 102, w: 232, h: 72, text: `남은 질문\n${questions}개`, border: 2 },
+      { x: 8, y: 236, w: 560, h: 35, text: lost ? '연결 끊김 · 마지막 값입니다' : ' ', color: 4 },
+    ],
+    pics: [countsPic(hard, ok)],
+  }
+}
+
 export function glassesView(b: Board, nav: Nav): GlassesView {
   if (!b.code) return home('강의방이 없습니다', '폰에서 강의방을 여세요')
   if (b.link === 'ended') return home('강의방이 닫혔습니다', '폰에서 새로 열 수 있습니다')
   if (!b.counts) return home('연결하는 중입니다', `강의방 ${b.code}`)
   const lost = b.link !== 'online'
   if (nav.at === 'home') {
-    return home(summaryText(b), lost ? '연결 끊김 · 마지막 값입니다' : `이해했어요 ${b.counts.ok}`, lost)
+    const text = home(summaryText(b), lost ? '연결 끊김 · 마지막 값입니다' : `이해했어요 ${b.counts.ok}`, lost)
+    return { ...text, scene: sceneOf(b.counts.hard, b.counts.ok, openQuestions(b.questions).length, lost) }
   }
   const list = openQuestions(b.questions)
   const index = list.findIndex((q) => q.id === nav.id)

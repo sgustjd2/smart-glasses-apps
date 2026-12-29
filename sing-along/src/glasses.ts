@@ -6,14 +6,16 @@ import {
 import { BOX_PADDING, boxHeight, BODY_LINES, BRIGHT, DIM, NEXT_LINES, ROW_X, SCREEN_WIDTH } from './device.ts'
 import type { GlassesView } from './view.ts'
 
-type Key = 'status' | 'body' | 'next'
+type Key = 'status' | 'body' | 'next' | 'bar'
 type Box = { containerID: number; containerName: string; key: Key; y: number; lines: number }
 const RETRY_MS = 1000
-/** 상태, 지금 부를 소절, 이어질 소절. 사이를 띄운다 */
-const boxes: Box[] = ([['status', 79, 1], ['body', 125, BODY_LINES], ['next', 199, NEXT_LINES]] as const)
+/** 테두리 상자가 더 차지하는 높이 */
+const FRAME = 6
+/** 상태, 지금 부를 소절, 이어질 소절, 맨 위의 진행 막대. 사이를 띄운다 */
+const boxes: Box[] = ([['status', 79, 1], ['body', 122, BODY_LINES], ['next', 199, NEXT_LINES], ['bar', 36, 1]] as const)
   .map(([key, y, lines], i) => ({ containerID: i + 1, containerName: key, key, y, lines }))
 /** 알릴 것(hint)이 있으면 상태 대신 띄운다 */
-const textOf = (key: Key, v: GlassesView) => (key === 'status' && v.hint.trim() ? v.hint : v[key])
+const textOf = (key: Key, v: GlassesView) => (key === 'status' && v.hint.trim() ? v.hint : v[key] || ' ')
 
 const colorOf = (key: Box['key']) => (key === 'body' ? BRIGHT : DIM)
 
@@ -21,13 +23,15 @@ function pageOf(v: GlassesView) {
   return {
     containerTotalNum: boxes.length,
     textObject: boxes.map(({ containerID, containerName, key, y, lines }) => new TextContainerProperty({
-      containerID, containerName, xPosition: ROW_X, yPosition: y, width: SCREEN_WIDTH - ROW_X * 2, height: boxHeight(lines), paddingLength: BOX_PADDING,
+      containerID, containerName, xPosition: ROW_X, yPosition: y, width: SCREEN_WIDTH - ROW_X * 2,
+      // 지금 부를 소절만 테두리로 감싼다.
+      ...(key === 'body' && v.frame ? { height: boxHeight(lines) + FRAME, paddingLength: 6, borderWidth: 1, borderColor: 8, borderRadius: 8 } : { height: boxHeight(lines), paddingLength: BOX_PADDING }),
       content: textOf(key, v), textColor: colorOf(key), isEventCapture: key === 'body' ? 1 : 0,
     })),
   }
 }
 
-const same = (a: GlassesView, b: GlassesView) => boxes.every(({ key }) => textOf(key, a) === textOf(key, b))
+const same = (a: GlassesView, b: GlassesView) => a.frame === b.frame && boxes.every(({ key }) => textOf(key, a) === textOf(key, b))
 
 export async function createGlasses(bridge: EvenAppBridge, first: GlassesView) {
   let shown: GlassesView | null = first
@@ -48,7 +52,8 @@ export async function createGlasses(bridge: EvenAppBridge, first: GlassesView) {
     try {
       while (shown !== wanted) {
         const v = wanted
-        if (!shown) {
+        // 테두리가 생기거나 없어지면 페이지를 다시 만든다.
+        if (!shown || shown.frame !== v.frame) {
           if (!(await bridge.rebuildPageContainer(new RebuildPageContainer(pageOf(v))))) break
         } else {
           // 눌러서 바뀐 것이 먼저 보이게 밝은 글부터 보낸다.

@@ -3,7 +3,7 @@ import { createLink } from '../shared/link.ts'
 import type { Deck, State } from '../shared/protocol.ts'
 import { createGlasses } from './glasses.ts'
 import { type Action, actionOf, createInputFilter } from './input.ts'
-import { type Board, glassesView, timeText, turnNote } from './view.ts'
+import { type Board, glassesView, slideBar, timeText, turnNote } from './view.ts'
 
 const $ = (id: string) => document.getElementById(id)!
 const setText = (id: string, text: string) => { if ($(id).textContent !== text) $(id).textContent = text }
@@ -22,7 +22,7 @@ async function start() {
 
   function render() {
     const b = board()
-    glasses?.show(glassesView(b, page))
+    glasses?.show({ ...glassesView(b, page), bar: slideBar(b) })
     setText('status', b.link === 'online' ? (b.deck ? '노트북에 연결됨' : '노트북에 연결됨. 노트북에서 PDF를 열거나 슬라이드 쇼를 시작하세요.')
       : '노트북에 연결하는 중입니다. 계속 안 되면 노트북의 강사 화면에서 QR을 다시 찍으세요.')
     $('deck').hidden = !b.deck
@@ -82,7 +82,7 @@ async function start() {
   render()
 
   try {
-    glasses = await createGlasses(bridge, glassesView(board(), page))
+    glasses = await createGlasses(bridge, { ...glassesView(board(), page), bar: slideBar(board()) })
     render()
   } catch (error) {
     console.error('안경 화면을 만들지 못함', error)

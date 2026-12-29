@@ -7,7 +7,7 @@ import { hiragana, LANGS, type Word } from './words.ts'
 
 /** 위에서부터 남은 수, 본문. hint가 있으면 제목 대신 띄우고, hintBright면 밝게 한다. focus는 밝게 보일 줄.
  *  big은 크게 보여 줄 때의 글이고, 큰 글자를 못 쓰면 위의 글을 그대로 쓴다. of가 바뀌면 화면을 다시 만든다 */
-export type GlassesView = { status: string; body: string; hint: string; hintBright: boolean; focus?: number; big?: { of: string; items: Big[]; body: string; hint?: string; focus?: number } }
+export type GlassesView = { bar?: string; frame?: boolean; status: string; body: string; hint: string; hintBright: boolean; focus?: number; big?: { of: string; items: Big[]; body: string; hint?: string; focus?: number } }
 
 const JAPANESE = '"Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif'
 
@@ -31,6 +31,15 @@ export function soundOf({ word, reading }: Word): string {
   const sounds = reading ? pieces(word, reading).map((p) => NOT_PARTICLE[p] ?? kanaToHangul(p)) : []
   const hangul = sounds.every((x) => x !== null) ? sounds.join('') : ''
   return [reading === word ? '' : reading, hangul].filter(Boolean).join(' · ')
+}
+
+/** 진행 막대. 안경 글꼴에 있는 선 글자만 쓴다 */
+const barOf = (done: number, total: number) => { const n = Math.round((Math.min(done, total) / total) * 12); return '━'.repeat(n) + '─'.repeat(12 - n) }
+/** 오늘 외운 만큼의 막대와, 뜻을 볼 때의 테두리. 볼 단어가 없으면 비운다 */
+export function decorOf(s: State): Pick<GlassesView, 'bar' | 'frame'> {
+  if (!current(s)) return {}
+  const total = s.done + s.queue.length
+  return { bar: `${barOf(s.done, total)}  외움 ${s.done}/${total}`, frame: s.open }
 }
 
 /** trouble 서버에서 단어를 받지 못한 까닭 */

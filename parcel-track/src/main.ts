@@ -3,6 +3,7 @@ import { createGlasses } from './glasses.ts'
 import { actionOf, createInputFilter } from './input.ts'
 import { inOrder, type Parcel } from './parcels.ts'
 import { createPhone } from './phone.ts'
+import { inTurn } from './turn.ts'
 import { type Board, glassesView } from './view.ts'
 
 const STORAGE_KEY = 'parcelTrack.v2'
@@ -11,7 +12,8 @@ const TAP_GAP_MS = 3000
 const NO_SERVER = '내 컴퓨터의 서버에 연결되지 않습니다'
 
 async function start() {
-  const bridge = await waitForEvenAppBridge()
+  // 그림을 보내는 동안 저장을 함께 부르지 않는다.
+  const bridge = inTurn(await waitForEvenAppBridge())
   // 서버에 닿지 않을 때 보여 줄 마지막 목록. 원본은 서버에 있으므로 읽지 못해도 된다.
   let board: Board | null = null
   try { board = JSON.parse((await bridge.getLocalStorage(STORAGE_KEY)) || 'null') } catch { /* 새로 받는다 */ }

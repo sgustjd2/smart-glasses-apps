@@ -4,12 +4,13 @@ import { createGlasses } from './glasses.ts'
 import { actionOf, createInputFilter } from './input.ts'
 import { type AppState, currentList, parseState, setDone } from './lists.ts'
 import { createPhone } from './phone.ts'
+import { inTurn } from './turn.ts'
 import { glassesView } from './view.ts'
 
 const STORAGE_KEY = 'checklist.v1'
 
 async function start() {
-  const bridge = await waitForEvenAppBridge()
+  const bridge = inTurn(await waitForEvenAppBridge())
   // 읽기에 실패하면 여기서 멈춘다. 빈 상태로 열면 저장된 목록을 덮어쓸 수 있다.
   let state = parseState((await bridge.getLocalStorage(STORAGE_KEY)) ?? '')
   /** 안경에서 보고 있는 자리. null이면 처음 남은 것 */

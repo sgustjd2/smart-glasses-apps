@@ -6,6 +6,7 @@ import { type Action, actionOf, createInputFilter } from './input.ts'
 import { createStepper, HOME, type Nav, settle } from './nav.ts'
 import { createPhone } from './phone.ts'
 import { SERVER_URL } from './server-url.ts'
+import { inTurn } from './turn.ts'
 import { type Board, glassesView } from './view.ts'
 
 const STORAGE_KEY = 'lectureFeedback.v1'
@@ -21,7 +22,8 @@ function parseSaved(raw: string): OpenedRoom | null {
 }
 
 async function start() {
-  const bridge = await waitForEvenAppBridge()
+  // 그림을 보내는 동안 저장을 함께 부르지 않는다.
+  const bridge = inTurn(await waitForEvenAppBridge())
   let room: OpenedRoom | null = null
   let link: Link | null = null
   let board = noRoom()

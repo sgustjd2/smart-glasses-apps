@@ -2,13 +2,14 @@
 import { getTextWidth } from '@evenrealities/pretext'
 import { BODY_LINES } from './device.ts'
 import { ago, type Job, LABEL } from './jobs.ts'
+import type { Layout, Pic } from './scene.ts'
 import { oneLine } from './text.ts'
 
 /** 고르지 않은 줄을 '> '만큼 들여 글머리를 맞춘다 */
 const INDENT = ' '.repeat(Math.round(getTextWidth('> ') / getTextWidth(' ')))
 
 /** hint가 있으면 제목 대신 띄운다. focus는 밝게 보일 줄(없으면 모두), paragraph는 여러 줄로 넘기는 글 */
-export type GlassesView = { status: string; body: string; hint: string; hintBright: boolean; focus?: number; paragraph?: boolean }
+export type GlassesView = { status: string; body: string; hint: string; hintBright: boolean; focus?: number; paragraph?: boolean; layout?: Layout }
 
 /** id가 없으면 맨 위를 따라간다 */
 export type Board = { jobs: Job[] | null; id: string | null; detail: boolean; error: string; at: number }
@@ -40,6 +41,59 @@ export function move(b: Board, step: number): Board {
 
 export const press = (b: Board): Board => (b.jobs?.length ? { ...b, id: b.jobs[indexOf(b)].id, detail: !b.detail } : b)
 
+/** 상자 폭에 맞게 자른다 */
+const fitIn = (text: string, width: number) => {
+  const line = oneLine(text)
+  if (getTextWidth(line) <= width) return line
+  const chars = [...line]
+  while (chars.length && getTextWidth(`${chars.join('')}…`) > width) chars.pop()
+  return `${chars.join('').trimEnd()}…`
+}
+
+const stateColor = (j: Job) => (j.state === 'idle' ? '#999' : '#fff')
+const statePic = (j: Job, now: number, x: number, w: number): Pic => ({
+  x, y: 48, w, h: 92,
+  ops: [
+    ['text', LABEL[j.state], 8, 50, 46, stateColor(j), 'left', w - 16],
+    ['text', ago(j.since, now) || ' ', 8, 84, 24, '#999', 'left', w - 16],
+  ],
+})
+
+/** 한 번에 보여 주는 목록 */
+const LIST = 4
+/** 왼쪽에 작업 목록, 오른쪽에 고른 작업의 상태와 이름 */
+function listScene(title: string, bright: boolean, jobs: Job[], i: number, now: number): Layout {
+  const job = jobs[i]
+  const first = Math.min(Math.max(0, i - 1), Math.max(0, jobs.length - LIST))
+  const rows = jobs.slice(first, first + LIST).map((j, n) => {
+    const line = fitIn(`> ${LABEL[j.state]} · ${j.name}`, 262)
+    return first + n === i ? line : INDENT + line.slice(2)
+  })
+  return {
+    key: `list|${job.id}|${job.state}`,
+    boxes: [
+      { x: 4, y: 44, w: 280, h: 240, text: rows.join('\n\n'), border: 1 },
+      { x: 8, y: 4, w: 560, h: 35, text: title, color: bright ? 4 : 2 },
+      { x: 290, y: 148, w: 282, h: 72, text: `${fitIn(job.name, 264)}\n${fitIn((job.folder !== job.name && job.folder) || ' ', 264)}`, border: 1 },
+      { x: 290, y: 232, w: 282, h: 35, text: job.state === 'waiting' && job.reason ? fitIn(job.reason, 270) : ' ' },
+    ],
+    pics: [statePic(job, now, 290, 282)],
+  }
+}
+
+/** 자세히: 넓은 상자에 이름, 폴더, 까닭을 더 길게 보여 준다 */
+function detailScene(title: string, bright: boolean, job: Job, now: number): Layout {
+  return {
+    key: `detail|${job.id}|${job.state}`,
+    boxes: [
+      { x: 8, y: 148, w: 560, h: 72, text: `${fitIn(job.name, 540)}\n${fitIn((job.folder !== job.name && job.folder) || ' ', 540)}`, border: 1 },
+      { x: 8, y: 4, w: 560, h: 35, text: title, color: bright ? 4 : 2 },
+      { x: 8, y: 232, w: 560, h: 35, text: job.state === 'waiting' && job.reason ? fitIn(job.reason, 548) : ' ' },
+    ],
+    pics: [statePic(job, now, 8, 288)],
+  }
+}
+
 export function glassesView(b: Board, now: number): GlassesView {
   const view = (status: string, body: string[], hint: string, hintBright = false, focus = 0): GlassesView =>
     ({ status: oneLine(status), body: body.join('\n'), hint: oneLine(hint) || ' ', hintBright, focus })
@@ -58,7 +112,7 @@ export function glassesView(b: Board, now: number): GlassesView {
   const title = `AI 작업 ${i + 1}/${b.jobs.length}${waiting ? ` · 답 필요 ${waiting}` : ''} · ${at} 기준`
   if (b.detail) {
     const state = [job.state === 'waiting' ? job.reason : LABEL[job.state], ago(job.since, now)].filter(Boolean).join(' · ')
-    return view(title, [job.name, job.folder, state].map(oneLine), warning || ' ', !!warning)
+    return { ...view(title, [job.name, job.folder, state].map(oneLine), warning || ' ', !!warning), layout: detailScene(oneLine(warning || title), !!warning, job, now) }
   }
   const first = Math.min(Math.max(0, i - 1), Math.max(0, b.jobs.length - BODY_LINES))
   const lines = b.jobs.slice(first, first + BODY_LINES).map((j) => {
@@ -66,5 +120,5 @@ export function glassesView(b: Board, now: number): GlassesView {
     const line = oneLine(`> ${LABEL[j.state]} · ${j.name}`)
     return j.id === job.id ? line : INDENT + line.slice(2)
   })
-  return view(title, lines, warning || ' ', !!warning, i - first)
+  return { ...view(title, lines, warning || ' ', !!warning, i - first), layout: listScene(oneLine(warning || title), !!warning, b.jobs, i, now) }
 }

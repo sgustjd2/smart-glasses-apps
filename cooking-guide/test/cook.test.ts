@@ -28,7 +28,9 @@ function kitchen(now = 1_000_000) {
 
 test('재료에서 시작해 밀 때마다 한 장씩 가고, 끝에서는 멈춘다', () => {
   const k = kitchen()
-  assert.deepEqual(k.view(), { status: '재료', hintBright: false, body: '양파 1개', hint: ' ' })
+  const { layout, ...words } = k.view()
+  assert.equal(layout?.boxes[0].text, '양파 1개')
+  assert.deepEqual(words, { status: '재료', hintBright: false, body: '양파 1개', hint: ' ' })
   k.do('prev')
   assert.equal(k.do('next').status, '1/3 · 누르면 4분 타이머')
   k.do('next'); k.do('next'); k.do('next')

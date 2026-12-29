@@ -2,10 +2,11 @@
 import { getTextWidth } from '@evenrealities/pretext'
 import { BODY_LINES, FOREIGN_LINES, KOREAN_LINES, LINE_WIDTH, MAIN_LINES } from './device.ts'
 import type { SpeakEnd, State, Talk } from './flow.ts'
+import type { Layout } from './scene.ts'
 import { type Card, LANG_NAME } from './phrases.ts'
 
-/** head는 제목이자 알림 줄. list는 한 줄씩 셋(main이 고른 것), card는 밝은 글(main)과 어두운 글(sub) */
-export type GlassesView = { layout: 'list' | 'card'; head: string; main: string; sub: string }
+/** scene은 목록 화면을 왼쪽 목록과 오른쪽 상세로 나눈 배치. head는 제목이자 알림 줄. list는 한 줄씩 셋(main이 고른 것), card는 밝은 글(main)과 어두운 글(sub) */
+export type GlassesView = { layout: 'list' | 'card'; head: string; main: string; sub: string; scene?: Layout }
 
 /** 읽기가 끝난 뒤 제목 자리에 띄우는 안내. 쪽 번호까지 한 줄에 들어가야 한다. 폰에는 더 자세한 설명이 나온다 */
 const RESULT: Record<SpeakEnd, string> = {
@@ -17,13 +18,13 @@ const RESULT: Record<SpeakEnd, string> = {
 }
 
 /** 줄 단위로 나눈다. 낱말 중간에서 끊지 않고, 띄어쓰기가 없는 일본어는 글자마다 끊는다 */
-export function wrap(text: string): string[] {
+export function wrap(text: string, width = LINE_WIDTH): string[] {
   const lines: string[] = []
   let line = ''
   const units = text.replace(/\s+/g, ' ').trim()
     // 일본어 글자 하나(뒤따르는 부호는 함께) | 다른 글자의 낱말(뒤따르는 끊어 읽기 표시는 함께) | 빈칸
     .match(/[\u3040-\u30ff\u3400-\u9fff][、。！？ー]*|[^\s\u3040-\u30ff\u3400-\u9fff]+(?: \/(?= ))?|\s/g) ?? []
-  const fits = (t: string) => getTextWidth(t) <= LINE_WIDTH
+  const fits = (t: string) => getTextWidth(t) <= width
   for (const unit of units) {
     if (fits(line + unit)) {
       line += unit
@@ -67,11 +68,11 @@ function pageText({ lines, size }: { lines: string[]; size: number }, page: numb
   return lines.slice(from, from + size).join('\n')
 }
 
-function shorten(text: string): string {
+function shorten(text: string, width = LINE_WIDTH): string {
   const one = text.replace(/\s+/g, ' ').trim()
-  if (getTextWidth(one) <= LINE_WIDTH) return one
+  if (getTextWidth(one) <= width) return one
   const chars = [...one]
-  while (chars.length && getTextWidth(chars.join('') + '…') > LINE_WIDTH) chars.pop()
+  while (chars.length && getTextWidth(chars.join('') + '…') > width) chars.pop()
   return chars.join('').trimEnd() + '…'
 }
 
@@ -86,6 +87,31 @@ const listing = (head: string, items: string[], index: number): GlassesView => (
   sub: items.slice(index + 1, index + BODY_LINES).map((item) => INDENT + shorten(`> ${item}`).slice(2)).join('\n') || ' ',
 })
 
+/** 상자 폭에 맞춰 max줄까지. 넘치면 마지막 줄을 …로 줄인다 */
+function clip(text: string, width: number, max: number): string {
+  const lines = wrap(text, width)
+  if (lines.length <= max) return lines.join('\n') || ' '
+  return [...lines.slice(0, max - 1), shorten(lines.slice(max - 1).join(' '), width)].join('\n')
+}
+
+/** 왼쪽에 목록, 오른쪽 테두리 상자에 고른 것, 그 아래에 자세한 글 */
+function split(head: string, items: string[], index: number, card: string, detail: string): Layout {
+  const first = Math.max(0, Math.min(index - 2, items.length - 6))
+  const list = items.slice(first, first + 6).map((item, i) => {
+    const line = shorten(`> ${item}`, 212)
+    return first + i === index ? line : INDENT + line.slice(2)
+  }).join('\n')
+  return {
+    key: 'split',
+    boxes: [
+      { x: 8, y: 6, w: 560, h: 35, text: head, color: 2 },
+      { x: 8, y: 52, w: 220, h: 170, text: list, color: 2 },
+      { x: 236, y: 52, w: 332, h: 72, text: card, border: 1 },
+      { x: 240, y: 136, w: 328, h: 89, text: detail },
+    ],
+  }
+}
+
 /** 알릴 것을 앞에 두고 쪽 번호를 붙인다. 알릴 것이 없으면 화면 이름을 쓴다 */
 const headline = (name: string, notice: string, page: number, pages: number) =>
   [notice || name, pages > 1 ? `${page + 1}/${pages}쪽` : ''].filter(Boolean).join(' · ')
@@ -99,13 +125,23 @@ export function glassesView(s: State, lang: Card['lang']): GlassesView {
       const head = `내 말 통역 · ${LANG_NAME[lang]}`
       const names = [...(s.talk ? ['대화하기'] : []), ...s.groups.map((g) => `${g.name} ${g.phrases.length}개`)]
       if (!names.length) return { layout, head, main: '저장된 문장이 없습니다', sub: '폰에서 문장을 추가하세요' }
-      return listing(head, names, screen.index)
+      const group = s.groups[screen.index - (s.talk ? 1 : 0)]
+      const scene = split(head, [...(s.talk ? ['대화하기'] : []), ...s.groups.map((g) => g.name)], screen.index,
+        group ? `${shorten(group.name, 316)}\n${group.phrases.length}개 문장` : '대화하기\n누르면 듣기 시작',
+        group ? group.phrases.slice(0, 3).map((p) => shorten(p.ko, 316)).join('\n') || ' ' : '상대 말을 듣고\n한국어로 보여 줍니다')
+      return { ...listing(head, names, screen.index), scene }
     }
     case 'talk':
       return talkView(screen)
     case 'list': {
       const { name, phrases } = s.groups[screen.group]
-      return listing(`${name} ${screen.index + 1}/${phrases.length}`, phrases.map((p) => p.ko), screen.index)
+      const head = `${name} ${screen.index + 1}/${phrases.length}`
+      const items = phrases.map((p) => p.ko)
+      const picked = phrases[screen.index]
+      // 일본어는 읽는 법(한글 발음)을, 영어는 영어 문장을 밝게 보여 준다.
+      const scene = picked && split(head, items, screen.index, clip(picked.ko, 316, 2),
+        clip(picked.lang === 'en' ? picked.text : (picked.pron ?? '발음 모름'), 316, 3))
+      return { ...listing(head, items, screen.index), scene }
     }
     case 'card': {
       const { card, page, sound, result } = screen

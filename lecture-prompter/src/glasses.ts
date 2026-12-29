@@ -11,7 +11,9 @@ import { nextUpdate, type Row } from './rows'
 const STATUS = { containerID: 1, containerName: 'status' }
 const rowBox = (i: number) => ({ containerID: 2 + i, containerName: `row${i}` })
 const brightness = (row: Row) => (row.bright ? BRIGHT : DIM)
-type View = { status: string; rows: Row[] }
+type View = { status: string; rows: Row[]; bar?: string }
+/** 안경에서는 상태 앞에 진행 막대를 붙인다 */
+const statusOf = (v: View) => (v.bar ? `${v.bar}  ${v.status}` : v.status)
 
 export async function createGlasses(bridge: EvenAppBridge, first: View) {
   // 맨 아랫줄에서 줄 간격만큼 올려 쌓는다.
@@ -20,7 +22,7 @@ export async function createGlasses(bridge: EvenAppBridge, first: View) {
     new CreateStartUpPageContainer({
       containerTotalNum: 1 + BODY_LINES,
       textObject: [
-        new TextContainerProperty({ ...STATUS, xPosition: ROW_X, yPosition: bodyTop - ROW_PITCH, width: SCREEN_WIDTH - ROW_X * 2, height: boxHeight(1), paddingLength: PADDING, content: first.status, textColor: DIM, isEventCapture: 0 }),
+        new TextContainerProperty({ ...STATUS, xPosition: ROW_X, yPosition: bodyTop - ROW_PITCH, width: SCREEN_WIDTH - ROW_X * 2, height: boxHeight(1), paddingLength: PADDING, content: statusOf(first), textColor: DIM, isEventCapture: 0 }),
         ...first.rows.map((row, i) => new TextContainerProperty({
           ...rowBox(i), xPosition: ROW_X, yPosition: bodyTop + i * ROW_PITCH, width: SCREEN_WIDTH - ROW_X * 2, height: boxHeight(1),
           paddingLength: PADDING, content: row.text, textColor: brightness(row), isEventCapture: i === 0 ? 1 : 0,
@@ -30,7 +32,7 @@ export async function createGlasses(bridge: EvenAppBridge, first: View) {
   )
   if (result !== 0) throw new Error(`안경 화면을 만들지 못했습니다 (${result})`)
 
-  let status = first.status
+  let status = statusOf(first)
   const rows = [...first.rows]
   let wanted = first
   let sending = false
@@ -46,8 +48,8 @@ export async function createGlasses(bridge: EvenAppBridge, first: View) {
           const row = wanted.rows[i]
           await bridge.textContainerUpgrade(new TextContainerUpgrade({ ...rowBox(i), content: row.text, textColor: brightness(row) }))
           rows[i] = row
-        } else if (status !== wanted.status) {
-          const next = wanted.status
+        } else if (status !== statusOf(wanted)) {
+          const next = statusOf(wanted)
           await bridge.textContainerUpgrade(new TextContainerUpgrade({ ...STATUS, content: next }))
           status = next
         } else break

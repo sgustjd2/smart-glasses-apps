@@ -1,85 +1,23 @@
-// 안경 화면. 읽기 쉽게 줄마다 상자를 따로 두어 띄운다. 상자를 한 번만 만들고, 그 뒤에는 바뀐 글만 제자리에서 갱신한다.
-import {
-  CreateStartUpPageContainer, type EvenAppBridge, RebuildPageContainer, StartUpPageCreateResult,
-  TextContainerProperty, TextContainerUpgrade,
-} from '@evenrealities/even_hub_sdk'
+// 안경 화면. 앱이 정한 배치(layout)를 그리고, 없으면 줄마다 띄운 글로 보여 준다.
+import type { EvenAppBridge } from '@evenrealities/even_hub_sdk'
 import { BODY_LINES, BOX_PADDING, BRIGHT, DIM, LINE_HEIGHT, ROW_PITCH, ROW_X, SCREEN_HEIGHT, SCREEN_WIDTH } from './device.ts'
+import { createScene, type Layout } from './scene.ts'
 import type { GlassesView } from './view.ts'
 
-type Slot = { content: string; textColor: number; y: number; height: number }
-const RETRY_MS = 1000
 const boxHeight = (lines: number) => lines * LINE_HEIGHT + BOX_PADDING * 2
 /** 아래에서부터 쌓는다. 0은 제목 */
 const rowY = (row: number) => SCREEN_HEIGHT - boxHeight(1) - 27 - (BODY_LINES - row) * ROW_PITCH
 
 /** 첫 상자는 제목, 그 아래는 본문 한 줄씩이다 */
-export function slots(v: GlassesView): Slot[] {
+export function textLayout(v: GlassesView): Layout {
   const lines = v.body.split('\n')
-  return [
-    { content: v.title || ' ', textColor: DIM, y: rowY(0), height: boxHeight(1) },
-    ...Array.from({ length: BODY_LINES }, (_, i) => ({ content: lines[i] || ' ', textColor: v.focus === undefined || v.focus === i ? BRIGHT : DIM, y: rowY(i + 1), height: boxHeight(1) })),
+  const texts = [
+    { text: v.title || ' ', color: DIM },
+    ...Array.from({ length: BODY_LINES }, (_, i) => ({ text: lines[i] || ' ', color: v.focus === undefined || v.focus === i ? BRIGHT : DIM })),
   ]
+  return { key: 'rows', boxes: texts.map((t, i) => ({ ...t, x: ROW_X, y: rowY(i), w: SCREEN_WIDTH - ROW_X * 2, h: boxHeight(1) })) }
 }
 
-const same = (a: Slot, b: Slot) => a.content === b.content && a.textColor === b.textColor
-const unchanged = (a: Slot[], b: Slot[]) => a.length === b.length && a.every((slot, i) => same(slot, b[i]))
+export const toLayout = (v: GlassesView): Layout => v.layout ?? textLayout(v)
 
-const pageOf = (list: Slot[]) => ({
-  containerTotalNum: list.length,
-  textObject: list.map(({ content, textColor, y, height }, i) => new TextContainerProperty({
-    containerID: i + 1, containerName: `row${i}`, xPosition: ROW_X, yPosition: y, width: SCREEN_WIDTH - ROW_X * 2, height, paddingLength: BOX_PADDING,
-    content, textColor, isEventCapture: i ? 0 : 1,
-  })),
-})
-
-export async function createGlasses(bridge: EvenAppBridge, view: GlassesView) {
-  let wanted = slots(view)
-  let shown: Slot[] | null = wanted
-  let sending = false
-  let failedAt = -Infinity
-
-  const result = await bridge.createStartUpPageContainer(new CreateStartUpPageContainer(pageOf(wanted)))
-  // WebView만 다시 열리면 안경에 페이지가 이미 있어 생성이 거절될 수 있다. 그때는 다음 갱신에서 다시 만든다.
-  if (result !== StartUpPageCreateResult.success) shown = null
-
-  async function flush() {
-    if (sending) return
-    sending = true
-    try {
-      while (shown !== wanted) {
-        const next = wanted
-        if (!shown || shown.length !== next.length) {
-          if (!(await bridge.rebuildPageContainer(new RebuildPageContainer(pageOf(next))))) break
-        } else {
-          let ok = true
-          for (const [i, { content, textColor }] of next.entries()) {
-            if (same(next[i], shown[i])) continue
-            if (!(ok = !!(await bridge.textContainerUpgrade(new TextContainerUpgrade({ containerID: i + 1, containerName: `row${i}`, content, textColor }))))) break
-          }
-          if (!ok) break
-        }
-        shown = next
-      }
-    } catch (error) {
-      console.error('안경 화면 갱신 실패', error)
-    } finally {
-      sending = false
-      if (shown !== wanted) failedAt = Date.now()
-    }
-  }
-
-  return {
-    /** 자주 불러도 된다. 실패한 갱신은 1초 뒤에 다시 보낸다 */
-    show(view: GlassesView) {
-      const next = slots(view)
-      const changed = !unchanged(next, wanted)
-      if (changed) wanted = next
-      if (changed || (shown !== wanted && Date.now() - failedAt >= RETRY_MS)) void flush()
-    },
-    /** 다른 화면에 가려졌다 돌아왔을 때 같은 내용도 다시 보낸다 */
-    invalidate() {
-      shown = null
-      failedAt = -Infinity
-    },
-  }
-}
+export const createGlasses = (bridge: EvenAppBridge, view: GlassesView) => createScene(bridge, view, toLayout)

@@ -3,6 +3,7 @@ import type { Agenda } from './events.ts'
 import { createGlasses } from './glasses.ts'
 import { actionOf, createInputFilter } from './input.ts'
 import { createPhone } from './phone.ts'
+import { inTurn } from './turn.ts'
 import { glassesView, press, type State } from './view.ts'
 
 const STORAGE_KEY = 'nextEvent.v1'
@@ -47,7 +48,7 @@ void ask()
 setInterval(() => { if (Date.now() - askedAt >= POLL_MS) void ask(); render() }, 1000)
 
 async function startGlasses() {
-  const bridge = await waitForEvenAppBridge()
+  const bridge = inTurn(await waitForEvenAppBridge())
   // 서버에 닿지 않을 때 보여 줄 마지막 일정.
   try { agenda ??= JSON.parse((await bridge.getLocalStorage(STORAGE_KEY)) || 'null') } catch { /* 새로 받는다 */ }
   remember = (a) => void bridge.setLocalStorage(STORAGE_KEY, JSON.stringify(a)).catch(() => {})

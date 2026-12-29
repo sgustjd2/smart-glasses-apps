@@ -2,6 +2,7 @@
 import { getTextWidth } from '@evenrealities/pretext'
 import { BODY_LINES } from './device.ts'
 import { dueText, type Task } from './tasks.ts'
+import type { Box, Layout } from './scene.ts'
 import { fitsBody, oneLine } from './text.ts'
 import { ADD_ID, type Voice } from './voice.ts'
 
@@ -9,7 +10,7 @@ import { ADD_ID, type Voice } from './voice.ts'
 const INDENT = ' '.repeat(Math.round(getTextWidth('> ') / getTextWidth(' ')))
 
 /** hint가 있으면 제목 대신 띄운다. focus는 밝게 보일 줄(없으면 모두), paragraph는 여러 줄로 넘기는 글 */
-export type GlassesView = { status: string; body: string; hint: string; hintBright: boolean; focus?: number; paragraph?: boolean }
+export type GlassesView = { status: string; body: string; hint: string; hintBright: boolean; focus?: number; paragraph?: boolean; layout?: Layout }
 
 /** 고른 것은 번호가 아니라 id로 기억한다. 새로 받은 목록에서 순서가 바뀌어도 다른 것을 완료하지 않는다 */
 export type State = { tasks: Task[] | null; id: string | null; confirming: boolean; error: string }
@@ -46,6 +47,29 @@ export function press(s: State): { state: State; complete?: string; listen?: tru
   return s.confirming ? { state: { ...s, confirming: false }, complete: s.id } : { state: { ...s, confirming: true, error: '' } }
 }
 
+/** 상자 폭에 맞게 자른다 */
+const fitIn = (text: string, width: number) => {
+  const line = oneLine(text)
+  if (getTextWidth(line) <= width) return line
+  const chars = [...line.replace(/…$/, '')]
+  while (chars.length && getTextWidth(`${chars.join('')}…`) > width) chars.pop()
+  return `${chars.join('')}…`
+}
+
+/** 왼쪽에 남은 수를 크게, 오른쪽 테두리 상자에 고른 것, 그 아래에 다음 것. 테두리는 움직이지 않고 내용만 바뀐다 */
+function sceneOf(count: number, title: string, chosen: string, rest: string[], bright: boolean, confirming: boolean): Layout {
+  const row = (i: number): Box => ({ x: 200, y: 140 + i * 50, w: 372, h: 35, text: rest[i] ?? ' ', color: confirming ? 4 : 2 })
+  return {
+    key: 'list',
+    boxes: [
+      { x: 8, y: 6, w: 560, h: 35, text: title, color: bright ? 4 : 2 },
+      { x: 192, y: 48, w: 380, h: 72, text: chosen, border: 1 },
+      row(0), row(1),
+    ],
+    pics: [{ x: 8, y: 48, w: 176, h: 140, ops: [['text', `${count}`, 88, 100, count > 99 ? 80 : 112, '#fff', 'center'], ['text', '남음', 88, 134, 26, '#999', 'center']] }],
+  }
+}
+
 export function glassesView(s: State, now: number, voice: Voice = null): GlassesView {
   const view = (status: string, body: string[], more: { hint?: string; bright?: boolean; focus?: number; paragraph?: boolean } = {}): GlassesView =>
     ({ status: oneLine(status), body: body.join('\n'), hint: oneLine(more.hint ?? '') || ' ', hintBright: !!more.bright, focus: more.focus, paragraph: more.paragraph })
@@ -60,7 +84,7 @@ export function glassesView(s: State, now: number, voice: Voice = null): Glasses
   const task = s.tasks[i]
   if (s.confirming && task) {
     const meta = [task.list, dueText(task.due, now)].filter(Boolean).join(' · ')
-    return view('완료할까요?', [oneLine(task.title), ...(meta ? [oneLine(meta)] : []), '누르면 완료 · 밀면 취소'], { bright: true, focus: 0 })
+    return { ...view('완료할까요?', [oneLine(task.title), ...(meta ? [oneLine(meta)] : []), '누르면 완료 · 밀면 취소'], { bright: true, focus: 0 }), layout: sceneOf(s.tasks.length, '완료할까요?', `${fitIn(task.title, 356)}\n${fitIn(meta || ' ', 356)}`, ['누르면 완료 · 밀면 취소'], true, true) }
   }
   const rows = [...s.tasks.map((t) => [t.title, dueText(t.due, now)].filter(Boolean).join(' · ')), '+ 말로 적기']
   const first = Math.min(Math.max(0, i - 1), Math.max(0, rows.length - BODY_LINES))
@@ -70,5 +94,8 @@ export function glassesView(s: State, now: number, voice: Voice = null): Glasses
     return first + n === i ? line : INDENT + line.slice(2)
   })
   const title = task ? `할 일 ${i + 1}/${s.tasks.length}` : `할 일 ${s.tasks.length}개`
-  return view(title, lines, { hint: s.error, bright: !!s.error, focus: i - first })
+  const metaOf = (t: Task) => [t.list, dueText(t.due, now)].filter(Boolean).join(' · ')
+  const chosen = task ? `${fitIn(task.title, 356)}\n${fitIn(metaOf(task) || ' ', 356)}` : '+ 말로 적기\n누르면 말하기'
+  const rest = rows.slice(i + 1, i + 3).map((text) => fitIn(text, 362))
+  return { ...view(title, lines, { hint: s.error, bright: !!s.error, focus: i - first }), layout: sceneOf(s.tasks.length, oneLine(s.error || title), chosen, rest, !!s.error, false) }
 }

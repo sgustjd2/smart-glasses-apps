@@ -1,94 +1,83 @@
-// 안경 화면. 상자를 한 번만 만들고, 그 뒤에는 바뀐 글만 제자리에서 갱신한다.
-import {
-  CreateStartUpPageContainer, type EvenAppBridge, RebuildPageContainer, StartUpPageCreateResult,
-  TextContainerProperty, TextContainerUpgrade,
-} from '@evenrealities/even_hub_sdk'
-import { BOX_PADDING, boxHeight, BRIGHT, DIM, ROW_PITCH, ROW_X, ROWS, SCREEN_HEIGHT, SCREEN_WIDTH } from './device.ts'
+// 안경 화면. 앱이 정한 배치(layout)를 그리고, 없거나 그림을 못 보내면 줄마다 띄운 글로 보여 준다.
+// 지금 챙길 것이 안경에 나온 것을 확인할 수 있게, 보내는 글을 지켜본다.
+import type { EvenAppBridge } from '@evenrealities/even_hub_sdk'
+import { BRIGHT, boxHeight, DIM, ROW_PITCH, ROW_X, ROWS, SCREEN_HEIGHT, SCREEN_WIDTH } from './device.ts'
+import { createScene, type Layout } from './scene.ts'
 import type { GlassesView } from './view.ts'
 
-type Slot = { content: string; textColor: number }
 const rowY = (row: number) => SCREEN_HEIGHT - boxHeight(1) - 27 - (ROWS - row) * ROW_PITCH
 
 /** 첫 상자는 상태이고 그 아래는 한 줄씩이다. 지금 챙길 것만 밝다 */
-export function slots(v: GlassesView): Slot[] {
+export function textLayout(v: GlassesView): Layout {
   const now = v.body.split('\n')
   const lines = [...now, ...v.next.split('\n')]
-  return [
-    { content: v.hint.trim() ? v.hint : v.status, textColor: v.hintBright ? BRIGHT : DIM },
-    ...Array.from({ length: ROWS }, (_, i) => ({ content: lines[i] || ' ', textColor: i < now.length ? BRIGHT : DIM })),
+  const texts = [
+    { text: v.hint.trim() ? v.hint : v.status, color: v.hintBright ? BRIGHT : DIM },
+    ...Array.from({ length: ROWS }, (_, i) => ({ text: lines[i] || ' ', color: i < now.length ? BRIGHT : DIM })),
   ]
+  return { key: 'rows', boxes: texts.map((t, i) => ({ ...t, x: ROW_X, y: rowY(i), w: SCREEN_WIDTH - ROW_X * 2, h: boxHeight(1) })) }
 }
 
-const sameSlot = (a: Slot, b: Slot) => a.content === b.content && a.textColor === b.textColor
+export const toLayout = (v: GlassesView, noPics: boolean): Layout => (v.layout && !(noPics && v.layout.pics?.length) ? v.layout : textLayout(v))
 
-function pageOf(v: GlassesView) {
-  const list = slots(v)
-  return {
-    containerTotalNum: list.length,
-    textObject: list.map(({ content, textColor }, i) => new TextContainerProperty({
-      containerID: i + 1, containerName: `row${i}`, xPosition: ROW_X, yPosition: rowY(i), width: SCREEN_WIDTH - ROW_X * 2, height: boxHeight(1),
-      paddingLength: BOX_PADDING, content, textColor, isEventCapture: i ? 0 : 1,
-    })),
-  }
+/** 지금 챙길 것이 담긴 상자들. 배치에서는 첫 상자, 글 화면에서는 제목 아래의 밝은 줄들이다 */
+const bodyBoxes = (v: GlassesView, noPics: boolean): [number, string][] => {
+  const layout = toLayout(v, noPics)
+  if (layout === v.layout) return [[1, layout.boxes[0].text || ' ']]
+  return v.body.split('\n').slice(0, ROWS).map((line, i) => [i + 2, line || ' '])
 }
-
-const same = (a: GlassesView, b: GlassesView) => a.body === b.body && slots(a).every((slot, i) => sameSlot(slot, slots(b)[i]))
 
 export async function createGlasses(bridge: EvenAppBridge, first: GlassesView) {
-  let shown: GlassesView | null = first
+  /** 안경에 나온 것이 확인된 상자 글. 번호는 containerID */
+  const onScreen = new Map<number, string>()
   let wanted = first
-  let sending = false
-  /** 안경에 나온 것이 확인된 밝은 글 */
-  let body: string | null = null
+  let noPics = false
 
-  const result = await bridge.createStartUpPageContainer(new CreateStartUpPageContainer(pageOf(first)))
-  // WebView만 다시 열리면 안경에 페이지가 이미 있어 생성이 거절될 수 있다. 그때는 다음 갱신에서 다시 만든다.
-  if (result !== StartUpPageCreateResult.success) shown = null
-  else body = first.body
-
-  async function flush() {
-    if (sending) return
-    sending = true
-    try {
-      while (shown !== wanted) {
-        const v = wanted
-        if (!shown) {
-          if (!(await bridge.rebuildPageContainer(new RebuildPageContainer(pageOf(v))))) break
-          body = v.body
-        } else {
-          // 눌러서 바뀐 것이 먼저 보이게 밝은 글부터 보낸다.
-          const before = slots(shown)
-          const changed = slots(v).map((slot, i) => ({ ...slot, i })).filter((slot) => !sameSlot(slot, before[slot.i])).sort((x, y) => y.textColor - x.textColor)
-          let ok = true
-          for (const [n, { i, content, textColor }] of changed.entries()) {
-            if (!(ok = !!(await bridge.textContainerUpgrade(new TextContainerUpgrade({ containerID: i + 1, containerName: `row${i}`, content, textColor }))))) break
-            // 밝은 글을 모두 보냈으면 지금 챙길 것이 안경에 나온 것이다.
-            if (changed[n + 1]?.textColor !== BRIGHT) body = v.body
-          }
-          if (!ok) break
-        }
-        shown = v
-        body = v.body
-      }
-    } catch (error) {
-      console.error('안경 화면 갱신 실패', error)
-    } finally {
-      sending = false
-    }
+  type Page = { textObject?: { containerID?: number; content?: string }[]; imageObject?: unknown[] }
+  const paged = (page: Page) => {
+    onScreen.clear()
+    for (const { containerID, content } of page.textObject ?? []) onScreen.set(containerID!, content!)
   }
+  const watched = {
+    createStartUpPageContainer: async (page: Parameters<EvenAppBridge['createStartUpPageContainer']>[0]) => {
+      const result = await bridge.createStartUpPageContainer(page)
+      // 0이 성공이다.
+      if (!result) paged(page)
+      return result
+    },
+    rebuildPageContainer: async (page: Parameters<EvenAppBridge['rebuildPageContainer']>[0]) => {
+      onScreen.clear()
+      const ok = await bridge.rebuildPageContainer(page)
+      if (ok) paged(page)
+      return ok
+    },
+    textContainerUpgrade: async (box: Parameters<EvenAppBridge['textContainerUpgrade']>[0]) => {
+      // 보냈지만 실패하면 무엇이 보이는지 알 수 없다.
+      onScreen.delete(box.containerID!)
+      const ok = await bridge.textContainerUpgrade(box)
+      if (ok) onScreen.set(box.containerID!, box.content!)
+      return ok
+    },
+    updateImageRawData: (data: Parameters<EvenAppBridge['updateImageRawData']>[0]) => bridge.updateImageRawData(data),
+  } as unknown as EvenAppBridge
+
+  const scene = await createScene(watched, first, (v: GlassesView, withoutPics) => {
+    noPics = withoutPics
+    return toLayout(v, withoutPics)
+  })
 
   return {
     /** 실패한 갱신은 다음 호출 때 다시 보낸다 */
     show(v: GlassesView) {
-      if (!same(v, wanted)) wanted = v
-      void flush()
+      wanted = v
+      scene.show(v)
     },
-    /** 보여 주려는 것이 안경에 나왔는지. 아직이면 누르기를 받지 않는다 */
-    ready: () => body === wanted.body,
+    /** 보여 주려는 것이 안경에 나왔는지. 아직이면 누르기를 받지 않는다. 그림은 늦어도 따지지 않는다 */
+    ready: () => bodyBoxes(wanted, noPics).every(([id, text]) => onScreen.get(id) === text),
     /** 다른 화면에 가려졌다 돌아왔을 때 같은 내용도 다시 보낸다 */
     invalidate() {
-      shown = null
-      body = null
+      onScreen.clear()
+      scene.invalidate()
     },
   }
 }

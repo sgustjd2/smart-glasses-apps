@@ -11,7 +11,7 @@ export type Board = {
   leftMs: number | null
 }
 /** 위에서부터 상태, 노트, 다음 제목. 노트는 항상 밝다 */
-export type GlassesView = { status: string; statusBright: boolean; note: string; next: string }
+export type GlassesView = { status: string; statusBright: boolean; note: string; next: string; bar?: string }
 
 const EMOJI = /[\p{Extended_Pictographic}\p{Regional_Indicator}]/gu
 const EMOJI_PART = /[\p{Emoji_Modifier}\u200d\u20e3\ufe0e\ufe0f]/gu
@@ -67,6 +67,11 @@ export function timeText(leftMs: number): string {
 }
 /** 이만큼 남으면 상태 줄을 밝게 한다 */
 const SOON_MS = 5 * 60_000
+
+/** 진행 막대. 안경 글꼴에 있는 선 글자만 쓴다 */
+const barOf = (done: number, total: number) => { const n = Math.round((Math.min(done, total) / total) * 20); return '━'.repeat(n) + '─'.repeat(20 - n) }
+/** 맨 위에 둘 슬라이드 진행 막대. 열린 발표가 없으면 비운다 */
+export const slideBar = ({ deck }: Board): string => (deck ? barOf(deck.index, deck.total) : '')
 
 /** page가 노트 쪽 수와 같으면 노트를 숨긴 상태다 */
 export function glassesView({ link, deck, leftMs }: Board, page: number): GlassesView {

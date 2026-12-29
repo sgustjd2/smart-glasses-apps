@@ -6,10 +6,13 @@ import { oneLine, wrap } from './text.ts'
 import type { AppState, Exhibit } from './tour.ts'
 
 /** status 순번과 층, title 전시 이름, body 설명, hint 다음 전시. map이 있으면 왼쪽에 약도, 오른쪽에 이름과 설명을 둔다. pages 설명의 장 수 */
-export type GlassesView = { status: string; title: string; body: string; hint: string; pages: number; map?: MapView }
+export type GlassesView = { status: string; title: string; body: string; hint: string; pages: number; map?: MapView; bar?: string }
 
 const WIDE = lineWidth(SCREEN_WIDTH - ROW_X * 2)
 const BESIDE_MAP = lineWidth(SCREEN_WIDTH - ROW_X * 2 - MAP_WIDTH - MAP_GAP)
+
+/** 진행 막대. 안경 글꼴에 있는 선 글자만 쓴다 */
+const barOf = (done: number, total: number) => { const n = Math.round((Math.min(done, total) / total) * 16); return '━'.repeat(n) + '─'.repeat(16 - n) }
 
 export function mapOf(s: AppState, list: Exhibit[], index: number): MapView | undefined {
   const now = list[index]
@@ -40,5 +43,5 @@ export function glassesView(s: AppState, list: Exhibit[], page: number, useMap =
   const status = [`${index + 1}/${list.length}`, now.area, pages > 1 ? `${at + 1}/${pages}장` : ''].filter(Boolean).join(' · ')
   const after = list[index + 1]
   const hint = after ? `다음: ${after.area !== now.area ? `${after.area} ` : ''}${after.no}. ${after.title}` : '마지막 전시'
-  return { status: oneLine(status, WIDE), title, body, hint: oneLine(hint, WIDE), pages, map }
+  return { status: oneLine(status, WIDE), title, body, hint: oneLine(hint, WIDE), pages, map, bar: barOf(index + 1, list.length) }
 }

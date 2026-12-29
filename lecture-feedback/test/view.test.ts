@@ -6,6 +6,8 @@ import { LINE_WIDTH, QUESTION_LINES } from '../src/device.ts'
 import { HOME } from '../src/nav.ts'
 import { type Board, fitsLine, glassesView, questionText } from '../src/view.ts'
 
+/** 그림 배치를 뺀 글 */
+const words = ({ scene: _, ...text }: ReturnType<typeof glassesView>) => text
 const board = (extra: Partial<Board> = {}): Board => ({
   code: 'B7KM2X', link: 'online', counts: { ok: 12, hard: 7, round: 1 },
   questions: [
@@ -17,12 +19,12 @@ const board = (extra: Partial<Board> = {}): Board => ({
 })
 
 test('요약은 어려워요와 질문 수를 밝게, 이해했어요는 어둡게', () => {
-  assert.deepEqual(glassesView(board(), HOME), { layout: 'home', main: '어려워요 7 · 질문 2', sub: '이해했어요 12', subBright: false })
+  assert.deepEqual(words(glassesView(board(), HOME)), { layout: 'home', main: '어려워요 7 · 질문 2', sub: '이해했어요 12', subBright: false })
 })
 
 test('끊기면 마지막 값과 끊긴 사실을 함께 보여 준다', () => {
   const b = board({ link: 'lost' })
-  assert.deepEqual(glassesView(b, HOME), { layout: 'home', main: '어려워요 7 · 질문 2', sub: '연결 끊김 · 마지막 값입니다', subBright: true })
+  assert.deepEqual(words(glassesView(b, HOME)), { layout: 'home', main: '어려워요 7 · 질문 2', sub: '연결 끊김 · 마지막 값입니다', subBright: true })
   assert.deepEqual(glassesView(b, { at: 'question', id: 1 }), { layout: 'question', main: '하나', sub: '질문 1/2 · 연결 끊김', subBright: true })
 })
 

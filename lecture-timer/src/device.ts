@@ -12,9 +12,6 @@ export const ROW_PITCH = 46
 /** 한 줄에 쓰는 글의 최대 폭(px). 넘치면 …로 줄이므로 글 상자 한도 999바이트에 닿지 않는다 */
 export const LINE_WIDTH = 544
 
-/** 큰 글자의 높이 */
-export const BIG_HEIGHT = 72
-
 /** 글자 밝기(0~4) */
 export const BRIGHT = 4
 export const DIM = 2
