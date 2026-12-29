@@ -7,6 +7,7 @@ import { extname, join, normalize, sep } from 'node:path'
 import { createApi as boardApi, createBoard, watch } from '../../ai-board/local/api.ts'
 import { createApp as boardApp } from '../../ai-board/local/server.ts'
 import { createRelay } from '../../bus-arrival/local/relay.ts'
+import { createApp as recapApp, createReader as recapReader } from '../../daily-recap/local/server.ts'
 import { createApp as briefApp } from '../../daily-brief/local/server.ts'
 import { createApp as busApp } from '../../bus-arrival/local/server.ts'
 import { createApi as wordsApi } from '../../daily-words/local/api.ts'
@@ -76,6 +77,7 @@ const calendar = () => (events ??= nextApi(createSource({ file: join(DATA, 'cale
 const make: Record<string, (dir: string) => Server> = {
   'ai-board': (dir) => { watch(board); return boardApp(agents, dir) },
   'daily-brief': (dir) => briefApp({ forecast: rainRelay(), events: (req, res) => calendar()(req, res), tasks: reminders, jobs: agents }, dir),
+  'daily-recap': (dir) => recapApp(recapReader({ data: DATA, calendarUrl: process.env.CALENDAR_ICS_URL }), dir),
   'rain-alert': (dir) => rainApp(rainRelay(), dir),
   'reminders': (dir) => remindersApp(reminders, dir),
   'exchange-rate': (dir) => rateApp(rateRelay(), dir),

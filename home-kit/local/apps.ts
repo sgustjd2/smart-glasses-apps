@@ -35,6 +35,7 @@ export const APPS: App[] = [
   { id: 'reminders', name: '미리 알림', what: '맥의 미리 알림에 남은 할 일을 보고 완료합니다', port: 5495, https: 8469, needs: ['mac'], group: '장보기·집안일' },
   { id: 'ai-board', name: 'AI 작업 현황', what: '내 컴퓨터의 Claude Code 작업이 답을 기다리는지 봅니다', port: 5515, https: 8470, needs: ['claude'], group: '강의·회의' },
   { id: 'daily-brief', name: '오늘 브리핑', what: '날씨, 다음 일정, 할 일, AI 작업을 한 화면에서 봅니다', port: 5525, https: 8471, needs: [], group: '외출·모임' },
+  { id: 'daily-recap', name: '하루 정리', what: '오늘 지난 일정, 끝낸 일, 회의, 쓴 돈을 모아 봅니다', port: 5535, https: 8472, needs: [], group: '외출·모임' },
 ]
 /** 안내 화면의 포트. 이 컴퓨터에서만 열린다 */
 export const HOME_PORT = 5400

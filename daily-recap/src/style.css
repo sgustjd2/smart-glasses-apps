@@ -1,0 +1,5 @@
+/* 모양은 tokens.css와 components.css. 여기에는 배치만 쓴다. */
+@import './tokens.css';
+@import './components.css';
+
+#sections { display: grid; gap: var(--sp-3); }
