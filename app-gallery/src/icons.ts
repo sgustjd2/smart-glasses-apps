@@ -9,6 +9,7 @@ const BY_ID: Record<string, string> = {
   'slide-remote': 'presentation',
   'meeting-notes': 'notebook-pen',
   'speak-abroad': 'languages',
+  caption: 'messages-square',
   'trip-plan': 'map',
   'daily-words': 'book-a',
   checklist: 'list-checks',
