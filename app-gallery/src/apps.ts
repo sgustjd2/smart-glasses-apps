@@ -37,7 +37,7 @@ const kit = (needs: string[] = [], after: string[] = [], before: string[] = []):
     ...after,
     '쓰는 동안 검은 창을 닫지 말고, 컴퓨터가 잠들지 않게 합니다.',
   ],
-  link: { label: '내 안경 앱 묶음 0.18.0 받는 곳', url: release('home-kit-v0.18.0') },
+  link: { label: '내 안경 앱 묶음 0.19.0 받는 곳', url: release('home-kit-v0.19.0') },
 })
 
 const BETA_TROUBLES: App['troubles'] = [
@@ -146,7 +146,7 @@ export const APPS: App[] = [
           '안경 앱 QR 보이기를 누르고 Even 앱의 Scan QR로 찍습니다.',
           '폰에서 강의방 열기를 누른 뒤, 강사 화면을 닫고 강의실 화면만 비춥니다.',
         ],
-        link: { label: '강의 반응판 0.1.0 받는 곳', url: release('lecture-feedback-v0.1.0') },
+        link: { label: '강의 반응판 0.2.0 받는 곳', url: release('lecture-feedback-v0.2.0') },
       },
     ],
     troubles: [
@@ -184,7 +184,7 @@ export const APPS: App[] = [
           '강의실 화면에 비추기 전에, 강사 화면의 순서대로 폰 접속을 확인하고 안경 앱 QR을 Scan QR로 찍습니다.',
           '끝나면 검은 창을 닫습니다.',
         ],
-        link: { label: '발표 리모컨 0.1.0 받는 곳', url: release('slide-remote-v0.1.0') },
+        link: { label: '발표 리모컨 0.2.0 받는 곳', url: release('slide-remote-v0.2.0') },
       },
     ],
     troubles: [
