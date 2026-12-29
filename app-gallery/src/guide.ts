@@ -8,7 +8,10 @@ for (const block of document.querySelectorAll('.guide pre')) {
   button.onclick = () =>
     navigator.clipboard.writeText(block.textContent!).then(
       () => (button.textContent = '복사했습니다'),
-      () => (button.textContent = '복사하지 못했습니다. 글을 길게 눌러 복사하세요.'),
+      () => {
+        block.closest('details')!.open = true
+        button.textContent = '복사하지 못했습니다. 글을 길게 눌러 복사하세요.'
+      },
     )
-  block.after(button)
+  block.closest('details')!.before(button)
 }

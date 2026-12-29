@@ -225,11 +225,26 @@ p + .actions, p + .button, p:has(> .button), form + p { margin-top: 16px; }
 .board li a { display: grid; grid-template-columns: 32px 40px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 60px; padding: 0 4px; border-top: 1px solid var(--line); color: inherit; text-decoration: none; }
 .board .app-icon { width: 40px; height: 40px; border-radius: var(--r); }
 .board .app-icon::before { width: 20px; height: 20px; }
-.guide { max-width: 720px; }
-.guide ol { margin-top: 8px; padding-left: 24px; }
-.guide dt { margin-top: 12px; font-weight: var(--w-strong); }
-.guide h3 { margin: 24px 0 8px; }
-.guide pre { margin: 0 0 8px; padding: 16px; border-radius: var(--r); background: var(--surface); font: inherit; font-size: var(--t-sm); white-space: pre-wrap; overflow-wrap: anywhere; }
+/* 설치 안내: 목차와 본문. 상자 대신 선으로 나눈다. */
+.docs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 24px; }
+.toc { display: flex; flex-wrap: wrap; gap: 4px; }
+.toc a { display: inline-flex; align-items: center; min-height: var(--h); padding: 0 12px; border-radius: var(--r); background: var(--surface); color: var(--text); font-size: var(--t-sm); text-decoration: none; }
+.guide { max-width: 760px; gap: 0; margin: 0; }
+.guide section { padding: 32px 0; border-top: 1px solid var(--line); }
+.guide section:first-child { border-top: 0; }
+.guide dl { margin-top: 16px; }
+.guide dl > div { padding: 16px 0; border-top: 1px solid var(--line); }
+.guide dt { font-weight: var(--w-strong); }
+.guide dd { color: var(--muted); }
+.steps { list-style: none; margin-top: 16px; counter-reset: step; }
+.steps li { position: relative; min-height: 28px; padding: 2px 0 16px 44px; counter-increment: step; }
+.steps li::before { content: counter(step); position: absolute; top: 0; left: 0; display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--r-full); background: var(--accent-soft); color: var(--accent); font-size: var(--t-sm); font-weight: var(--w-bold); }
+.steps li:not(:last-child)::after { content: ''; position: absolute; top: 32px; bottom: 4px; left: 13px; width: 2px; background: var(--line); }
+.prompt { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 16px; margin-top: 24px; border-bottom: 1px solid var(--line); }
+.prompt h3 { margin: 0; }
+.prompt details { grid-column: 1 / -1; grid-row: 2; border: 0; }
+.prompt pre { margin: 0 0 16px; padding: 16px; border-radius: var(--r); background: var(--surface); font: inherit; font-size: var(--t-sm); white-space: pre-wrap; overflow-wrap: anywhere; }
+.guide .prompt + p { margin-top: 16px; }
 
 /* 아래 */
 footer .menu { margin-bottom: 8px; }
@@ -260,6 +275,10 @@ footer ul { max-width: 640px; padding-left: 24px; }
   .board-tabs { display: none; }
 }
 
+@media (min-width: 768px) {
+  .guide dl > div { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; }
+}
+
 @media (min-width: 768px) and (max-width: 1023px) {
   .bar { gap: 0 8px; }
   .bar .menu { flex-wrap: nowrap; }
@@ -285,6 +304,12 @@ footer ul { max-width: 640px; padding-left: 24px; }
   .store #sorts.field { order: 3; margin-top: 8px; }
   .store aside #count { order: 4; }
   #list { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 0; }
+
+  /* 설치 안내도 첫 화면처럼 왼쪽 208px 칸 */
+  .docs { grid-template-columns: 208px minmax(0, 1fr); gap: 40px; align-items: start; }
+  .toc { position: sticky; top: 88px; flex-direction: column; flex-wrap: nowrap; }
+  .toc a { background: none; }
+  .guide section:first-child { padding-top: 0; }
 
   .boards { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
   .change { display: grid; grid-template-columns: 200px 1fr 1fr; gap: 24px; }
@@ -313,7 +338,7 @@ footer ul { max-width: 640px; padding-left: 24px; }
   body { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
   html { scroll-padding-top: 68px; scroll-padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
   main { padding-top: 16px; padding-bottom: 48px; }
-  .board, .guide section, .form > section, .form > form > section, #own > section, #feedback > form, #login, #own .rows > li, #manage .rows > li, #ratings .rows > li, #feedback .rows > li { padding: 16px; }
+  .board, .form > section, .form > form > section, #own > section, #feedback > form, #login, #own .rows > li, #manage .rows > li, #ratings .rows > li, #feedback .rows > li { padding: 16px; }
 
   /* 위에는 이름과 계정 한 줄, 메뉴는 아래 탭 */
   .bar { min-height: 56px; padding-block: 8px; gap: 0 8px; }

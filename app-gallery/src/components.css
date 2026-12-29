@@ -79,7 +79,7 @@ details p { padding-bottom: 16px; }
 .stars i.on { background: var(--text); -webkit-mask-image: var(--i-star-full); mask-image: var(--i-star-full); }
 
 /* 카드: 선 하나. 그림자는 떠 있는 것에만 */
-.board, .guide section, .form > section, .form > form > section, #own > section, #feedback > form, #login, .detail .checks, #app .side,
+.board, .form > section, .form > form > section, #own > section, #feedback > form, #login, .detail .checks, #app .side,
 #own .rows > li, #manage .rows > li, #ratings .rows > li, #feedback .rows > li {
   padding: 24px; border: 1px solid var(--line); border-radius: var(--r-lg);
 }
@@ -107,7 +107,7 @@ details p { padding-bottom: 16px; }
 @media (hover: hover) {
   .button:not(.second, :disabled):hover { background: var(--accent-hover); }
   .button.second:hover, .cta:hover { background: var(--surface-strong); }
-  .plain:hover, .choose label:hover, summary:hover, .menu a:not([aria-current]):hover, #filters label:not(:has(:checked)):hover, #list a:hover, .board li a:hover, .me > div > *:hover { background: var(--surface); }
+  .plain:hover, .choose label:hover, summary:hover, .menu a:not([aria-current]):hover, #filters label:not(:has(:checked)):hover, #list a:hover, .board li a:hover, .me > div > *:hover, .toc a:hover { background: var(--surface); }
 }
 /* 줄 바탕과 아이콘 칸이 같은 색이 되지 않게 */
 @media (hover: hover) { #list a:hover .app-icon, .board li a:hover .app-icon { background: var(--surface-strong); } }

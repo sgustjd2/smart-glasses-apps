@@ -13,24 +13,31 @@
       <a class="brand" href="./">글래스 스토어</a>
       <div id="account"></div>
     </div>
-    <main class="page">
+    <main>
       <h1>설치 안내</h1>
       <p>앱마다 설치하는 방법이 다릅니다. 앱 페이지에서 그 앱의 순서를 보세요.</p>
-      <div class="guide">
-        <section>
+      <div class="docs">
+        <nav class="toc" aria-label="목차">
+          <a href="#methods">설치 방법의 종류</a>
+          <a href="#computer">컴퓨터에서 켜기</a>
+          <a href="#upload">내 앱 올리기</a>
+          <a href="#ai">AI에게 맡기기</a>
+        </nav>
+        <div class="guide">
+        <section id="methods">
           <h2>설치 방법의 종류</h2>
           <dl>
-            <dt>Even Hub에서 설치하기</dt><dd>폰의 Even 앱에서 바로 설치합니다.</dd>
-            <dt>QR로 바로 열어 보기</dt><dd>설치하지 않고 열어 봅니다. Even 앱의 개발자 모드가 필요합니다.</dd>
-            <dt>초대받아 설치하기</dt><dd>컴퓨터 없이 설치합니다. 만든 사람의 초대가 필요합니다. 처음부터 있던 앱은 앱 화면에서 로그인하고 초대를 요청합니다.</dd>
-            <dt>내 컴퓨터에서 켜기</dt><dd>내 컴퓨터를 켜 둔 동안 씁니다. Node.js와 Tailscale이 필요합니다.</dd>
-            <dt>노트북에서 켜기</dt><dd>강의실 노트북에서 켜고 같은 와이파이로 접속합니다.</dd>
-            <dt>개발자가 직접 설치하기</dt><dd>개발 지식이 필요합니다.</dd>
+            <div><dt>Even Hub에서 설치하기</dt><dd>폰의 Even 앱에서 바로 설치합니다.</dd></div>
+            <div><dt>QR로 바로 열어 보기</dt><dd>설치하지 않고 열어 봅니다. Even 앱의 개발자 모드가 필요합니다.</dd></div>
+            <div><dt>초대받아 설치하기</dt><dd>컴퓨터 없이 설치합니다. 만든 사람의 초대가 필요합니다. 처음부터 있던 앱은 앱 화면에서 로그인하고 초대를 요청합니다.</dd></div>
+            <div><dt>내 컴퓨터에서 켜기</dt><dd>내 컴퓨터를 켜 둔 동안 씁니다. Node.js와 Tailscale이 필요합니다.</dd></div>
+            <div><dt>노트북에서 켜기</dt><dd>강의실 노트북에서 켜고 같은 와이파이로 접속합니다.</dd></div>
+            <div><dt>개발자가 직접 설치하기</dt><dd>개발 지식이 필요합니다.</dd></div>
           </dl>
         </section>
-        <section>
+        <section id="computer">
           <h2>내 컴퓨터에서 켜는 순서</h2>
-          <ol>
+          <ol class="steps">
             <li>컴퓨터에 Node.js 24 이상을 설치합니다.</li>
             <li>컴퓨터와 폰에 Tailscale을 설치하고 같은 계정으로 로그인합니다.</li>
             <li>앱 페이지의 받는 링크에서 압축 파일을 받아 풀고, 그 안의 실행 파일을 두 번 누릅니다.</li>
@@ -38,9 +45,9 @@
             <li>폰의 Even 앱에서 개발자 모드를 켜고 화면의 QR을 찍습니다.</li>
           </ol>
         </section>
-        <section>
+        <section id="upload">
           <h2>내 앱 올리기</h2>
-          <ol>
+          <ol class="steps">
             <li>앱 소스를 내 아이디의 GitHub 저장소에 올립니다. 컴퓨터에서 켜는 방식이면 저장소의 Releases에 받을 파일도 올립니다.</li>
             <li>안경 시뮬레이터에서 화면을 576×288 PNG로 저장합니다.</li>
             <li>로그인하고 GitHub를 한 번 연결합니다.</li>
@@ -51,8 +58,11 @@
         <section id="ai">
           <h2>AI에게 맡기기</h2>
           <p>터미널에서 앱 폴더로 간 뒤 <code>claude</code>(Claude Code), <code>codex</code>(Codex), <code>agy</code>(Antigravity CLI) 중 하나를 켭니다. 아래 글은 세 도구에 똑같이 붙여 넣습니다.</p>
-          <h3>새 앱 만들기</h3>
-          <pre>Even Realities G2 안경에서 돌아가는 Even Hub 앱을 만들어 줘.
+          <div class="prompt">
+            <h3>새 앱 만들기</h3>
+            <details>
+              <summary>붙여 넣을 글 보기</summary>
+              <pre>Even Realities G2 안경에서 돌아가는 Even Hub 앱을 만들어 줘.
 
 만들 것: (예: 버스 도착 시간을 크게 보여 주는 앱)
 
@@ -63,8 +73,13 @@
 - 첫 화면에서 두 번 누르면 shutDownPageContainer(1)로 종료 창을 띄워 줘.
 - Even Hub 시뮬레이터에서 직접 실행해 확인하고, 화면을 576×288 PNG로 저장해 줘.
 - 확인하지 못한 것은 확인했다고 하지 말고 따로 알려 줘.</pre>
-          <h3>올릴 자료 준비하기</h3>
-          <pre>이 프로젝트의 안경 앱을 글래스 스토어(https://store.onglass.workers.dev)에 올릴 거야.
+            </details>
+          </div>
+          <div class="prompt">
+            <h3>올릴 자료 준비하기</h3>
+            <details>
+              <summary>붙여 넣을 글 보기</summary>
+              <pre>이 프로젝트의 안경 앱을 글래스 스토어(https://store.onglass.workers.dev)에 올릴 거야.
 코드와 README를 읽고, 올리기 양식에 붙여 넣을 내용을 STORE.md에 정리해 줘.
 
 - 앱 이름(30자), 한 줄 소개(60자)
@@ -82,8 +97,11 @@
 안경 화면 그림(576×288 PNG)도 저장해 줘.
 코드에서 확인되지 않는 내용은 지어내지 말고 '확인 필요'라고 적어 줘.
 토큰이나 비밀번호는 어떤 파일에도 넣지 마. 커밋, push, 릴리스는 하기 전에 나에게 물어봐.</pre>
+            </details>
+          </div>
           <p class="small">로그인과 보내기는 직접 하세요. AI가 적은 내용은 읽고 확인한 뒤 올리세요.</p>
         </section>
+        </div>
       </div>
     </main>
     <footer class="small">
