@@ -1,12 +1,12 @@
 # 내 안경 앱
 
-안경 앱 27개를 **각자 자기 컴퓨터에서** 켜는 폴더입니다. 만든 사람의 컴퓨터에는 연결하지 않습니다. 기록은 내 컴퓨터와 내 폰에만 남습니다.
+안경 앱 28개를 **각자 자기 컴퓨터에서** 켜는 폴더입니다. 만든 사람의 컴퓨터에는 연결하지 않습니다. 기록은 내 컴퓨터와 내 폰에만 남습니다.
 
 ## 처음 한 번
 
 1. 컴퓨터에 [Node.js](https://nodejs.org) 24 이상을 설치합니다.
 2. 컴퓨터와 폰에 [Tailscale](https://tailscale.com/download)을 설치하고 **같은 계정으로** 로그인합니다. 폰이 밖에 있어도 내 컴퓨터에 안전하게 연결해 주는 프로그램입니다.
-3. [시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/home-kit-v0.20.0)에서 `my-glasses-apps.zip`을 받아 압축을 풉니다. `my-glasses-apps` 폴더에서 맥은 `start-mac.command`, 윈도우는 `start-windows.cmd`를 두 번 누릅니다. 폴더 안의 파일은 따로 옮기지 마세요.
+3. [시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/home-kit-v0.21.0)에서 `my-glasses-apps.zip`을 받아 압축을 풉니다. `my-glasses-apps` 폴더에서 맥은 `start-mac.command`, 윈도우는 `start-windows.cmd`를 두 번 누릅니다. 폴더 안의 파일은 따로 옮기지 마세요.
 4. 브라우저에 안내 화면이 열립니다. 쓸 앱의 **폰에서 쓰기**를 누릅니다.
 5. 폰의 Even 앱에서 개발자 모드를 켜고 화면의 QR을 찍습니다.
 
@@ -25,6 +25,7 @@
 | 미리 알림의 말로 적기 | Apple 칩이 들어간 맥, uv. 보기와 완료는 맥만 있으면 됩니다 |
 | 오늘 브리핑 | 없습니다. 일정은 '다음 일정'에 캘린더를 연결하면, 할 일은 맥이면, AI 작업은 Claude Code가 있으면 나옵니다. 맥에서는 처음 열 때 미리 알림 접근을 물을 수 있습니다 |
 | 하루 정리 | 없습니다. 일정은 '다음 일정'에 캘린더를 연결하면, 할 일은 맥이면, 회의와 쓴 돈은 '회의 정리'와 '더치페이 계산'을 쓰면 나옵니다. Ollama가 있으면 요약 한두 줄이 붙습니다 |
+| 음악 리모컨 | 없습니다. 폰에 저장해 둔 음악 파일을 앱에서 고릅니다. 가사 파일이 없는 곡은 곡 이름을 LRCLIB에 보내 가사를 찾습니다 |
 | 다음 일정 | 쓰는 캘린더의 비공개 iCal 주소. 앱의 폰 화면에서 넣습니다. [찾는 방법](../next-event/README.md) |
 | 버스 도착 | [공공데이터포털](https://www.data.go.kr/data/15000303/openapi.do)에서 각자 받은 무료 인증키 |
 | 지하철 도착 | [서울 열린데이터광장](https://data.seoul.go.kr)에서 각자 받은 무료 **실시간 지하철 인증키** |
@@ -44,7 +45,7 @@
 
 ## 개발자: 폴더 만들기
 
-앱 27개 폴더에서 각각 `npm install`을 한 뒤 실행합니다.
+앱 28개 폴더에서 각각 `npm install`을 한 뒤 실행합니다.
 
 ```bash
 cd home-kit

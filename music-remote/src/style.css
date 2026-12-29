@@ -1,0 +1,7 @@
+/* 모양은 tokens.css와 components.css. 여기에는 배치만 쓴다. */
+@import './tokens.css';
+@import './components.css';
+
+.controls { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--sp-2); margin-top: var(--sp-3); }
+#tracks { margin-top: var(--sp-3); }
+.lyrics { display: grid; gap: var(--sp-1); margin-top: var(--sp-3); }

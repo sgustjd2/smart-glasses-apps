@@ -1,0 +1,20 @@
+{
+  "package_id": "com.hsmin.musicremote",
+  "edition": "202601",
+  "name": "음악 리모컨",
+  "version": "0.1.0",
+  "min_sdk_version": "0.0.16",
+  "entrypoint": "index.html",
+  "permissions": [
+    {
+      "name": "network",
+      "desc": "가사 파일이 없는 곡의 이름을 LRCLIB에 보내 가사를 찾습니다. 음악 파일은 보내지 않습니다.",
+      "whitelist": [
+        "https://lrclib.net"
+      ]
+    }
+  ],
+  "supported_languages": [
+    "ko"
+  ]
+}

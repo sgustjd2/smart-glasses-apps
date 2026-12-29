@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>음악 리모컨</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <main class="screen">
+      <header class="topbar">
+        <h1>음악 리모컨</h1>
+      </header>
+      <section id="now" class="panel" hidden>
+        <p id="title" class="title"></p>
+        <p id="time" class="sub num"></p>
+        <div class="controls">
+          <button type="button" id="prev" class="btn">이전</button>
+          <button type="button" id="toggle" class="btn btn-primary">재생</button>
+          <button type="button" id="next" class="btn">다음</button>
+        </div>
+        <div id="lyrics" class="lyrics" hidden>
+          <p id="lyric-before" class="sub"></p>
+          <p id="lyric-now" class="title"></p>
+          <p id="lyric-after" class="sub"></p>
+        </div>
+      </section>
+      <p id="hint" class="sub warning status"></p>
+      <p id="note" class="sub"></p>
+      <input type="file" id="files" multiple hidden />
+      <button type="button" id="choose" class="btn btn-primary">음악 파일 고르기</button>
+      <ul id="tracks" class="panel list"></ul>
+
+      <details class="fold">
+        <summary>조작법과 안내</summary>
+        <h2 class="section-title">안경 조작</h2>
+        <dl class="facts">
+          <dt>누르기</dt><dd>재생, 멈춤</dd>
+          <dt>아래로 밀기</dt><dd>다음 곡</dd>
+          <dt>위로 밀기</dt><dd>이전 곡</dd>
+          <dt>두 번 누르기</dt><dd>종료</dd>
+        </dl>
+        <p class="note">폰에 저장된 음악 파일만 틉니다. 이름이 같은 가사 파일(.lrc)을 함께 고르면 노래에 맞춰 가사가 나옵니다. 가사 파일이 없는 곡은 곡 이름을 LRCLIB(https://lrclib.net)에 보내 제목과 길이가 맞는 가사를 찾습니다. 다른 정보는 보내지 않습니다. 찾은 가사는 틀릴 수 있습니다. 애플뮤직, 멜론, 유튜브 뮤직 같은 앱의 곡은 틀거나 조작할 수 없습니다. 파일은 폰 밖으로 보내지 않고, 앱을 다시 열면 다시 골라야 하고, 같은 파일을 고르면 듣던 곳부터 이어집니다. 폰을 잠그거나 다른 앱으로 바꾸면 멈출 수 있습니다.</p>
+      </details>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
