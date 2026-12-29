@@ -100,6 +100,8 @@ export function createPhone(host: Host) {
       head.append(name, minutes, unit)
       const tools = document.createElement('div')
       tools.className = 'tools'
+      // 강의 중에는 쓸 수 없는 버튼을 치운다.
+      tools.hidden = locked
       tools.append(
         button('위로', `${label} 위로`, locked || i === 0, () => move(i, i - 1), 'btn btn-text'),
         button('아래로', `${label} 아래로`, locked || i === sections.length - 1, () => move(i, i + 1), 'btn btn-text'),
@@ -173,6 +175,7 @@ export function createPhone(host: Host) {
           up.disabled = locked || i === 0
           down.disabled = locked || i === rows.length - 1
           remove.disabled = locked
+          row.querySelector<HTMLElement>('.tools')!.hidden = locked
         })
         disarm()
       }

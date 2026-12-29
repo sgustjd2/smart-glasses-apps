@@ -133,7 +133,8 @@ function screen(title: string, body: string, bright = false): GlassesView {
       key: body ? 'text' : 'blank',
       boxes: [
         { x: 8, y: 4, w: 560, h: 35, text: title, color: bright ? 4 : 2 },
-        ...(body ? [{ x: 8, y: 98, w: 560, h: PAGE_LINES * 27 + 14, text: body, border: 1 }] : []),
+        // 상자는 글의 줄 수만큼만 두어 앞을 덜 가린다.
+        ...(body ? [{ x: 8, y: 98, w: 560, h: body.split('\n').length * 27 + 14, text: body, border: 1 }] : []),
       ],
     },
   }

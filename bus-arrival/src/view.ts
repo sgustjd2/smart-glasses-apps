@@ -55,7 +55,7 @@ const fitLines = (lines: string[], max: number) =>
 
 /** 먼저 오는 버스부터. 오지 않는 버스는 뒤에 둔다 */
 export const busLines = (stop: Stop, board: Board, now: number): string[] => busRows(stop, board, now).map((x) => x.text)
-function busRows(stop: Stop, board: Board, now: number) {
+export function busRows(stop: Stop, board: Board, now: number) {
   const passed = Math.max(0, (now - board.at) / 1000)
   const routes = stop.routes.length ? stop.routes : board.buses
   return routes

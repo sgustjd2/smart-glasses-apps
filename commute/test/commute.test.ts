@@ -42,8 +42,12 @@ test('둘 다 있으면 한 화면에 함께, 밀면 노선과 정류장이 차�
   const [title, top, bottom] = view.layout!.boxes
   assert.match(title.text, /^출근길 · \d\d:\d\d 기준$/)
   assert.match(top.text, /^지하철 · 강남역 /)
-  assert.match(bottom.text, /^버스 · 시험회사앞 \(다음 /)
-  assert.ok(top.text.split('\n').length <= 3 && bottom.text.split('\n').length <= 4)
+  assert.match(bottom.text, /^버스 · 시험.+ \(다음 시험시청\)$/)
+  assert.equal(view.layout!.pics!.length, 4)
+  assert.ok(view.layout!.pics!.every((p) => p.w <= 288 && p.h <= 144 && p.x + p.w <= 576 && p.y + p.h <= 288))
+  assert.equal(view.plain!.boxes.length, 3)
+  const later = viewOf(w, NO_PINS, '', { ...state, now: NOW + 100_000 })
+  assert.equal(later.layout!.pics, undefined)
   assert.ok(view.layout!.boxes.every((b) => b.y + b.h <= 288))
   assert.match(viewOf(w, NO_PINS, 'subway|역삼|', state).body, /받는 중/)
 })
@@ -81,4 +85,14 @@ test('받기 전에 연 역은 받은 뒤에도 그 역이고, 열차나 버스�
   const [, top, bottom] = viewOf(w, NO_PINS, '', state).layout!.boxes
   assert.match(top.text, /받은 열차 정보가 없습니다/)
   assert.match(bottom.text, /도착 정보가 없습니다/)
+})
+
+test('긴 정류장 이름은 줄이고 방향을 남기며, 같은 번호의 방향을 적는다', () => {
+  const w = world()
+  w.stops = [{ ars: '99001', name: '아주긴이름의시험아파트정문앞사거리', dist: 40 }]
+  w.buses = new Map([['99001', { at: NOW, next: ['시청'], buses: w.buses.get('99001')!.buses.slice(0, 2).map((b, i) => ({ ...b, name: `472(${['가', '나'][i]}방면)` })) }]])
+  const view = viewOf(w, NO_PINS, '', state)
+  assert.ok(view.layout!.boxes.some((b) => /^버스 · .+… \(다음 시청\)$/.test(b.text)))
+  const drawn = JSON.stringify(view.layout!.pics)
+  assert.ok(drawn.includes('가방면') && drawn.includes('나방면'))
 })

@@ -30,8 +30,8 @@ export function createPhone(refresh: () => void) {
       setText('as-of', asOf)
       $('now').hidden = !next
       paint('now', next, () => (!next ? [] : [
-        make('p', 'sub', next.when),
         make('p', 'hero-num', next.big),
+        make('p', 'sub', next.when),
         make('p', 'title', next.title),
         ...(next.note ? [make('p', 'sub', next.note)] : []),
       ]))

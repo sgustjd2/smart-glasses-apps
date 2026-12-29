@@ -37,7 +37,8 @@ export function createHome(host: Host) {
         else if (req.url === '/connect' && app) message = await host.connect(app)
         else if (req.url === '/disconnect' && app) message = await host.disconnect(app)
         else return res.writeHead(404).end()
-        return res.writeHead(303, { Location: '/' }).end()
+        // 주소를 만들었거나 키를 넣었으면 그 앱의 QR 자리로, 알릴 것이 있으면 맨 위로 보낸다.
+        return res.writeHead(303, { Location: req.url !== '/disconnect' && app && !message ? `/#${app.id}` : '/' }).end()
       }
       if (req.url !== '/') return res.writeHead(404).end()
       const [net, needs] = await Promise.all([host.look(), host.needs()])

@@ -206,7 +206,7 @@ export function glassesView(brief: Brief, now: number, paused: boolean, page = 0
   const tasks = taskLine(brief.tasks, now)
   const jobs = jobLine(brief.jobs)
   const news = during ? '' : headline(brief.news)
-  const shown = (label: string, line: string): [string, string] => [label, line.replace(/^(할 일|AI) /, '')]
+  const shown = (label: string, line: string): [string, string] => [label, line.replace(/^할 일 (\d+)(?= ·|$)/, '$1건').replace(/^(할 일|AI) /, '')]
   const rows = [...(tasks ? [shown('할 일', tasks)] : []), ...(jobs ? [shown('AI', jobs)] : []), ...(during || !weather ? [] : [shown('날씨', weather)]), ...(news ? [['뉴스', news] as [string, string]] : [])]
 
   let layout: Layout | undefined

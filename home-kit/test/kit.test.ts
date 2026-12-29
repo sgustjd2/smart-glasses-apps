@@ -63,10 +63,11 @@ test('안내 화면: 준비된 앱만 QR이 나오고 글은 그대로 넣지 �
 })
 test('다른 웹사이트는 버튼을 대신 누를 수 없다', async () => {
   const done: string[] = []
+  const sent: string[] = []
   const home = createHome({ rows: () => [row('checklist'), row('live-chat')], look: async () => NET, needs: async () => ({}), connect: async (a) => { done.push(a.id); return '' }, disconnect: async () => '', setKey: async (a, k) => { done.push(`${a.id}:${k}`) } })
   await new Promise<void>((ok) => home.listen(0, '127.0.0.1', ok))
   const { port } = home.address() as AddressInfo
-  const ask = (method: string, path: string, headers = {}, body = '') => new Promise<number>((ok, no) => { request({ port, host: '127.0.0.1', path, method, headers }, (res) => { res.resume(); ok(res.statusCode!) }).on('error', no).end(body) })
+  const ask = (method: string, path: string, headers = {}, body = '') => new Promise<number>((ok, no) => { request({ port, host: '127.0.0.1', path, method, headers }, (res) => { res.resume(); if (res.headers.location) sent.push(res.headers.location); ok(res.statusCode!) }).on('error', no).end(body) })
   const origin = `http://127.0.0.1:${port}`
   assert.equal(await ask('GET', '/'), 200)
   assert.equal(await ask('GET', '/', { host: 'evil.example' }), 403)
@@ -78,5 +79,12 @@ test('다른 웹사이트는 버튼을 대신 누를 수 없다', async () => {
   assert.equal(await ask('POST', '/key', { origin }, 'id=live-chat&key=+abc+'), 303)
   assert.equal(await ask('POST', '/key', { origin }, 'key=abc'), 404)
   assert.deepEqual(done, ['checklist', 'live-chat:abc'])
+  assert.deepEqual(sent, ['/#checklist', '/#live-chat'])
   home.close()
+})
+
+test('주소를 만든 앱은 맨 위에 한 번만 나온다', () => {
+  const html = page([row('checklist'), row('rain-alert')], { ...NET, web: { 8457: 'http://127.0.0.1:5407' } }, {})
+  assert.ok(html.indexOf('지금 쓰는 앱') < html.indexOf('id="checklist"') && html.indexOf('id="checklist"') < html.indexOf('id="rain-alert"'))
+  assert.equal(html.split('id="checklist"').length, 2)
 })

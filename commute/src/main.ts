@@ -1,9 +1,10 @@
 import { AppLocationAccuracy, waitForEvenAppBridge } from '@evenrealities/even_hub_sdk'
-import { createGlasses } from '../../subway-arrival/src/glasses.ts'
+import { toLayout } from '../../subway-arrival/src/glasses.ts'
+import { createScene } from '../../subway-arrival/src/scene.ts'
 import { actionOf, createInputFilter } from '../../subway-arrival/src/input.ts'
 import { isPaused, shouldAsk } from '../../subway-arrival/src/polling.ts'
 import { inTurn } from '../../subway-arrival/src/turn.ts'
-import { NO_PINS, pageAt, pagesOf, parsePins, pickStation, pickStop, type Pins, viewOf, type World } from './commute.ts'
+import { type CommuteView, NO_PINS, pageAt, pagesOf, parsePins, pickStation, pickStop, type Pins, viewOf, type World } from './commute.ts'
 import { createPhone } from './phone.ts'
 import { busesAt, nearStations, nearStops, RelayFailure, trainsAt } from './relay.ts'
 
@@ -31,7 +32,7 @@ async function start() {
   let missed = false
   /** 가까운 곳이 하나도 없는 까닭 */
   let empty = '가까운 역과 정류장이 없습니다'
-  let glasses: Awaited<ReturnType<typeof createGlasses>> | undefined
+  let glasses: Awaited<ReturnType<typeof createScene<CommuteView>>> | undefined
 
   const view = () => {
     const now = Date.now()
@@ -156,7 +157,8 @@ async function start() {
   render()
 
   try {
-    glasses = await createGlasses(bridge, view())
+    // 그림을 보낼 수 없으면 두 칸짜리 글 화면으로 돌아간다.
+    glasses = await createScene<CommuteView>(bridge, view(), (v, noPics) => (noPics && v.plain ? v.plain : toLayout(v, noPics)))
     render()
   } catch (error) {
     console.error('안경 화면을 만들지 못함', error)
