@@ -4,7 +4,7 @@
   --surface: #f3f4f6;
   --surface-strong: #e9ebee;
   --text: #17191c;
-  --muted: #5a616c;
+  --muted: #4b525d;
   --line: #e6e8eb;
   --control: #848b95;
   --accent: #0b7a3b;
@@ -22,13 +22,13 @@
   --t-hud: clamp(16px, 2.4vw, 26px);
   --overlay-shadow: 0 8px 24px rgb(0 0 0 / .12);
 
-  /* 글자: 13 보조표시, 15 보조글, 16 본문, 20 구역 제목, 32 화면 제목(폰 24). 굵기 400, 600, 700 */
+  /* 글자: 14 보조표시, 15 보조글, 17 본문, 20 구역 제목, 32 화면 제목(폰 24). 굵기 400, 600, 700 */
   --w-regular: 400;
   --w-strong: 600;
   --w-bold: 700;
-  --t-xs: 13px;
+  --t-xs: 14px;
   --t-sm: 15px;
-  --t-md: 16px;
+  --t-md: 17px;
   --t-lg: 20px;
   --title: 32px;
 

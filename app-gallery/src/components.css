@@ -9,7 +9,7 @@ body {
   background: var(--bg);
   min-height: 100vh;
   color: var(--text);
-  font: var(--w-regular) var(--t-md)/1.6 -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', system-ui, sans-serif;
+  font: var(--w-regular) var(--t-md)/1.65 -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', system-ui, sans-serif;
   word-break: keep-all;
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
@@ -79,7 +79,7 @@ details p { padding-bottom: 16px; }
 .stars i.on { background: var(--text); -webkit-mask-image: var(--i-star-full); mask-image: var(--i-star-full); }
 
 /* 카드: 선 하나. 그림자는 떠 있는 것에만 */
-.board, .form > section, .form > form > section, #own > section, #feedback > form, #login, .detail .checks, #app .side,
+.board, #feedback > form, #login, .detail .checks, #app .side,
 #own .rows > li, #manage .rows > li, #ratings .rows > li, #feedback .rows > li {
   padding: 24px; border: 1px solid var(--line); border-radius: var(--r-lg);
 }
