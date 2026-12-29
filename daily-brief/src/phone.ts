@@ -26,23 +26,17 @@ export function createPhone(refresh: () => void) {
 
   return {
     render(view: GlassesView) {
-      const { asOf, weather, next, news } = view.phone!
+      const { asOf, next, rows } = view.phone!
       setText('as-of', asOf)
       $('now').hidden = !next
       paint('now', next, () => (!next ? [] : [
         make('p', 'sub', next.when),
         make('p', 'hero-num', next.big),
         make('p', 'title', next.title),
+        ...(next.note ? [make('p', 'sub', next.note)] : []),
       ]))
-      // 이름표와 값으로 나눠 보여 준다. 이름표와 겹치는 앞말은 뺀다. 위에 크게 둔 일정은 다시 적지 않는다.
-      // 이름표가 없으면 본문은 한 문장의 안내라 나누지 않는다.
-      const lines = view.labels?.length ? view.body.split('\n') : [view.body.replace('\n', ' ')]
-      const rows = lines.map((line, i) => [view.labels?.[i] ?? '', line.replace(/^(할 일|AI) /, '')])
-        .filter(([label]) => !(next && label === '일정') && label !== '뉴스')
-      if (weather) rows.push(['날씨', weather])
-      // 폰에서는 제목을 자르지 않고 다 보여 준다.
-      if (news) rows.push(['뉴스', news])
-      paint('now-body', rows, () => rows.map(([label, text]) => make('li', 'item', make('div', 'item-main', ...(label ? [make('div', 'sub', label)] : []), make('div', '', text)))))
+      $('now-body').hidden = !rows.length
+      paint('now-body', rows, () => rows.map(([label, text]) => make('li', 'item', make('div', 'item-main', make('div', 'sub', label), make('div', '', text)))))
       setText('now-hint', view.hint.trim())
     },
   }

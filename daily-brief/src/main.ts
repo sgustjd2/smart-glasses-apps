@@ -1,5 +1,5 @@
 import { AppLocationAccuracy, waitForEvenAppBridge } from '@evenrealities/even_hub_sdk'
-import { emptyBrief, type Brief, glassesView } from './brief.ts'
+import { emptyBrief, type Brief, glassesView, momentKey, todayTasks } from './brief.ts'
 import { createGlasses } from './glasses.ts'
 import { actionOf, createInputFilter } from './input.ts'
 import { createPhone } from './phone.ts'
@@ -14,11 +14,14 @@ async function start() {
   const brief = emptyBrief()
   let touchedAt = Date.now()
   let fresh = false
+  /** 0은 브리핑, 1부터는 할 일 한 건씩 */
+  let page = 0
+  let moment = ''
   let glasses: Awaited<ReturnType<typeof createGlasses>> | undefined
   const asked: Partial<Record<keyof Brief, number>> = {}
   const running = new Set<keyof Brief>()
 
-  const view = () => glassesView(brief, Date.now(), isPaused(Date.now(), touchedAt))
+  const view = () => glassesView(brief, Date.now(), isPaused(Date.now(), touchedAt), page)
 
   /** 위치를 확인하고 그곳의 예보를 받는다. 위치는 어디에도 저장하지 않는다 */
   async function weather() {
@@ -48,6 +51,9 @@ async function start() {
     // 폰 화면이 꺼져도 안경은 보고 있을 수 있어, 가려져 있어도 받는다.
     fresh = tapped
     for (const key of Object.keys(loaders) as (keyof Brief)[]) load(key, tapped)
+    // 일정이 시작되거나 가까워지면 할 일을 보던 중이어도 첫 화면으로 돌아온다.
+    const key = momentKey(brief.events, Date.now())
+    if (key !== moment) { moment = key; page = 0 }
     const now = view()
     glasses?.show(now)
     phone.render(now)
@@ -62,6 +68,9 @@ async function start() {
     touchedAt = now
     if (action === 'exit') void bridge.shutDownPageContainer(1)
     if (action === 'refresh') glasses?.invalidate()
+    const pages = todayTasks(brief.tasks, now).length + 1
+    if (action === 'next' || action === 'prev') page = (Math.min(page, pages - 1) + (action === 'next' ? 1 : pages - 1)) % pages
+    if (action === 'tap') page = 0
     render(action === 'tap' || action === 'refresh')
   })
 

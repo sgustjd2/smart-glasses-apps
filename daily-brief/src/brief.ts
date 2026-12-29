@@ -2,8 +2,8 @@
 import { getTextWidth } from '@evenrealities/pretext'
 import type { Box, Layout, Pic } from './scene.ts'
 import { type CalendarEvent, nextOf, upcoming } from '../../next-event/src/events.ts'
-import { needsMask, worstOf } from '../../rain-alert/src/air.ts'
-import type { Headline } from '../../news-headlines/src/news.ts'
+import { advice, needsMask, worstOf } from '../../rain-alert/src/air.ts'
+import { wrap, type Headline } from '../../news-headlines/src/news.ts'
 import type { Job } from '../../ai-board/src/jobs.ts'
 import type { Forecast } from '../../rain-alert/src/forecast.ts'
 import { OLD_MS, summary } from '../../rain-alert/src/view.ts'
@@ -15,7 +15,7 @@ export type Part<T> = { value?: T; at?: number; off?: boolean; error?: string }
 export type Brief = { weather: Part<Forecast>; events: Part<CalendarEvent[]>; tasks: Part<Task[]>; jobs: Part<Job[]>; news: Part<Headline[]> }
 export type GlassesView = { status: string; body: string; hint: string; hintBright: boolean; focus?: number; paragraph?: boolean; labels?: string[]; layout?: Layout; phone?: Summary }
 /** 폰 화면이 안경과 같은 내용을 나눠 그릴 때 쓰는 값 */
-export type Summary = { asOf: string; weather: string; next?: { big: string; when: string; title: string }; news: string }
+export type Summary = { asOf: string; next?: { big: string; when: string; title: string; note?: string }; rows: [string, string][] }
 
 export const emptyBrief = (): Brief => ({ weather: {}, events: {}, tasks: {}, jobs: {}, news: {} })
 
@@ -61,11 +61,13 @@ export function eventLine({ value, off, error }: Part<CalendarEvent[]>, now: num
   return day ? `${day} ${clock(e.start)} · ${e.title}` : `${clock(e.start)} (${until(e.start - now)}) ${e.title}`
 }
 
+/** 지난 것, 오늘 것, 기한 없는 것. 말로 적은 것은 기한이 없다 */
+export const todayTasks = ({ value }: Part<Task[]>, now: number): Task[] => (value ?? []).filter((t) => t.due === null || t.due < startOfDay(now) + 86_400_000)
+
 export function taskLine({ value, off, error }: Part<Task[]>, now: number): string {
   if (off) return ''
   if (!value) return error === 'permission' ? '맥에서 미리 알림 접근을 허용해 주세요' : error ? '할 일 확인 못 함' : '할 일 확인 중'
-  // 내일 이후의 것만 뺀다. 말로 적은 것은 기한이 없다.
-  const today = value.filter((t) => t.due === null || t.due < startOfDay(now) + 86_400_000)
+  const today = todayTasks({ value }, now)
   return today.length ? `할 일 ${today.length} · ${today[0].title}` : '오늘 할 일 없음'
 }
 
@@ -130,10 +132,59 @@ function sceneOf(brief: Brief, e: CalendarEvent, title: string, bright: boolean,
   }
 }
 
-export function glassesView(brief: Brief, now: number, paused: boolean): GlassesView {
+/** 이 안에 시작하는 일정이 있으면 나가기 전 화면 */
+const SOON_MS = 60 * 60_000
+
+type Moment = { mode: 'during' | 'before'; event: CalendarEvent; next?: CalendarEvent } | { mode: 'normal' }
+/** 일정 시각만 보고 고른다. 종일 일정은 상황을 바꾸지 않는다 */
+export function momentOf({ value, off }: Part<CalendarEvent[]>, now: number): Moment {
+  const timed = off ? [] : (value ?? []).filter((e) => !e.allDay).sort((a, b) => a.start - b.start)
+  const later = timed.filter((e) => e.start > now)
+  const current = timed.filter((e) => e.start <= now && e.end > now).sort((a, b) => a.end - b.end)[0]
+  if (current) return { mode: 'during', event: current, next: later.find((e) => dayOf(e.start, now) === '') }
+  return later[0] && later[0].start - now <= SOON_MS ? { mode: 'before', event: later[0] } : { mode: 'normal' }
+}
+
+const span = (ms: number) => until(ms).replace(/ 뒤$/, '')
+
+/** 일정 중과 일정 전: 남은 시간을 크게, 아래에 제목과 상자 하나 */
+function countScene(key: string, title: string, big: string, label: string, name: string, card: string, bright: boolean): Layout {
+  return {
+    key,
+    boxes: [
+      { x: 8, y: 4, w: 560, h: 35, text: fitIn(title, 548), color: bright ? 4 : 2 },
+      { x: 304, y: 84, w: 268, h: 35, text: fitIn(label, 256) },
+      { x: 8, y: 164, w: 560, h: 35, text: fitIn(name, 548) },
+      ...(card ? [{ x: 8, y: 208, w: 560, h: 72, text: card, border: 1 }] : []),
+    ],
+    pics: [{ x: 8, y: 48, w: 288, h: 112, ops: [['text', big, 4, 84, big.includes('시간') ? 52 : 88, '#fff', 'left', 280]] }],
+  }
+}
+
+/** 밀어서 넘기는 할 일 한 건 */
+function taskScene(tasks: Task[], page: number, title: string, bright: boolean, now: number): Layout {
+  const t = tasks[page - 1]
+  const late = t.due !== null && t.due < startOfDay(now) ? '기한 지남' : ''
+  return {
+    key: 'task',
+    boxes: [
+      { x: 8, y: 4, w: 560, h: 35, text: fitIn(`할 일 ${page}/${tasks.length} · ${title}`, 548), color: bright ? 4 : 2 },
+      { x: 8, y: 56, w: 560, h: 95, text: wrap(t.title, 3).join('\n'), border: 1 },
+      { x: 8, y: 178, w: 560, h: 35, text: oneLine([t.list, late].filter(Boolean).join(' · ')) || ' ', color: 2 },
+    ],
+  }
+}
+
+/** 상황이 바뀌었는지 볼 때 쓰는 값 */
+export const momentKey = (events: Part<CalendarEvent[]>, now: number) => {
+  const m = momentOf(events, now)
+  return m.mode === 'normal' ? m.mode : `${m.mode}|${m.event.id}|${m.event.start}`
+}
+
+/** page 0은 상황에 맞는 화면, 1부터는 할 일 한 건씩 */
+export function glassesView(brief: Brief, now: number, paused: boolean, page = 0): GlassesView {
   const date = new Date(now)
-  const rows = [['일정', eventLine(brief.events, now)], ['할 일', taskLine(brief.tasks, now)], ['AI', jobLine(brief.jobs)], ['뉴스', newsLine(brief.news)]].filter(([, line]) => line)
-  const lines = rows.map(([, line]) => line)
+  const moment = momentOf(brief.events, now)
   const locals = [brief.events, brief.tasks, brief.jobs]
   const stale = locals.some((p) => p.error && p.value)
   const offline = locals.every((p) => p.error === 'offline')
@@ -141,13 +192,53 @@ export function glassesView(brief: Brief, now: number, paused: boolean): Glasses
   // 화면이 멈추면 스스로 알릴 수 없어, 받은 시각을 늘 제목에 둔다. 아직 받은 것이 없으면 날짜를 둔다.
   const when = Number.isFinite(at) ? `${clock(at)} 기준` : `${date.getMonth() + 1}/${date.getDate()} (${WEEKDAY[date.getDay()]})`
   const weather = weatherText(brief.weather, now)
-  const status = [when, weather].filter(Boolean).join(' · ')
+  // 일정 중에는 그 일정에 집중하게 날씨와 뉴스를 숨긴다.
+  const during = moment.mode === 'during'
+  const status = [when, during ? '' : weather].filter(Boolean).join(' · ')
   const hint = offline ? '내 서버에 연결되지 않습니다'
-    : paused ? `멈춤 · ${when} · 누르면 새로`
+    // 일정 중과 일정 전에는 남은 시간이 계속 줄어, 멈췄다고 하지 않고 일정을 받은 때만 알린다.
+    : paused ? (moment.mode === 'normal' ? `멈춤 · ${when} · 누르면 새로` : `일정 ${when}`)
       : stale ? `일부는 이전 내용 · ${when}`
         : ' '
-  const next = !brief.events.off && brief.events.value ? pickEvent(brief.events.value, now) : undefined
-  const layout = next && sceneOf(brief, next, hint.trim() || status, offline || !!stale, now)
-  const phone: Summary = { asOf: when, weather, next: next && { big: bigText(next, now), when: whenText(next, now), title: next.title }, news: headline(brief.news) }
-  return { phone, layout, status: oneLine(status), body: lines.map(oneLine).join('\n') || "'다음 일정' 앱에 캘린더를 연결하면\n일정이 나옵니다", labels: rows.map(([label]) => label), focus: rows.length ? 0 : undefined, hint: oneLine(hint) || ' ', hintBright: offline || stale }
+  const title = hint.trim() || status
+  const bright = offline || !!stale
+
+  const tasks = taskLine(brief.tasks, now)
+  const jobs = jobLine(brief.jobs)
+  const news = during ? '' : headline(brief.news)
+  const shown = (label: string, line: string): [string, string] => [label, line.replace(/^(할 일|AI) /, '')]
+  const rows = [...(tasks ? [shown('할 일', tasks)] : []), ...(jobs ? [shown('AI', jobs)] : []), ...(during || !weather ? [] : [shown('날씨', weather)]), ...(news ? [['뉴스', news] as [string, string]] : [])]
+
+  let layout: Layout | undefined
+  let next: Summary['next']
+  let body: [string, string][]
+  if (moment.mode !== 'normal') {
+    const e = moment.event
+    const big = span((during ? e.end : e.start) - now)
+    const label = during ? `남음 · ~${clock(e.end)}` : `뒤 시작 · ${clock(e.start)}`
+    const then = during ? moment.next : undefined
+    const forecast = brief.weather.value
+    // 나갈 때 챙길 것. 챙길 것이 없으면 날씨를 둔다.
+    const take = during || !forecast ? '' : advice(summary(forecast, now).umbrella, forecast.air) || weather
+    const card = during ? (then ? [`다음 · ${clock(then.start)}`, then.title] : ['다음 일정 없음']) : [e.place, take].filter(Boolean)
+    layout = countScene(`${moment.mode}|${e.id}|${e.start}`, title, big, label, e.title, card.map((line) => fitIn(line, 544)).join('\n'), bright)
+    next = { big, when: label, title: e.title, note: card.join(' · ') }
+    body = [['일정', e.title], ['일정', `${big} ${label}`], ...card.map((line): [string, string] => ['일정', line])]
+  } else {
+    const event = !brief.events.off && brief.events.value ? pickEvent(brief.events.value, now) : undefined
+    if (event) {
+      layout = sceneOf(brief, event, title, bright, now)
+      next = { big: bigText(event, now), when: whenText(event, now), title: event.title }
+    }
+    body = [['일정', eventLine(brief.events, now)], ['할 일', tasks], ['AI', jobs], ['뉴스', newsLine(brief.news)]]
+    body = body.filter(([, line]) => line)
+  }
+  // 캘린더가 없으면 상황 화면이 나오지 않는 까닭을 알린다.
+  const connect: [string, string][] = brief.events.off ? [['일정', "'다음 일정' 앱에 캘린더를 연결하면 일정 중·일정 전 화면이 나옵니다"]] : []
+  const phone: Summary = { asOf: when, next, rows: [...connect, ...(next || !body.some(([label]) => label === '일정') ? [] : [shown('일정', eventLine(brief.events, now))]), ...rows] }
+
+  const list = todayTasks(brief.tasks, now)
+  if (page > 0 && page <= list.length) layout = taskScene(list, page, hint.trim() || when, bright, now)
+
+  return { phone, layout, status: oneLine(status), body: body.map(([, line]) => oneLine(line)).join('\n') || "'다음 일정' 앱에 캘린더를 연결하면\n일정이 나옵니다", labels: body.map(([label]) => label), focus: body.length ? 0 : undefined, hint: oneLine(hint) || ' ', hintBright: offline || stale }
 }
