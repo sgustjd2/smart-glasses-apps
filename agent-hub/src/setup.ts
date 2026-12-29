@@ -6,14 +6,14 @@ const PATH = '/v1/chat/completions'
 const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname)
 
 function row(name: string, value: string, copy = false): HTMLElement {
-  const li = document.createElement('li')
-  const text = document.createElement('div')
+  const li = Object.assign(document.createElement('li'), { className: 'item' })
+  const text = Object.assign(document.createElement('div'), { className: 'item-main' })
   const label = Object.assign(document.createElement('b'), { textContent: name })
-  const body = Object.assign(document.createElement('span'), { textContent: value })
+  const body = Object.assign(document.createElement('span'), { className: 'sub', textContent: value })
   text.append(label, body)
   li.append(text)
   if (copy) {
-    const button = Object.assign(document.createElement('button'), { type: 'button', textContent: '복사' })
+    const button = Object.assign(document.createElement('button'), { type: 'button', className: 'btn', textContent: '복사' })
     button.setAttribute('aria-label', `${name} 복사`)
     button.addEventListener('click', async () => {
       try {

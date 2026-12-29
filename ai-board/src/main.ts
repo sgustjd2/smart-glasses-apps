@@ -34,7 +34,7 @@ async function start() {
     if (shouldAsk(Date.now(), askedAt, touchedAt, false)) void ask()
     const view = glassesView(board, Date.now())
     glasses?.show(view)
-    phone.render(board.jobs, view)
+    phone.render(board, view)
   }
 
   const phone = createPhone(() => { touchedAt = Date.now(); void ask() })

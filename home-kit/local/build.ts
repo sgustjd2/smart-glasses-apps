@@ -5,6 +5,7 @@ import { homedir, userInfo } from 'node:os'
 import { join } from 'node:path'
 import { build } from 'vite'
 import { APPS } from './apps.ts'
+import { STYLES } from './page.ts'
 
 const HERE = join(import.meta.dirname, '..')
 const REPO = join(HERE, '..')
@@ -36,6 +37,8 @@ writeFileSync(join(KIT, 'start-mac.command'), readFileSync(source('start-mac.com
 chmodSync(join(KIT, 'start-mac.command'), 0o755)
 writeFileSync(join(KIT, 'start-windows.cmd'), readFileSync(source('start-windows.cmd'), 'utf8').replace(/\r?\n/g, '\r\n'))
 for (const name of ['no-node.txt', 'stopped.txt']) copyFileSync(source(name), join(FILES, name))
+// 안내 화면이 읽는 모양 파일
+for (const name of STYLES) copyFileSync(join(HERE, 'local', name), join(FILES, name))
 // 저장소 안의 링크는 받은 폴더에서 열리지 않으므로 글만 남긴다.
 writeFileSync(join(KIT, 'README.md'), readFileSync(join(HERE, 'README.md'), 'utf8').split('\n## 개발자')[0].replace(/\[([^\]]+)\]\(\.\.[^)]*\)/g, '$1'))
 

@@ -1,5 +1,5 @@
 // 폰 화면. 안경과 같은 요약과 앞으로의 시간별 예보를 보여 준다.
-import { ahead, type Board, type GlassesView, WET_MM } from './view.ts'
+import { ahead, type Board, type GlassesView, summary, WET_MM } from './view.ts'
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
 const setText = (id: string, text: string) => { if ($(id).textContent !== text) $(id).textContent = text }
@@ -9,9 +9,23 @@ function setLines(id: string, body: string, focus?: number) {
   const key = `${focus}\n${body}`
   if (el.dataset.key === key) return
   el.dataset.key = key
-  el.replaceChildren(...body.split('\n').map((text, i) => Object.assign(document.createElement('div'), { textContent: text, className: focus === undefined || focus === i ? '' : 'sub' })))
+  el.replaceChildren(...(body ? body.split('\n') : []).map((text, i) => Object.assign(document.createElement('div'), { textContent: text, className: focus === undefined || focus === i ? '' : 'sub' })))
 }
 const HOUR = 3_600_000
+const make = (tag: string, className: string, ...children: (Node | string)[]) => {
+  const el = document.createElement(tag)
+  el.className = className
+  el.append(...children)
+  return el
+}
+/** 1초마다 불리므로 보이는 것이 바뀔 때만 다시 그린다 */
+function paint(id: string, key: unknown, nodes: () => Node[]) {
+  const el = $(id)
+  const json = JSON.stringify(key)
+  if (el.dataset.key === json) return
+  el.dataset.key = json
+  el.replaceChildren(...nodes())
+}
 
 export function createPhone(refresh: () => void) {
   let shown = ''
@@ -20,13 +34,30 @@ export function createPhone(refresh: () => void) {
 
   return {
     render(board: Board | null, view: GlassesView) {
-      setText('now-status', view.status)
-      setLines('now-body', view.body, view.focus)
+      const now = Date.now()
+      const s = board && ahead(board.forecast, now).length ? summary(board.forecast, now) : undefined
+      const temp = s ? Math.round(board!.forecast.temp) : 0
+      setText('as-of', board ? `${new Date(board!.at).toTimeString().slice(0, 5)} 기준` : '')
+      setText('now-status', s || view.status === '비 알림' ? '' : view.status)
+      $('now-status').hidden = !$('now-status').textContent
+      // 아직 비가 오지 않고 첫 비가 1시간 넘게 남았으면 그 시각을 크게 둔다.
+      const first = s && !board!.forecast.wet ? ahead(board!.forecast, now).find((h) => h.mm >= WET_MM) : undefined
+      const from = first && first.end - HOUR > now ? new Date(first.end - HOUR) : undefined
+      // 안경에서 시간별 장을 넘겨도 폰 위쪽에는 늘 요약을 둔다. 시간별은 아래 표에 있다.
+      const day = from && from.getDate() !== new Date(now).getDate() ? '내일' : ''
+      paint('hero', s && [s, temp, from?.getTime(), day], () => (!s ? [] : [
+        ...(from
+          ? [...(day ? [make('p', 'sub', day)] : []), make('p', 'hero-num', `${from.getHours()}`, make('small', '', '시')), make('p', 'title', `쯤부터 ${first!.snow ? '눈' : '비'}`)]
+          : [make('p', 'title head', s.head)]),
+        make('p', 'sub', [`지금 ${temp}도`, s.chance === null ? '' : `강수 확률 최대 ${s.chance}%`, s.umbrella ? '우산 챙기세요' : ''].filter(Boolean).join(' · ')),
+      ]))
+      setLines('now-body', s ? '' : view.body, view.focus)
       setText('now-hint', view.hintBright ? view.hint : '')
       const hours = board ? ahead(board.forecast, Date.now()) : []
       const key = JSON.stringify(hours)
       if (key === shown) return
       shown = key
+      $('hourly').hidden = !hours.length
       $('hours').replaceChildren(...hours.map((h) => {
         const tr = document.createElement('tr')
         const cells = [`${new Date(h.end - HOUR).getHours()}시`, `${Math.round(h.temp)}도`, h.chance === null ? '-' : `${h.chance}%`, h.mm >= WET_MM ? `${h.snow ? '눈' : '비'} ${h.mm.toFixed(1)}mm` : '-']

@@ -7,39 +7,43 @@
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <p id="loading">불러오는 중입니다. Even 앱에서 열어야 합니다.</p>
-    <main id="app" hidden>
+    <p id="loading" class="loading">불러오는 중입니다. Even 앱에서 열어야 합니다.</p>
+    <main id="app" class="screen" hidden>
       <div id="home">
-        <h1>챙길 것 확인</h1>
+        <header class="topbar"><h1>챙길 것 확인</h1></header>
         <p id="save-status" class="error" role="status"></p>
 
         <section id="current" hidden>
-          <h2 id="current-name"></h2>
-          <p id="count" class="note"></p>
-          <div id="money" hidden>
-            <p id="total"></p>
-            <p id="budget-left"></p>
-            <p id="missing" class="note"></p>
+          <div class="panel">
+            <h2 id="current-name" class="title"></h2>
+            <p id="left" class="hero-num"></p>
+            <p id="count" class="sub"></p>
+            <div id="money" hidden>
+              <p id="total"></p>
+              <p id="budget-left" class="sub"></p>
+              <p id="missing" class="note"></p>
+            </div>
           </div>
           <form id="add-form">
-            <label for="more">더 담기</label>
-            <div class="row">
-              <input id="more" autocomplete="off" placeholder="우유 3200원, 계란" enterkeyhint="done" />
-              <button type="submit">담기</button>
+            <h2 class="section-title"><label for="more">더 담기</label></h2>
+            <div class="input-row">
+              <input id="more" class="input" autocomplete="off" placeholder="우유 3200원, 계란" enterkeyhint="done" />
+              <button type="submit" class="btn">담기</button>
             </div>
           </form>
           <div id="items"></div>
-          <button id="restart" type="button"></button>
+          <button id="restart" type="button" class="btn btn-block"></button>
         </section>
 
-        <h2>내 목록</h2>
+        <h2 class="section-title">내 목록</h2>
         <p id="no-list" class="note">아직 목록이 없습니다.</p>
-        <ul id="lists"></ul>
-        <button id="new" class="primary" type="button">새 목록 만들기</button>
+        <ul id="lists" class="panel list"></ul>
+        <button id="new" class="btn btn-primary btn-block" type="button">새 목록 만들기</button>
 
-        <details>
+        <details class="fold">
           <summary>조작법과 안내</summary>
-          <dl>
+          <h2 class="section-title">안경 조작</h2>
+          <dl class="facts">
             <dt>누르기</dt><dd>챙김으로 표시하고 다음으로</dd>
             <dt>아래로 밀기</dt><dd>건너뛰고 다음 것 보기</dd>
             <dt>위로 밀기</dt><dd>앞의 것 보기. 챙긴 것은 누르면 되돌리기</dd>
@@ -50,26 +54,32 @@
       </div>
 
       <div id="editor" hidden>
-        <h1 id="editor-title"></h1>
+        <header class="topbar"><h1 id="editor-title"></h1></header>
         <div id="template-box">
-          <p>기본 목록에서 시작하기</p>
-          <div id="templates"></div>
+          <p class="sub">기본 목록에서 시작하기</p>
+          <div id="templates" class="chips"></div>
         </div>
-        <label for="name">목록 이름</label>
-        <input id="name" maxlength="40" autocomplete="off" />
-        <label for="text">챙길 것</label>
-        <p class="note">한 줄에 하나씩 적거나 쉼표로 나눕니다.</p>
-        <textarea id="text" rows="12" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
-        <details>
+        <div class="field">
+          <label class="field-label" for="name">목록 이름</label>
+          <input id="name" class="input" maxlength="40" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label class="field-label" for="text">챙길 것</label>
+          <p class="note">한 줄에 하나씩 적거나 쉼표로 나눕니다.</p>
+          <textarea id="text" class="input" rows="12" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+        </div>
+        <details class="fold">
           <summary>묶음과 가격 적는 법</summary>
           <p class="note">메모나 카톡의 목록을 붙여넣어도 됩니다. [옷]처럼 적으면 묶음 이름이 됩니다.</p>
           <p class="note">'우유 3200원', '라면 900원 5개'처럼 가격을 적으면 합계를 냅니다.</p>
         </details>
-        <label for="budget">예산 (없으면 비워 두세요)</label>
-        <input id="budget" inputmode="numeric" autocomplete="off" placeholder="50000" />
-        <p id="editor-status" class="note" role="status"></p>
-        <button id="save" class="primary" type="button" disabled>저장</button>
-        <button id="cancel" type="button">취소</button>
+        <div class="field">
+          <label class="field-label" for="budget">예산 (없으면 비워 두세요)</label>
+          <input id="budget" class="input" inputmode="numeric" autocomplete="off" placeholder="50000" />
+        </div>
+        <p id="editor-status" class="note status" role="status"></p>
+        <button id="save" class="btn btn-primary btn-block" type="button" disabled>저장</button>
+        <button id="cancel" class="btn btn-block" type="button">취소</button>
       </div>
     </main>
     <script type="module" src="/src/main.ts"></script>

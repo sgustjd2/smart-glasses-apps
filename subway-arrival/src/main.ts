@@ -87,7 +87,8 @@ async function start() {
     if (station && shouldAsk(Date.now(), asked.get(station), touchedAt, tapped)) void ask(station)
     const now = view()
     glasses?.show(now)
-    phone.render(state, near, station, now)
+    const board = (station && boards.get(station)) || null
+    phone.render(state, near, station, now, board, lineNow(linesOf(board)))
   }
 
   function commit(next: AppState): Promise<boolean> {

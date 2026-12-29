@@ -181,7 +181,7 @@ export function createPhone(host: Host) {
 
   return {
     render(s: AppState, list: Exhibit[], view: GlassesView) {
-      setLines('now', [[view.status, 'sub'], [view.title, 'main'], [view.body, ''], [view.hint.trim(), 'sub']])
+      setLines('now', [[view.status, 'sub'], [view.title, 'title'], [view.body, ''], [view.hint.trim(), 'sub']])
       const key = JSON.stringify([s.text, s.points, s.index])
       if (key === shown) return
       shown = key
@@ -190,14 +190,18 @@ export function createPhone(host: Host) {
       $('place').hidden = !list.length
       setText('placed', !list.length ? '박물관 누리집이나 안내지의 글을 복사해 넣으세요.' : placed ? `${list.length}개 가운데 ${placed}개의 자리를 찍었습니다.` : '자리를 찍으면 안경에 약도가 함께 나옵니다.')
       $('list').replaceChildren(...list.map((x, i) => {
-        const li = document.createElement('li')
+        const li = Object.assign(document.createElement('li'), { className: 'item' })
         const b = document.createElement('button')
         b.type = 'button'
-        b.className = 'choose'
-        b.textContent = `${x.area ? `${x.area} · ` : ''}${nameOf(x)}`
+        b.className = 'pick'
+        b.append(Object.assign(document.createElement('div'), { textContent: `${x.area ? `${x.area} · ` : ''}${nameOf(x)}` }))
         b.setAttribute('aria-pressed', String(i === s.index))
         b.addEventListener('click', () => void host.commit({ ...host.getState(), index: i }))
         li.append(b)
+        if (i === s.index) {
+          li.setAttribute('aria-current', 'true')
+          b.append(Object.assign(document.createElement('div'), { className: 'sub', textContent: '안경에 표시 중' }))
+        }
         return li
       }))
     },

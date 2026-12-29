@@ -10,23 +10,23 @@
   </head>
   <body>
     <noscript>이 화면은 자바스크립트를 켜야 쓸 수 있습니다.</noscript>
-    <main id="message" class="message">
+    <main id="message" class="screen message">
       <h1 id="message-title">강의방에 들어가는 중입니다</h1>
       <p id="message-text"></p>
       <form id="code-form" class="code-form" hidden>
         <label for="code">강의방 코드 6자</label>
-        <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" maxlength="12" />
+        <input id="code" class="input" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" maxlength="12" />
         <p id="code-error" class="error" role="alert"></p>
-        <button class="primary" type="submit">들어가기</button>
+        <button class="btn btn-primary btn-block" type="submit">들어가기</button>
       </form>
     </main>
 
-    <main id="live" hidden>
+    <main id="live" class="screen" hidden>
       <h1>강의가 어떤가요?</h1>
       <p class="note">이름 없이 전달됩니다.</p>
       <div class="reactions" role="group" aria-label="내 반응">
-        <button id="ok" class="reaction ok" type="button" aria-pressed="false">이해했어요</button>
-        <button id="hard" class="reaction hard" type="button" aria-pressed="false">어려워요</button>
+        <button id="ok" class="btn chip reaction ok" type="button" aria-pressed="false">이해했어요</button>
+        <button id="hard" class="btn chip reaction hard" type="button" aria-pressed="false">어려워요</button>
       </div>
       <p id="reaction-status" class="status" role="status"></p>
 
@@ -35,9 +35,9 @@
           <label for="question">질문</label>
           <span id="count" class="note">0/100</span>
         </div>
-        <textarea id="question" rows="3" aria-describedby="privacy ask-status"></textarea>
+        <textarea id="question" class="input" rows="3" aria-describedby="privacy ask-status"></textarea>
         <p id="privacy" class="note">강사만 봅니다. 이름이나 연락처는 쓰지 마세요.<span id="unencrypted" hidden> 이 연결은 암호화되지 않아 같은 와이파이에서 엿볼 수 있습니다.</span></p>
-        <button id="send" class="primary" type="submit">질문 보내기</button>
+        <button id="send" class="btn btn-primary btn-block" type="submit">질문 보내기</button>
         <p id="ask-status" class="status" role="status"></p>
       </form>
     </main>

@@ -33,14 +33,19 @@ function drawChoices(s: TeacherState) {
   $('choices').replaceChildren(...s.addresses.map((a) => {
     const button = document.createElement('button')
     button.type = 'button'
-    button.textContent = [a.name, a.ip, KIND[a.kind]].filter(Boolean).join(' · ')
+    button.className = 'pick'
+    const line = (text: string, name = '') => Object.assign(document.createElement('div'), { textContent: text, className: name })
+    button.append(line(a.name || a.ip), line([a.name && a.ip, KIND[a.kind], a.ip === s.ip && '사용 중'].filter(Boolean).join(' · '), 'sub num'))
     button.disabled = a.kind === 'public'
     button.setAttribute('aria-pressed', String(a.ip === s.ip))
     button.addEventListener('click', async () => {
       await fetch(`/api/address/${a.ip}`, { method: 'POST' }).catch(() => {})
       void update()
     })
-    return button
+    const item = Object.assign(document.createElement('li'), { className: 'item' })
+    if (a.ip === s.ip) item.setAttribute('aria-current', 'true')
+    item.append(button)
+    return item
   }))
 }
 

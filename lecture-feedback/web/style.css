@@ -1,108 +1,41 @@
-:root {
-  color-scheme: light dark;
-  --page: #f3f5f1;
-  --field: #ffffff;
-  --text: #17201a;
-  --muted: #55605a;
-  --line: #7d8a82;
-  --ok: #1b6a3f;
-  --hard: #963a10;
-  --on-color: #ffffff;
-  --error: #a3231b;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --page: #151a17;
-    --field: #202722;
-    --text: #e8ede9;
-    --muted: #a7b2ab;
-    --line: #75827a;
-    --ok: #7fd3a0;
-    --hard: #f3a37d;
-    --on-color: #10150f;
-    --error: #ff9d94;
-  }
-}
-* { box-sizing: border-box; }
-[hidden] { display: none !important; }
-body {
-  margin: 0 auto;
-  max-width: 520px;
-  padding: 20px 20px 88px;
-  background: var(--page);
-  color: var(--text);
-  font: 17px/1.5 -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', system-ui, sans-serif;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-  touch-action: manipulation;
-  -webkit-text-size-adjust: 100%;
-}
-h1 { margin: 0; font-size: 24px; line-height: 1.3; }
-p { margin: 0; }
-.note { color: var(--muted); font-size: 15px; }
-.error { color: var(--error); }
+/* 수강생 화면, 강의실 QR, 노트북 화면. 모양은 앱의 src/tokens.css와 components.css를 그대로 쓰고 여기에는 배치만 쓴다. */
+@import '../src/tokens.css';
+@import '../src/components.css';
+@import '../src/theme.css';
 
-.reactions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
-button, input, textarea { font: inherit; color: inherit; border-radius: 8px; }
-.reaction {
-  min-height: 128px;
-  padding: 12px 8px;
-  border: 2px solid var(--tone);
-  background: var(--field);
-  color: var(--tone);
-  font-size: 21px;
-  font-weight: 700;
-}
-.reaction.ok { --tone: var(--ok); }
-.reaction.hard { --tone: var(--hard); }
-/* 고른 버튼은 색뿐 아니라 '보냄' 글자로도 알린다 */
-.reaction[aria-pressed='true'] { background: var(--tone); color: var(--on-color); }
-.reaction::after { content: '\00a0'; display: block; font-size: 15px; font-weight: 400; }
-.reaction[aria-pressed='true']::after { content: '보냄'; }
-.status { min-height: 26px; margin-top: 10px; font-size: 16px; }
-#reaction-status { min-height: 48px; }
-
-#ask-form { margin-top: 20px; }
-.label-row { display: flex; justify-content: space-between; align-items: baseline; }
-label { font-weight: 700; }
-.note.error { color: var(--error); font-weight: 700; }
-textarea, input { width: 100%; border: 1px solid var(--line); background: var(--field); }
-textarea { display: block; margin: 6px 0; padding: 10px 12px; resize: vertical; }
-.primary {
-  width: 100%;
-  min-height: 52px;
-  margin-top: 12px;
-  border: 0;
-  background: var(--text);
-  color: var(--page);
-  font-weight: 700;
-}
-button:disabled { opacity: 0.45; }
-button:not(:disabled) { cursor: pointer; }
-:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
-
-.offline {
-  position: fixed;
-  inset: auto 0 0;
-  padding: 14px 20px calc(14px + env(safe-area-inset-bottom));
-  background: var(--error);
-  color: var(--page);
-  font-weight: 700;
-  text-align: center;
-}
+.screen { padding-bottom: calc(var(--sp-10) * 2); }
 .message { padding-top: 12vh; }
-.message h1 + p { margin-top: 8px; }
-.code-form { margin-top: 28px; }
-#code { height: 56px; margin-top: 6px; padding: 0 14px; font-size: 24px; letter-spacing: 0.12em; text-transform: uppercase; }
+.message h1 + p { margin-top: var(--sp-2); }
+.code-form { margin-top: var(--sp-6); }
+.code-form > label { display: block; margin-bottom: var(--sp-2); font-weight: var(--fw-bold); }
+.code-form > .btn { margin-top: var(--sp-3); }
+#code { padding-block: var(--sp-3); font-size: var(--fs-title); letter-spacing: 0.12em; text-transform: uppercase; }
+.reactions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); margin-top: var(--sp-4); }
+.reactions .chip { flex-direction: column; min-height: 128px; border-radius: var(--radius-l); background: var(--bg-subtle); }
+.reactions .chip[aria-pressed='true'] { background: var(--text); }
+/* 고른 버튼은 색뿐 아니라 '보냄' 글자로도 알린다 */
+.reaction::after { content: '\00a0'; display: block; font-size: var(--fs-sub); font-weight: var(--fw-regular); }
+.reaction[aria-pressed='true']::after { content: '보냄'; }
+#reaction-status { min-height: 3.5rem; margin-top: var(--sp-3); }
+#ask-form { margin-top: var(--sp-4); }
+.label-row { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-3); margin-bottom: var(--sp-2); }
+.label-row > label { font-weight: var(--fw-bold); }
+.note.error { font-weight: var(--fw-bold); }
+.note.error:not(:empty) { margin: 0; }
+#privacy { margin-top: var(--sp-2); }
+#send { margin-top: var(--sp-3); }
+#ask-status { min-height: 1.6rem; }
+.offline { position: fixed; inset: auto 0 0; padding: var(--sp-4) var(--sp-5) calc(var(--sp-4) + env(safe-area-inset-bottom)); background: var(--danger); color: var(--bg); font-weight: var(--fw-bold); text-align: center; }
 
 /* 강의실 화면용 QR */
-.wide { max-width: 1200px; padding: 4vmin; }
-.wide .message { max-width: 520px; margin: 0 auto; }
+.wide .screen { padding: 4vmin; }
+.wide .show { max-width: 1200px; }
+.wide .message { padding-top: 12vh; }
 .show { min-height: 92vh; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 5vmin; }
-.show > div { flex: 1 1 320px; }
+.show > div { flex: 1 1 22rem; min-width: 0; }
 .show .qr { display: block; width: 100%; max-height: 84vh; }
-.show h1 { font-size: clamp(26px, 5vmin, 56px); }
-.show p { margin-top: 2vmin; font-size: clamp(17px, 2.6vmin, 28px); }
+.show h1 { font-size: clamp(var(--fs-title), 5vmin, var(--fs-hero)); }
+.show p { margin-top: 2vmin; font-size: clamp(var(--fs-body), 2.6vmin, var(--fs-title)); }
 .show .note { margin-top: 5vmin; }
 .show .address { margin-top: 0; }
-.show .big-code { margin-top: 0; font-size: clamp(44px, 11vmin, 120px); font-weight: 700; line-height: 1.2; letter-spacing: 0.08em; overflow-wrap: normal; }
+.show .big-code { margin-top: 0; font-size: clamp(var(--fs-hero), 11vmin, calc(var(--fs-hero) * 2.3)); font-weight: var(--fw-bold); line-height: 1.2; letter-spacing: 0.08em; overflow-wrap: normal; }

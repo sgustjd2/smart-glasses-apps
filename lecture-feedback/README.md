@@ -73,7 +73,7 @@ Ctrl+C로 끄면 "일괄 작업을 끝내시겠습니까"라고 물을 수 있�
 강의에 쓸 노트북마다 한 번씩 한다. 맥과 윈도우가 같은 폴더를 쓴다.
 
 1. [Node.js](https://nodejs.org)에서 24 이상의 LTS 버전을 설치한다.
-2. [시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/lecture-feedback-v0.1.0)에서 `lecture-kit.zip`을 받아 압축을 푼다. 직접 만들었다면 `lecture-kit` 폴더를 노트북에 **통째로** 복사한다. USB나 클라우드 드라이브를 쓰면 된다. 압축해서 옮겼다면 먼저 압축을 푼다.
+2. [시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/lecture-feedback-v0.2.0)에서 `lecture-kit.zip`을 받아 압축을 푼다. 직접 만들었다면 `lecture-kit` 폴더를 노트북에 **통째로** 복사한다. USB나 클라우드 드라이브를 쓰면 된다. 압축해서 옮겼다면 먼저 압축을 푼다.
 3. 폰의 Even 앱에서 개발자 모드(Hardware → Enable Developer Mode)를 켠다.
 
 - `lecture-kit`만 있으면 된다. 추가로 설치할 패키지가 없고, 켤 때 인터넷도 필요 없다.

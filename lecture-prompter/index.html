@@ -7,43 +7,48 @@
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <main>
-      <h1>강의 프롬프터</h1>
-      <p id="status" role="status">안경에 연결하는 중</p>
+    <main class="screen">
+      <header class="topbar"><h1>강의 프롬프터</h1></header>
+
+      <section class="panel">
+        <p id="status" class="title num" role="status">안경에 연결하는 중</p>
+      </section>
 
       <section>
-        <div class="row">
-          <label for="script">대본</label>
-          <label class="button" for="file">파일 열기</label>
-          <input id="file" class="hidden" type="file" accept=".txt,.md,.pptx,.pdf" aria-describedby="file-help" />
+        <div class="title-row">
+          <h2 class="section-title"><label for="script">대본</label></h2>
+          <label class="btn btn-text" for="file">파일 열기</label>
+          <input id="file" class="file-pick" type="file" accept=".txt,.md,.pptx,.pdf" aria-describedby="file-help" />
         </div>
-        <textarea id="script" rows="12" placeholder="대본을 붙여넣으세요"></textarea>
-        <div id="paste-note" hidden>
+        <textarea id="script" class="input" rows="12" placeholder="대본을 붙여넣으세요"></textarea>
+        <div id="paste-note" class="panel" hidden>
           <p id="paste-text" role="status"></p>
-          <button id="paste-undo">원래대로</button>
+          <button id="paste-undo" class="btn">원래대로</button>
         </div>
-        <p id="file-help" class="help">대본은 이 폰에만 저장됩니다.</p>
-        <button id="apply" class="primary">안경에 보내기</button>
-        <p id="message" role="alert"></p>
+        <p id="file-help" class="note">대본은 이 폰에만 저장됩니다.</p>
+        <button id="apply" class="btn btn-primary btn-block">안경에 보내기</button>
+        <p id="message" class="status" role="alert"></p>
       </section>
 
       <section>
-        <h2>넘기는 방법</h2>
-        <label class="choice"><input type="radio" name="mode" value="follow" /> 말 따라가기</label>
-        <label class="choice"><input type="radio" name="mode" value="timed" /> 고정 속도</label>
-        <label class="row" for="speed">고정 속도 <span><input id="speed" type="number" inputmode="numeric" min="100" max="600" step="10" /> 글자/분</span></label>
+        <h2 class="section-title">넘기는 방법</h2>
+        <div class="panel list">
+          <label class="check"><input type="radio" name="mode" value="follow" /> 말 따라가기</label>
+          <label class="check"><input type="radio" name="mode" value="timed" /> 고정 속도</label>
+          <label class="speed" for="speed">고정 속도 <span><input id="speed" class="input" type="number" inputmode="numeric" min="100" max="600" step="10" /> 글자/분</span></label>
+        </div>
         <div id="model">
-          <p id="model-text" class="help"></p>
-          <button id="download">음성 모델 받기 (132MB)</button>
+          <p id="model-text" class="note"></p>
+          <button id="download" class="btn btn-block">음성 모델 받기 (132MB)</button>
         </div>
       </section>
 
-      <details>
+      <details class="fold">
         <summary>조작법과 안내</summary>
-        <h2>안경이나 반지에서</h2>
-        <p class="help">누르면 시작하거나 멈춥니다. 밀면 세 줄씩 넘어갑니다. 두 번 누르면 종료 창이 뜹니다.</p>
-        <h2>대본 넣기</h2>
-        <p class="help">노션 강의안을 붙여넣으면 기호와 제목의 시간을 빼고 정리합니다. txt, PowerPoint 발표자 노트, PDF, 노션에서 내보낸 md도 열 수 있습니다.</p>
+        <h2 class="section-title">안경이나 반지에서</h2>
+        <p class="note">누르면 시작하거나 멈춥니다. 밀면 세 줄씩 넘어갑니다. 두 번 누르면 종료 창이 뜹니다.</p>
+        <h2 class="section-title">대본 넣기</h2>
+        <p class="note">노션 강의안을 붙여넣으면 기호와 제목의 시간을 빼고 정리합니다. txt, PowerPoint 발표자 노트, PDF, 노션에서 내보낸 md도 열 수 있습니다.</p>
       </details>
     </main>
     <script type="module" src="/src/main.ts"></script>

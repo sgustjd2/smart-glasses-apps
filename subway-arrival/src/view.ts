@@ -12,7 +12,7 @@ export type GlassesView = { status: string; body: string; hint: string; hintBrig
 /** 이보다 오래된 정보는 오래됐다고 밝게 알린다 */
 export const OLD_MS = 90_000
 
-const clock = (at: number) => { const d = new Date(at); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` }
+export const clock = (at: number) => { const d = new Date(at); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` }
 /** 좌표표에는 '서울역'처럼 이미 역이 붙은 이름이 있다 */
 export const titleOf = (station: string) => {
   // 괄호 속 부제는 좁은 화면에서 뺀다.
@@ -31,7 +31,7 @@ function timeText(t: Train, passed: number): string {
 }
 
 /** 방향마다 먼저 오는 두 열차. sec는 지금 남은 초 */
-function directions(board: Board, line: string, now: number) {
+export function directions(board: Board, line: string, now: number) {
   const passed = Math.max(0, (now - board.at) / 1000)
   // 지나갔을 열차는 뺀다.
   const trains = board.trains.filter((t) => t.line === line && (leftOf(t, passed) ?? 0) >= -60)
@@ -50,7 +50,9 @@ type Direction = ReturnType<typeof directions>[number]
 export const trainLines = (board: Board, line: string, now: number): string[] =>
   directions(board, line, now).map(({ dir, toward, shown }) => `${toward || dir} · ${shown.map((t) => timeText(t, 0)).join(', ')}`)
 
-const whenOf = (t: Train) => (t.sec === null ? t.note : t.sec < 60 ? '곧' : `${Math.floor(t.sec / 60)}분`)
+export const whenOf = (t: Train) => (t.sec === null ? t.note : t.sec < 60 ? '곧' : `${Math.floor(t.sec / 60)}분`)
+
+export const destOf = (t: Train) => `${t.dest}행`.replace(/행행$/, '행')
 
 /** 한 방향의 먼저 오는 열차: 왼쪽에 방면과 행선지, 오른쪽에 큰 남은 시간 */
 function arrivalPic({ dir, toward, shown: [t] }: Direction, y: number): Pic {
@@ -63,7 +65,7 @@ function arrivalPic({ dir, toward, shown: [t] }: Direction, y: number): Pic {
     x: 168, y, w: 288, h: 104,
     ops: [
       ['text', toward || dir, 4, 28, 24, '#999', 'left', 128],
-      ['text', `${t.dest}행`.replace(/행행$/, '행'), 4, 66, 32, '#fff', 'left', 128],
+      ['text', destOf(t), 4, 66, 32, '#fff', 'left', 128],
       ...(badge ? ([['rect', 4, 76, badgeWidth, 26, '#fff', true], ['text', badge, badgeWidth / 2 + 4, 96, 19, '#000', 'center']] as Pic['ops']) : []),
       big,
     ],

@@ -54,7 +54,7 @@ export function createPage(ask: (agent: string, question: string) => Promise<str
 
   function itemOf(job: Job): HTMLElement {
     const news = !job.question
-    const li = el('li', `job ${job.state}${news ? ' news' : ''}`)
+    const li = el('li', `job ${job.state}${news ? ' news panel' : ''}`)
     if (!news) li.append(el('p', 'question', job.question))
     const meta = el('p', 'meta', el('b', '', job.from))
     li.append(meta)
@@ -64,7 +64,7 @@ export function createPage(ask: (agent: string, question: string) => Promise<str
       li.append(el('p', 'answer', ...richText(job.answer)))
     }
     if (job.state === 'failed') {
-      const again = el('button', 'again', '질문 다시 적기') as HTMLButtonElement
+      const again = el('button', 'btn again', '질문 다시 적기') as HTMLButtonElement
       again.type = 'button'
       again.addEventListener('click', () => write(job.question))
       li.append(again)
@@ -109,7 +109,7 @@ export function createPage(ask: (agent: string, question: string) => Promise<str
     const first = board.agents.some((a) => a.id === last) ? last : board.agents[0]?.id
     $('agents').replaceChildren(...board.agents.map(({ id, name }) => {
       const radio = Object.assign(document.createElement('input'), { type: 'radio', name: 'agent', value: id, checked: id === first })
-      return el('label', '', radio, name)
+      return el('label', 'btn chip', radio, name)
     }))
     ready()
   }
@@ -152,7 +152,7 @@ export function createPage(ask: (agent: string, question: string) => Promise<str
       const connection = $('connection')
       if (connection.textContent !== status) {
         connection.textContent = status
-        connection.className = offline ? 'off' : board ? 'on' : ''
+        connection.className = offline ? 'sub off' : board ? 'sub on' : 'sub'
         $('form-status').textContent = offline ? '컴퓨터가 켜져 있는지, Tailscale이 연결됐는지 확인하세요.' : ''
       }
       if (!board) return

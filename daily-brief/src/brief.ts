@@ -11,7 +11,9 @@ import { oneLine } from './text.ts'
 /** off 쓰지 않는 것이라 줄을 뺀다. error 확인하지 못한 까닭이고, value가 있으면 이전 값이다 */
 export type Part<T> = { value?: T; at?: number; off?: boolean; error?: string }
 export type Brief = { weather: Part<Forecast>; events: Part<CalendarEvent[]>; tasks: Part<Task[]>; jobs: Part<Job[]> }
-export type GlassesView = { status: string; body: string; hint: string; hintBright: boolean; focus?: number; paragraph?: boolean; labels?: string[]; layout?: Layout }
+export type GlassesView = { status: string; body: string; hint: string; hintBright: boolean; focus?: number; paragraph?: boolean; labels?: string[]; layout?: Layout; phone?: Summary }
+/** 폰 화면이 안경과 같은 내용을 나눠 그릴 때 쓰는 값 */
+export type Summary = { asOf: string; weather: string; next?: { big: string; when: string; title: string } }
 
 export const emptyBrief = (): Brief => ({ weather: {}, events: {}, tasks: {}, jobs: {} })
 
@@ -81,9 +83,11 @@ const fitIn = (text: string, width: number) => {
   return `${chars.join('')}…`
 }
 
+const bigText = (e: CalendarEvent, now: number) => (e.allDay ? '종일' : e.start <= now ? '지금' : clock(e.start))
+
 /** 시작 시각(지금·종일)을 크게. 남은 시간이나 날짜, 제목은 옆의 글에 둔다 */
 function timePic(e: CalendarEvent, now: number): Pic {
-  const big = e.allDay ? '종일' : e.start <= now ? '지금' : clock(e.start)
+  const big = bigText(e, now)
   return { x: 8, y: 48, w: 264, h: 96, ops: [['text', big, 4, 78, e.allDay || e.start <= now ? 72 : 88, '#fff', 'left', 260]] }
 }
 
@@ -127,12 +131,14 @@ export function glassesView(brief: Brief, now: number, paused: boolean): Glasses
   const at = Math.min(...locals.flatMap((p) => (p.value && p.at ? [p.at] : [])))
   // 화면이 멈추면 스스로 알릴 수 없어, 받은 시각을 늘 제목에 둔다. 아직 받은 것이 없으면 날짜를 둔다.
   const when = Number.isFinite(at) ? `${clock(at)} 기준` : `${date.getMonth() + 1}/${date.getDate()} (${WEEKDAY[date.getDay()]})`
-  const status = [when, weatherText(brief.weather, now)].filter(Boolean).join(' · ')
+  const weather = weatherText(brief.weather, now)
+  const status = [when, weather].filter(Boolean).join(' · ')
   const hint = offline ? '내 서버에 연결되지 않습니다'
     : paused ? `멈춤 · ${when} · 누르면 새로`
       : stale ? `일부는 이전 내용 · ${when}`
         : ' '
   const next = !brief.events.off && brief.events.value ? pickEvent(brief.events.value, now) : undefined
   const layout = next && sceneOf(brief, next, hint.trim() || status, offline || !!stale, now)
-  return { layout, status: oneLine(status), body: lines.map(oneLine).join('\n') || "'다음 일정' 앱에 캘린더를 연결하면\n일정이 나옵니다", labels: rows.map(([label]) => label), focus: rows.length ? 0 : undefined, hint: oneLine(hint) || ' ', hintBright: offline || stale }
+  const phone: Summary = { asOf: when, weather, next: next && { big: bigText(next, now), when: whenText(next, now), title: next.title } }
+  return { phone, layout, status: oneLine(status), body: lines.map(oneLine).join('\n') || "'다음 일정' 앱에 캘린더를 연결하면\n일정이 나옵니다", labels: rows.map(([label]) => label), focus: rows.length ? 0 : undefined, hint: oneLine(hint) || ' ', hintBright: offline || stale }
 }

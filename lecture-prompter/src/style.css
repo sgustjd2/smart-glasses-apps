@@ -1,54 +1,17 @@
-:root {
-  color-scheme: dark;
-  --bg: #232323;
-  --surface: #2e2e2e;
-  --line: #7b7b7b;
-  --text: #e5e5e5;
-  --muted: #b5b5b5;
-  --accent: #3cfa44;
-  --error: #ff8a80;
-}
-* { box-sizing: border-box; }
-[hidden] { display: none !important; }
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font: 16px/1.5 -apple-system, system-ui, sans-serif;
-  -webkit-text-size-adjust: 100%;
-}
-main { max-width: 640px; margin: 0 auto; padding: 20px 16px calc(32px + env(safe-area-inset-bottom)); }
-h1 { font-size: 20px; margin: 0; }
-h2 { font-size: 16px; margin: 0 0 4px; }
-p { margin: 8px 0; word-break: keep-all; }
-section { margin-top: 32px; }
-details { margin-top: 32px; }
-details h2 { margin-top: 16px; }
-summary { min-height: 44px; line-height: 44px; color: var(--muted); cursor: pointer; }
-.row { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
-.help { color: var(--muted); font-size: 14px; }
-#paste-note { margin: 8px 0 16px; }
-#message:empty { display: none; }
-#message.error { color: var(--error); }
-textarea, input[type='number'] {
-  background: var(--surface);
-  color: var(--text);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  font: inherit;
-}
-textarea { display: block; width: 100%; padding: 12px; line-height: 1.8; margin-top: 8px; resize: vertical; }
-input[type='number'] { width: 84px; height: 44px; padding: 0 8px; text-align: right; }
-.choice { display: flex; align-items: center; gap: 10px; min-height: 44px; }
-.choice input { width: 20px; height: 20px; accent-color: var(--accent); }
-button, .button {
-  display: inline-flex; align-items: center; justify-content: center;
-  min-height: 44px; padding: 0 16px;
-  border: 1px solid var(--line); border-radius: 6px;
-  background: transparent; color: var(--text); font: inherit; cursor: pointer;
-}
-button.primary { width: 100%; background: var(--accent); border-color: var(--accent); color: #101010; font-weight: 600; }
-button:disabled { opacity: 0.5; cursor: default; }
-:focus-visible, .hidden:focus-visible + .button { outline: 3px solid var(--accent); outline-offset: 2px; }
-.row:has(.hidden:focus-visible) .button { outline: 3px solid var(--accent); outline-offset: 2px; }
-.hidden { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+/* 모양은 tokens.css와 components.css. 여기에는 배치만 쓴다. */
+@import './tokens.css';
+@import './components.css';
+
+.screen { padding-bottom: calc(var(--sp-10) + env(safe-area-inset-bottom)); }
+.title-row { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sp-3); margin: var(--sp-6) 0 var(--sp-2); }
+.title-row > .section-title { margin: 0 var(--sp-1) var(--sp-2); }
+/* 파일 입력은 눈에 안 보이게 두고 옆의 라벨이 버튼이 된다 */
+.file-pick { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.title-row:has(.file-pick:focus-visible) .btn { outline: 2px solid var(--brand); outline-offset: 2px; }
+#paste-note { margin-top: var(--sp-3); }
+#paste-undo { margin-top: var(--sp-2); }
+#file-help { margin: var(--sp-2) var(--sp-1) var(--sp-3); }
+.speed { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); padding-block: var(--sp-3); }
+.speed > span { display: flex; align-items: center; gap: var(--sp-2); }
+#speed { width: 6rem; text-align: right; }
+#model-text { margin: var(--sp-3) var(--sp-1) var(--sp-2); }

@@ -18,7 +18,7 @@
 ## 처음 한 번
 
 1. [nodejs.org](https://nodejs.org)에서 Node.js LTS(24 이상)를 설치합니다.
-2. [시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/slide-remote-v0.1.0)에서 `slide-kit.zip`을 받아 압축을 풉니다. 폴더 안의 파일은 따로 옮기지 마세요.
+2. [시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/slide-remote-v0.2.0)에서 `slide-kit.zip`을 받아 압축을 풉니다. 폴더 안의 파일은 따로 옮기지 마세요.
 
 ## 발표할 때
 

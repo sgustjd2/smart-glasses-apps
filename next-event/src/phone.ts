@@ -1,6 +1,6 @@
 // 폰 화면. 캘린더를 한 번 연결하고, 다가오는 일정을 본다. 일정을 직접 넣는 칸은 없다.
-import { type Agenda, upcoming } from './events.ts'
-import { clock, timeText } from './view.ts'
+import { type Agenda, type CalendarEvent, nextOf, upcoming } from './events.ts'
+import { clock, dayName, leftText, timeText } from './view.ts'
 
 type Host = { changed(): void }
 
@@ -11,6 +11,21 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, text: string, classNa
   e.textContent = text
   if (className) e.className = className
   return e
+}
+
+/** 남은 시간을 크게. 숫자는 크게, 단위는 작게. 숫자가 없는 말은 제목 크기로 둔다 */
+function leftValue(value: string) {
+  if (!/\d/.test(value) || value.includes('/')) return el('p', value, 'title')
+  const box = el('p', '', 'hero-num')
+  box.append(...(value.match(/\d+|\D+/g) ?? []).map((part) => (/\d/.test(part) ? part : el('small', part))))
+  return box
+}
+function hero(event: CalendarEvent, now: number) {
+  const parts = leftText(event, now).split(' · ')
+  const label = event.allDay ? dayName(Math.max(event.start, now), now) : parts.length > 1 ? parts[0] : event.start > now ? '시작까지' : '지금'
+  const nodes = [el('p', label, 'sub'), leftValue(event.allDay ? '종일' : parts[parts.length - 1]), el('p', event.title, 'title'), el('p', [timeText(event, now), event.place].filter(Boolean).join(' · '), 'sub num')]
+  if (event.memo) nodes.push(el('p', event.memo, 'note memo'))
+  return nodes
 }
 
 export function createPhone(host: Host) {
@@ -55,14 +70,23 @@ export function createPhone(host: Host) {
       $('connect').hidden = agenda.connected
       $('connected').hidden = !agenda.connected
       const list = upcoming(agenda.events, now)
+      // 안경이 처음 보여 주는 일정을 위에 크게 둔다.
+      const next = agenda.connected ? nextOf(list, now) : undefined
+      setText('as-of', agenda.at ? `${clock(agenda.at)} 기준` : '')
       setText('none', agenda.connected && agenda.at && !list.length ? '일주일 안에 일정이 없습니다.' : '')
-      const key = JSON.stringify([list, new Date(now).toDateString()])
+      const key = JSON.stringify([list, new Date(now).toDateString(), next && leftText(next, now), next?.id, next && next.start > now])
       if (key === drawn) return
       drawn = key
-      $('events').replaceChildren(...list.map((event) => {
-        const item = el('li', '')
-        item.append(el('p', event.title, 'state'), el('p', [timeText(event, now), event.place].filter(Boolean).join(' · ')))
-        if (event.memo) item.append(el('p', event.memo, 'note memo'))
+      $('now').hidden = !next
+      $('now').replaceChildren(...(next ? hero(next, now) : []))
+      const rest = list.filter((event) => event !== next)
+      $('later-title').hidden = !next || !rest.length
+      $('events').replaceChildren(...rest.map((event) => {
+        const main = el('div', '', 'item-main')
+        main.append(el('div', event.title), el('div', [timeText(event, now), event.place].filter(Boolean).join(' · '), 'sub num'))
+        if (event.memo) main.append(el('p', event.memo, 'note memo'))
+        const item = el('li', '', 'item')
+        item.append(main)
         return item
       }))
     },

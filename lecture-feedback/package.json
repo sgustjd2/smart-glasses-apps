@@ -1,7 +1,7 @@
 {
   "name": "lecture-feedback",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "server": "npm run build:web && wrangler dev",

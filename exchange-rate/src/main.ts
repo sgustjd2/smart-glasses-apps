@@ -49,7 +49,7 @@ async function start() {
     if (retry || shouldAsk(now, askedAt, now, tapped)) void ask()
     const next = view()
     glasses?.show(next)
-    phone.render(pick, byZone(zone()), chosen(pick, zone()), rates, next)
+    phone.render(pick, byZone(zone()), chosen(pick, zone()), rates, next, page)
   }
 
   const phone = createPhone((code) => {

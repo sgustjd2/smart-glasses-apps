@@ -23,11 +23,12 @@ export function createPhone(getState: () => State, commit: (next: State) => void
     const b = document.createElement('button')
     b.type = 'button'
     b.textContent = name
+    b.className = 'btn chip'
     b.addEventListener('click', () => commit({ ...getState(), langs }))
     return b
   })
   $('langs').append(...buttons)
-  function disarm() { if (armed) armed.textContent = '이 단어 빼기'; armed = null }
+  function disarm() { if (armed) Object.assign(armed, { textContent: '이 단어 빼기', className: 'btn btn-text' }); armed = null }
   document.addEventListener('click', (e) => { if (e.target !== armed) disarm() })
   $('app').hidden = false
 
@@ -38,12 +39,14 @@ export function createPhone(getState: () => State, commit: (next: State) => void
     const remove = document.createElement('button')
     remove.type = 'button'
     remove.textContent = '이 단어 빼기'
+    remove.className = 'btn btn-text'
     remove.addEventListener('click', () => {
-      if (armed !== remove) { disarm(); armed = remove; remove.textContent = '한 번 더 누르면 뺍니다'; return }
+      if (armed !== remove) { disarm(); armed = remove; remove.textContent = '한 번 더 누르면 뺍니다'; remove.className = 'btn btn-danger'; return }
       armed = null
       commit(drop(getState(), id))
     })
-    li.append(line(`${w.word} · ${w.meaning}`, 'word'), line([soundOf(w), w.example, w.translation].filter(Boolean).join('\n'), 'note lines'), remove)
+    li.append(line(`${w.word} · ${w.meaning}`, 'title'), line([soundOf(w), w.example, w.translation].filter(Boolean).join('\n'), 'sub lines'), Object.assign(document.createElement('div'), { className: 'tools' }))
+    li.lastElementChild!.append(remove)
     return li
   }
   return {
@@ -52,7 +55,8 @@ export function createPhone(getState: () => State, commit: (next: State) => void
       // 뜻을 볼 때는 단어가 제목 자리에 있으므로 함께 그린다.
       const head = view.hint.trim()
       setLines('now', head ? `${head}\n${view.body}` : view.body, head ? 0 : view.focus)
-      setText('count', `오늘 외움 ${s.done}개 · 남음 ${s.queue.length}개`)
+      setText('left', `${s.queue.length}`)
+      setText('count', `오늘 외움 ${s.done}개`)
       buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(CHOICES[i][1].join() === s.langs.join())))
       if (drawn === s) return
       drawn = s

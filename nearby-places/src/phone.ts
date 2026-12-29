@@ -10,7 +10,14 @@ function setLines(id: string, body: string, focus?: number) {
   const key = `${focus}\n${body}`
   if (el.dataset.key === key) return
   el.dataset.key = key
-  el.replaceChildren(...body.split('\n').map((text, i) => Object.assign(document.createElement('div'), { textContent: text, className: focus === undefined || focus === i ? '' : 'sub' })))
+  el.replaceChildren(...(body ? body.split('\n') : []).map((text, i) => Object.assign(document.createElement('div'), { textContent: text, className: focus === undefined || focus === i ? '' : 'sub' })))
+}
+
+const make = (tag: string, className: string, ...children: (Node | string)[]) => {
+  const el = document.createElement(tag)
+  el.className = className
+  el.append(...children)
+  return el
 }
 
 export function createPhone({ choose, refresh }: { choose: (kind: number) => void; refresh: () => void }) {
@@ -25,18 +32,27 @@ export function createPhone({ choose, refresh }: { choose: (kind: number) => voi
   return {
     render(kind: number, data: Data | null, at: At | null, view: GlassesView) {
       setText('now-status', view.status)
-      setLines('now-body', view.body, view.focus)
       if (document.activeElement !== select) select.value = String(kind)
       if (data) setText('date', `장소 자료 기준일: ${data.date}`)
       const key = `${kind} ${data?.date} ${at?.latitude} ${at?.longitude}`
-      if (key === shown) return
-      shown = key
-      $('list').replaceChildren(...(data && at ? nearest(data, kind, at, 10) : []).map((p) => {
-        const li = document.createElement('li')
-        const meta = `${p.direction} ${distanceText(p.meters)}${p.customers ? ' · 손님용' : ''}`
-        li.append(Object.assign(document.createElement('div'), { textContent: p.name }), Object.assign(document.createElement('div'), { textContent: meta, className: 'note' }))
-        return li
-      }))
+      if (key !== shown) {
+        shown = key
+        const found = data && at ? nearest(data, kind, at, 10) : []
+        const [first] = found
+        const [, number, unit] = first ? distanceText(first.meters).match(/^([\d.]+)(.*)$/)! : []
+        $('hero').replaceChildren(...(first ? [
+          make('p', 'hero-num', number, make('small', '', unit)),
+          make('p', 'title', first.name),
+          make('p', 'sub', `${first.direction}${first.customers ? ' · 손님용' : ''}`),
+        ] : []))
+        $('list').replaceChildren(...found.map((p) => {
+          const meta = `${p.direction} ${distanceText(p.meters)}${p.customers ? ' · 손님용' : ''}`
+          return make('li', '', make('div', '', p.name), make('div', 'sub num', meta))
+        }))
+      }
+      // 가까운 곳을 크게 보여 줄 수 없으면 안경과 같은 안내 글을 둔다.
+      $('list-title').hidden = !$('list').childElementCount
+      setLines('now-body', $('list').childElementCount ? '' : view.body, view.focus)
     },
   }
 }

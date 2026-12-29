@@ -1,6 +1,6 @@
 // 폰 화면. 가까운 대여소를 보고, 자주 쓰는 곳을 저장한다.
 import { findStations } from './relay.ts'
-import { addStation, type AppState, removeStation } from './saved.ts'
+import { addStation, allStations, type AppState, removeStation } from './saved.ts'
 import type { Near, Station } from './bikes.ts'
 import { type Board, bikesText, type GlassesView } from './view.ts'
 
@@ -19,7 +19,7 @@ function setLines(id: string, body: string, focus?: number) {
   const key = `${focus}\n${body}`
   if (el.dataset.key === key) return
   el.dataset.key = key
-  el.replaceChildren(...body.split('\n').map((text, i) => Object.assign(document.createElement('div'), { textContent: text, className: focus === undefined || focus === i ? '' : 'sub' })))
+  el.replaceChildren(...(body ? body.split('\n') : []).map((text, i) => Object.assign(document.createElement('div'), { textContent: text, className: focus === undefined || focus === i ? '' : 'sub' })))
 }
 function button(text: string, label: string, onClick: () => void, className = '') {
   const b = document.createElement('button')
@@ -31,11 +31,26 @@ function button(text: string, label: string, onClick: () => void, className = ''
   b.addEventListener('click', onClick)
   return b
 }
-const row = (...children: HTMLElement[]) => {
-  const item = document.createElement('li')
-  item.className = 'row'
-  item.append(...children)
-  return item
+const make = (tag: string, className: string, ...children: (Node | string)[]) => {
+  const el = document.createElement(tag)
+  el.className = className
+  el.append(...children)
+  return el
+}
+/** 1초마다 불리므로 보이는 것이 바뀔 때만 다시 그린다 */
+function paint(id: string, key: unknown, nodes: () => Node[]) {
+  const el = $(id)
+  const json = JSON.stringify(key)
+  if (el.dataset.key === json) return
+  el.dataset.key = json
+  el.replaceChildren(...nodes())
+}
+const row = (...children: HTMLElement[]) => make('li', 'item', ...children)
+/** 눌러서 고르는 줄. 이름과 설명을 나눠 담는다 */
+function pick(name: string, meta: string, label: string, onClick: () => void) {
+  const b = button('', label, onClick, 'pick')
+  b.append(make('div', '', name), ...(meta ? [make('div', 'sub num', meta)] : []))
+  return b
 }
 
 export function createPhone(host: Host) {
@@ -54,14 +69,14 @@ export function createPhone(host: Host) {
       const found = await findStations(q)
       if (mine !== turn) return
       setText('search-status', found.length ? '누르면 내 대여소에 저장합니다.' : '그 이름의 대여소가 없습니다.')
-      $('results').replaceChildren(...found.map((station) => row(button(station.name, `${station.name} 저장`, () => {
+      $('results').replaceChildren(...found.map((station) => row(pick(station.name, '', `${station.name} 저장`, () => {
         const saved = host.commit(addStation(host.getState(), station))
         $('results').replaceChildren()
         setText('search-status', '')
         query.value = ''
         // 실패하면 위의 안내가 대신 알린다.
         void saved.then((ok) => { if (ok) setText('search-status', `저장했습니다: ${station.name}`) })
-      }, 'choose'))))
+      }))))
     } catch (error) {
       if (mine === turn) setText('search-status', `${(error as Error).message}.`)
     }
@@ -71,8 +86,20 @@ export function createPhone(host: Host) {
 
   return {
     render(state: AppState, near: Near[], id: string | null, board: Board | null, view: GlassesView) {
-      setText('now-status', view.status)
-      setLines('now-body', view.body, view.focus)
+      const shownStation = board ? allStations(state, near).find((s) => s.id === id) : undefined
+      const count = shownStation && board!.counts.get(shownStation.id)
+      const dist = near.find((n) => n.id === id)?.dist
+      setText('as-of', board ? `${new Date(board!.at).toTimeString().slice(0, 5)} 기준` : '')
+      setText('now-status', shownStation || view.status === '자전거 대여소' ? '' : view.status)
+      $('now-status').hidden = !$('now-status').textContent
+      paint('hero', shownStation && [shownStation.name, bikesText(count), dist], () => (!shownStation ? [] : [
+        make('p', 'title', shownStation.name),
+        typeof count === 'number'
+          ? make('div', 'count-row', make('div', 'hero-num', `${count}`, make('small', '', '대')), make('div', 'sub', '남은 자전거'))
+          : make('p', 'title', bikesText(count)),
+        ...(dist === undefined ? [] : [make('p', 'sub num', `거리 ${dist}m`)]),
+      ]))
+      setLines('now-body', shownStation ? '' : view.body, view.focus)
       setText('now-hint', view.hintBright ? view.hint : '')
       const key = JSON.stringify([state, near, id, board && [...board.counts]])
       if (key === shown) return
@@ -80,18 +107,24 @@ export function createPhone(host: Host) {
       // 다시 그려도 누르던 자리를 잃지 않게 한다.
       const focused = (document.activeElement as HTMLElement | null)?.dataset.key
       const choose = (station: Station, dist?: number) => {
-        const text = [station.name, bikesText(board?.counts.get(station.id)), dist === undefined ? '' : `${dist}m`].filter(Boolean).join(' · ')
-        const b = button(text, `${station.name} 안경에 띄우기`, () => host.choose(station.id), 'choose')
+        const count = bikesText(board?.counts.get(station.id))
+        const meta = [count, dist === undefined ? '' : `${dist}m`].filter(Boolean).join(' · ')
+        const b = pick(station.name, meta, `${station.name} 안경에 띄우기`, () => host.choose(station.id))
         b.setAttribute('aria-pressed', String(station.id === id))
         // 화면을 읽어 주는 기능에도 자전거 수가 들리게 한다.
-        b.ariaLabel = `${text}, 안경에 띄우기`
+        b.ariaLabel = `${[station.name, meta].join(' · ')}, 안경에 띄우기`
         return b
       }
+      const current = (station: Station, ...children: HTMLElement[]) => {
+        const li = row(...children)
+        if (station.id === id) li.setAttribute('aria-current', 'true')
+        return li
+      }
       $('near').hidden = !near.length
-      $('near-list').replaceChildren(...near.map((n) => row(choose(n, n.dist))))
+      $('near-list').replaceChildren(...near.map((n) => current(n, choose(n, n.dist))))
       $('no-saved').hidden = state.saved.length > 0
       $('saved').replaceChildren(...state.saved.map((station) =>
-        row(choose(station), button('삭제', `${station.name} 삭제`, () => host.commit(removeStation(host.getState(), station.id))))))
+        current(station, choose(station), button('삭제', `${station.name} 삭제`, () => host.commit(removeStation(host.getState(), station.id)), 'btn btn-text'))))
       if (focused) document.querySelector<HTMLElement>(`[data-key="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true })
     },
     saved(ok: boolean) {

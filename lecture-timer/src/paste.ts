@@ -39,18 +39,18 @@ export function createPaste(host: Host) {
 
   function row(section: PlanSection, i: number) {
     const name = document.createElement('p')
-    name.className = 'name'
     name.textContent = `${i + 1}. ${section.name}`
 
     const minutes = document.createElement('input')
     minutes.type = 'number'
+    minutes.className = 'input minutes'
     minutes.inputMode = 'numeric'
     minutes.min = '1'
     minutes.max = String(MAX_MINUTES)
     minutes.value = String(section.minutes ?? '')
     minutes.ariaLabel = `${i + 1}번 구간 ${section.name} 예정 시간(분)`
     const note = document.createElement('p')
-    note.className = 'note'
+    note.className = 'note danger'
     note.id = `paste-note-${i}`
     note.textContent = section.unclear
       ? `시간을 정확히 읽지 못했습니다. 1~${MAX_MINUTES} 사이로 적어 주세요.`

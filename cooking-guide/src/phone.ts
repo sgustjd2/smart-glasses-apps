@@ -31,8 +31,8 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, text: string, classNa
   if (className) e.className = className
   return e
 }
-function button(text: string, label: string, onClick: () => void) {
-  const b = el('button', text)
+function button(text: string, label: string, onClick: () => void, className = 'btn') {
+  const b = el('button', text, className)
   b.type = 'button'
   b.ariaLabel = label
   b.addEventListener('click', onClick)
@@ -85,7 +85,7 @@ export function createPhone(host: Host) {
     $('preview-steps').replaceChildren(...recipe.steps.map((step) => {
       const item = el('li', '')
       item.append(el('p', step.text, 'step'))
-      if (step.timers.length) item.append(el('p', `타이머 ${step.timers.map(rangeText).join(', ')}`, 'timer'))
+      if (step.timers.length) item.append(el('p', `타이머 ${step.timers.map(rangeText).join(', ')}`, 'sub'))
       return item
     }))
     const ranges = recipe.steps.some((s) => s.timers.some((t) => t.until))
@@ -101,10 +101,11 @@ export function createPhone(host: Host) {
     $('no-recipe').hidden = s.recipes.length > 0
     $('locked').hidden = !locked
     $('recipes').replaceChildren(...s.recipes.map((r) => {
-      const choose = button(r.name, `${r.name} 고르기`, () => void host.commit(chooseRecipe(host.getState(), r.id)))
-      choose.className = 'choose'
+      const shown = r.id === s.current
+      const choose = button('', shown ? `${r.name}, 안경에 표시 중, 고르기` : `${r.name} 고르기`, () => void host.commit(chooseRecipe(host.getState(), r.id)), 'pick')
+      choose.append(el('div', r.name), ...(shown ? [el('div', '안경에 표시 중', 'sub')] : []))
       choose.setAttribute('aria-pressed', String(r.id === s.current))
-      const edit = button('고치기', `${r.name} 고치기`, () => openEditor(r.id))
+      const edit = button('고치기', `${r.name} 고치기`, () => openEditor(r.id), 'btn btn-text')
       const remove = button(armed === r.id ? '한 번 더 누르면 삭제' : '삭제', `${r.name} 삭제`, () => {
         if (armed !== r.id) armed = r.id
         else {
@@ -112,13 +113,15 @@ export function createPhone(host: Host) {
           void host.commit(deleteRecipe(host.getState(), r.id))
         }
         drawRecipes(host.getState(), activeTimers(host.getState()).length > 0)
-      })
+      }, 'btn btn-text')
       remove.dataset.remove = ''
+      if (armed === r.id) remove.className = 'btn btn-danger'
       choose.disabled = locked && r.id !== s.current
       edit.disabled = remove.disabled = locked && r.id === s.current
       const tools = el('div', '', 'tools')
       tools.append(edit, remove)
-      const item = el('li', '')
+      const item = el('li', '', 'item stack')
+      if (shown) item.setAttribute('aria-current', 'true')
       item.append(choose, tools)
       return item
     }))
@@ -133,8 +136,10 @@ export function createPhone(host: Host) {
     $('timer-section').hidden = !timers.length
     $('timers').replaceChildren(...timers.map((t, i) => {
       const done = t.endAt <= now
-      const item = el('li', '', 'row')
-      item.append(el('span', texts[i]), button(done ? '닫기' : '취소', `${texts[i]} ${done ? '닫기' : '취소'}`, () => {
+      const item = el('li', '', 'item')
+      const main = el('div', '', 'item-main')
+      main.append(el('div', done ? '끝났습니다' : leftText(t.endAt - now), 'title num'), el('div', `${t.step}단계 ${durationText(t.seconds)}`, 'sub'))
+      item.append(main, button(done ? '닫기' : '취소', `${texts[i]} ${done ? '닫기' : '취소'}`, () => {
         const state = host.getState()
         const target = state.timers.find((x) => x.step === t.step && x.order === t.order && x.endAt === t.endAt)
         if (target) void host.commit(done ? confirmAlarm(state, target, Date.now()) : cancelTimer(state, target))

@@ -20,8 +20,8 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, text: string, classNa
   if (className) e.className = className
   return e
 }
-function button(text: string, label: string, onClick: () => void) {
-  const b = el('button', text)
+function button(text: string, label: string, onClick: () => void, className = 'btn') {
+  const b = el('button', text, className)
   b.type = 'button'
   b.ariaLabel = label
   b.addEventListener('click', onClick)
@@ -83,8 +83,7 @@ export function createPhone(host: Host) {
       pricing = pricing === i ? null : i
       draw(host.getState())
       document.getElementById('price')?.focus()
-    })
-    b.className = 'price'
+    }, 'btn btn-text num')
     b.setAttribute('aria-expanded', String(pricing === i))
     return b
   }
@@ -94,14 +93,16 @@ export function createPhone(host: Host) {
     const count = countIn(e.text)
     const label = el('label', now && now.count > 1 ? `한 개 가격 (${now.count}개)` : count ? `합친 가격 (${count})` : '가격')
     label.htmlFor = 'price'
+    label.className = 'field-label'
     const input = el('input', '')
     input.id = 'price'
+    input.className = 'input'
     input.inputMode = 'numeric'
     input.autocomplete = 'off'
     input.placeholder = '비우면 가격을 뺍니다'
     input.value = now ? String(now.unit) : ''
-    const row = el('div', '', 'row')
-    const save = el('button', '바꾸기')
+    const row = el('div', '', 'input-row')
+    const save = el('button', '바꾸기', 'btn')
     save.type = 'submit'
     row.append(input, save)
     const status = el('p', '', 'error')
@@ -125,18 +126,20 @@ export function createPhone(host: Host) {
     if (!list) return
     const done = list.items.filter((e) => e.done).length
     setText('current-name', list.name)
+    const left = $('left')
+    left.replaceChildren(`${list.items.length - done}`, el('small', '개 남음'))
     setText('count', done === list.items.length ? `${done}개 모두 챙겼습니다.` : `${list.items.length}개 가운데 ${done}개 챙김`)
     const total = totalOf(list.items)
     $('money').hidden = !total
     if (total) {
       setText('total', `담은 것 ${won(total.picked)} · 다 사면 ${won(total.all)}`)
-      const left = list.budget ? list.budget - total.picked : 0
-      setText('budget-left', !list.budget ? '' : left < 0 ? `예산 ${won(list.budget)}을 ${won(-left)} 넘었습니다.`
-        : total.all > list.budget ? `예산 ${won(list.budget)}. 다 사면 ${won(total.all - list.budget)} 넘습니다.` : `예산 ${won(list.budget)}. ${won(left)} 남았습니다.`)
+      const rest = list.budget ? list.budget - total.picked : 0
+      setText('budget-left', !list.budget ? '' : rest < 0 ? `예산 ${won(list.budget)}을 ${won(-rest)} 넘었습니다.`
+        : total.all > list.budget ? `예산 ${won(list.budget)}. 다 사면 ${won(total.all - list.budget)} 넘습니다.` : `예산 ${won(list.budget)}. ${won(rest)} 남았습니다.`)
       $('budget-left').classList.toggle('error', !!list.budget && total.all > list.budget)
       setText('missing', total.missing ? `가격이 없는 ${total.missing}개는 빼고 더했습니다.` : '')
     }
-    setText('restart', armed === 'restart' ? '한 번 더 누르면 모두 안 챙김으로 바꿉니다' : '처음부터 다시')
+    setText('restart', armed === 'restart' ? '한 번 더 누르면 모두 안 챙김' : '처음부터 다시')
     $<HTMLButtonElement>('restart').disabled = !done
     const groups: { name: string; rows: [Entry, number][] }[] = []
     list.items.forEach((e, i) => {
@@ -144,14 +147,14 @@ export function createPhone(host: Host) {
       groups.at(-1)!.rows.push([e, i])
     })
     $('items').replaceChildren(...groups.flatMap(({ name, rows }) => {
-      const ul = el('ul', '')
+      const ul = el('ul', '', 'panel list')
       ul.append(...rows.map(([e, i]) => {
         const box = el('input', '')
         box.type = 'checkbox'
         box.checked = e.done
         box.dataset.i = String(i)
         box.addEventListener('change', () => { armed = null; void host.commit(setDone(host.getState(), list.id, i, box.checked)) })
-        const label = el('label', '')
+        const label = el('label', '', 'check')
         label.append(box, el('span', nameOf(e.text)))
         const li = el('li', '')
         li.append(label)
@@ -160,25 +163,28 @@ export function createPhone(host: Host) {
         if (pricing === i) li.append(priceForm(list.id, e, i))
         return li
       }))
-      return name ? [el('h3', name), ul] : [ul]
+      return [el('h3', name || '챙길 것', 'section-title'), ul]
     }))
   }
 
   function drawLists(s: AppState) {
     $('no-list').hidden = s.lists.length > 0
     $('lists').replaceChildren(...s.lists.map((l) => {
-      const choose = button(l.name, `${l.name} 고르기`, () => void host.commit(chooseList(host.getState(), l.id)))
-      choose.className = 'choose'
+      const shown = l.id === s.current
+      const choose = button('', shown ? `${l.name}, 안경에 표시 중, 고르기` : `${l.name} 고르기`, () => void host.commit(chooseList(host.getState(), l.id)), 'pick')
+      choose.append(el('div', l.name), ...(shown ? [el('div', '안경에 표시 중', 'sub')] : []))
       choose.setAttribute('aria-pressed', String(l.id === s.current))
       const remove = button(armed === l.id ? '한 번 더 누르면 삭제' : '삭제', `${l.name} 삭제`, () => {
         if (armed !== l.id) return arm(l.id)
         armed = null
         void host.commit(deleteList(host.getState(), l.id))
-      })
+      }, 'btn btn-text')
       remove.dataset.armed = ''
+      if (armed === l.id) remove.className = 'btn btn-danger'
       const tools = el('div', '', 'tools')
-      tools.append(button('고치기', `${l.name} 고치기`, () => openEditor(l.id)), remove)
-      const item = el('li', '')
+      tools.append(button('고치기', `${l.name} 고치기`, () => openEditor(l.id), 'btn btn-text'), remove)
+      const item = el('li', '', 'item stack')
+      if (shown) item.setAttribute('aria-current', 'true')
       item.append(choose, tools)
       return item
     }))

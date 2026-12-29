@@ -7,29 +7,30 @@
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <p id="loading">불러오는 중입니다. Even 앱에서 열어야 합니다.</p>
-    <main id="app" hidden>
-      <h1>오늘 브리핑</h1>
-      <section id="now">
-        <p id="now-status" class="note"></p>
-        <dl id="now-body"></dl>
-        <p id="now-hint" class="note"></p>
-      </section>
+    <p id="loading" class="loading">불러오는 중입니다. Even 앱에서 열어야 합니다.</p>
+    <main id="app" class="screen" hidden>
+      <header class="topbar">
+        <h1>오늘 브리핑</h1>
+        <div class="topbar-end">
+          <span id="as-of" class="sub num"></span>
+          <button type="button" id="refresh" class="btn btn-text">새로 고침</button>
+        </div>
+      </header>
+      <p id="now-hint" class="sub warning status"></p>
+      <section id="now" class="panel" hidden></section>
+      <ul id="now-body" class="panel list"></ul>
 
-      <button type="button" id="refresh">새로 고침</button>
-
-      <details>
+      <details class="fold">
         <summary>조작법과 안내</summary>
-        <h2>나오는 것</h2>
-        <dl>
+        <h2 class="section-title">나오는 것</h2>
+        <dl class="facts">
           <dt>날씨</dt><dd>기온과 비 소식. 어디서나 나옵니다.</dd>
           <dt>다음 일정</dt><dd>'다음 일정' 앱에 캘린더 주소를 연결했을 때 나옵니다.</dd>
           <dt>할 일</dt><dd>맥의 미리 알림. 지난 것, 오늘 것, 기한 없는 것을 셉니다.</dd>
           <dt>AI 작업</dt><dd>이 컴퓨터에 Claude Code가 있을 때 나옵니다.</dd>
         </dl>
-
-        <h2>안경 조작</h2>
-        <dl>
+        <h2 class="section-title">안경 조작</h2>
+        <dl class="facts">
           <dt>누르기</dt><dd>바로 새로 고침</dd>
           <dt>두 번 누르기</dt><dd>종료</dd>
         </dl>

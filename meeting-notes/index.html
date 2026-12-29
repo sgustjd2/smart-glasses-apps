@@ -7,62 +7,64 @@
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <p id="loading">불러오는 중입니다. Even 앱에서 열어야 합니다.</p>
-    <main id="app" hidden>
+    <p id="loading" class="loading">불러오는 중입니다. Even 앱에서 열어야 합니다.</p>
+    <main id="app" class="screen" hidden>
       <div id="home">
-        <h1>회의 정리</h1>
+        <header class="topbar"><h1>회의 정리</h1></header>
         <p id="save-status" class="error" role="status"></p>
         <p id="server" class="error" role="status"></p>
 
-        <section id="now" hidden>
+        <section id="now" class="panel" hidden>
           <p id="now-status" class="note"></p>
           <p id="now-body"></p>
-          <button id="end" class="primary" type="button">회의 끝내기</button>
+          <button id="end" class="btn btn-primary btn-block" type="button">회의 끝내기</button>
         </section>
 
         <section id="ready">
-          <button id="begin" class="primary" type="button">회의 시작</button>
-          <p class="note"><strong>먼저 참석자에게 녹음한다고 알리고 동의를 받으세요.</strong></p>
-          <p class="note">녹음하는 동안 폰 화면을 켜 두세요.</p>
-          <label for="agenda">안건 (적지 않아도 됩니다)</label>
-          <textarea id="agenda" rows="4" autocomplete="off" placeholder="강의 일정 10분&#10;예산 5분"></textarea>
-          <p id="agenda-status" class="note" role="status"></p>
+          <div class="panel">
+            <button id="begin" class="btn btn-primary btn-block" type="button">회의 시작</button>
+            <p class="note warning"><strong>먼저 참석자에게 녹음한다고 알리고 동의를 받으세요.</strong></p>
+            <p class="note">녹음하는 동안 폰 화면을 켜 두세요.</p>
+          </div>
+          <h2 class="section-title"><label for="agenda">안건 (적지 않아도 됩니다)</label></h2>
+          <textarea id="agenda" class="input" rows="4" autocomplete="off" placeholder="강의 일정 10분&#10;예산 5분"></textarea>
+          <p id="agenda-status" class="note status" role="status"></p>
         </section>
 
-        <h2>지난 회의</h2>
+        <h2 class="section-title">지난 회의</h2>
         <p id="none" class="note">아직 없습니다. 회의를 끝내면 요약이 저절로 나옵니다.</p>
-        <ul id="meetings"></ul>
+        <ul id="meetings" class="panel list"></ul>
 
-        <details>
-          <summary>조작법과 안내</summary>
-          <h2>안경 조작</h2>
-          <dl>
+        <details class="fold">
+        <summary>조작법과 안내</summary>
+          <h2 class="section-title">안경 조작</h2>
+          <dl class="facts">
             <dt>누르기</dt><dd>회의 시작, 회의 중에는 중요 표시</dd>
             <dt>아래로 밀기</dt><dd>다음 안건, 마지막 안건 뒤에는 끝내기</dd>
             <dt>위로 밀기</dt><dd>앞의 안건</dd>
             <dt>두 번 누르기</dt><dd>앱 종료</dd>
           </dl>
           <p class="note">안경 다리와 R1 반지의 조작이 같습니다. 안경이나 반지를 눌러도 회의를 시작하며, 시작하면 녹음합니다.</p>
-        </details>
+      </details>
       </div>
 
       <div id="detail" hidden>
-        <h1 id="detail-title"></h1>
+        <header class="topbar"><h1 id="detail-title"></h1></header>
         <p id="detail-date" class="note"></p>
-        <p id="detail-status" role="status"></p>
+        <p id="detail-status" class="status" role="status"></p>
         <div id="done">
-          <label for="summary">요약 (고칠 수 있습니다)</label>
-          <textarea id="summary" rows="16"></textarea>
-          <button id="copy" class="primary" type="button">복사</button>
-          <button id="save" class="wide" type="button">고친 내용 저장</button>
+          <h2 class="section-title"><label for="summary">요약 (고칠 수 있습니다)</label></h2>
+          <textarea id="summary" class="input" rows="16"></textarea>
+          <button id="copy" class="btn btn-primary btn-block" type="button">복사</button>
+          <button id="save" class="btn btn-block" type="button">고친 내용 저장</button>
         </div>
-        <button id="retry" class="wide" type="button">다시 정리하기</button>
-        <details id="script-box" hidden>
+        <button id="retry" class="btn btn-block" type="button">다시 정리하기</button>
+        <details id="script-box" class="fold" hidden>
           <summary>받아쓴 글</summary>
           <p id="script" class="note"></p>
         </details>
-        <button id="remove" class="wide" type="button">이 회의 지우기</button>
-        <button id="back" class="wide" type="button">돌아가기</button>
+        <button id="remove" class="btn btn-danger btn-block" type="button">이 회의 지우기</button>
+        <button id="back" class="btn btn-text btn-block" type="button">돌아가기</button>
       </div>
     </main>
     <script type="module" src="/src/main.ts"></script>

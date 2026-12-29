@@ -16,7 +16,12 @@ function setLines(id: string, lines: [string, string][]) {
   const key = JSON.stringify(lines)
   if (el.dataset.key === key) return
   el.dataset.key = key
-  el.replaceChildren(...lines.map(([text, className]) => Object.assign(document.createElement('div'), { textContent: text, className })))
+  el.replaceChildren(...lines.map(([text, className]) => {
+    const line = Object.assign(document.createElement('div'), { textContent: text, className })
+    // 큰 값은 숫자만 크게 두고 '시간', '분'은 작게
+    if (className === 'hero-num') line.replaceChildren(...text.split(/(\d+)/).filter(Boolean).map((part) => (/\d/.test(part) ? part : Object.assign(document.createElement('small'), { textContent: part }))))
+    return line
+  }))
 }
 
 export function createPhone(host: Host) {
@@ -44,9 +49,10 @@ export function createPhone(host: Host) {
     drawList()
   }
 
-  function button(text: string, label: string, disabled: boolean, onClick: () => void) {
+  function button(text: string, label: string, disabled: boolean, onClick: () => void, className = 'btn') {
     const b = document.createElement('button')
     b.type = 'button'
+    b.className = className
     b.textContent = text
     b.ariaLabel = label
     b.disabled = disabled
@@ -60,6 +66,7 @@ export function createPhone(host: Host) {
     list.replaceChildren(...sections.map((section, i) => {
       const label = `${i + 1}번 구간`
       const name = document.createElement('input')
+      name.className = 'input'
       name.value = section.name
       name.maxLength = 40
       name.placeholder = `구간 ${i + 1}`
@@ -68,6 +75,7 @@ export function createPhone(host: Host) {
 
       const minutes = document.createElement('input')
       minutes.type = 'number'
+      minutes.className = 'input minutes'
       minutes.inputMode = 'numeric'
       minutes.min = '1'
       minutes.max = String(MAX_MINUTES)
@@ -87,19 +95,21 @@ export function createPhone(host: Host) {
 
       const unit = document.createElement('span')
       unit.textContent = '분'
+      const head = document.createElement('div')
+      head.className = 'row-head'
+      head.append(name, minutes, unit)
       const tools = document.createElement('div')
       tools.className = 'tools'
       tools.append(
-        minutes, unit,
-        button('↑', `${label} 위로`, locked || i === 0, () => move(i, i - 1)),
-        button('↓', `${label} 아래로`, locked || i === sections.length - 1, () => move(i, i + 1)),
+        button('위로', `${label} 위로`, locked || i === 0, () => move(i, i - 1), 'btn btn-text'),
+        button('아래로', `${label} 아래로`, locked || i === sections.length - 1, () => move(i, i + 1), 'btn btn-text'),
         button('삭제', `${label} 삭제`, locked, () => {
           setSections(host.getState().sections.filter((_, j) => j !== i))
           drawList()
-        }),
+        }, 'btn btn-text'),
       )
       const row = document.createElement('li')
-      row.append(name, tools)
+      row.append(head, tools)
       return row
     }))
   }
@@ -148,7 +158,12 @@ export function createPhone(host: Host) {
 
   return {
     render(state: AppState, view: GlassesView) {
-      setLines('now', [[view.title, 'sub'], [view.main, 'main'], [view.sub, view.subBright ? '' : 'sub']])
+      // 남은 시간이 있으면 크게, 시작 전 안내는 제목 크기로
+      const [, value = view.big?.value ?? '', label = ''] = view.big?.value.match(/^(.*) (남음|초과)$/) ?? []
+      const main: [string, string][] = view.big
+        ? [[value, /\d/.test(value) ? 'hero-num' : 'title'], [label, 'sub'], ...view.big.notes.map((note): [string, string] => [note, 'title'])]
+        : [[view.main, 'title']]
+      setLines('now', [[view.title, 'sub'], ...main, [view.sub, view.subBright ? '' : 'sub']])
       const inProgress = state.status !== 'idle'
       if (locked !== inProgress) {
         locked = inProgress

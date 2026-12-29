@@ -1,0 +1,13 @@
+/* 안내 화면의 배치. 색과 글자, 부품은 tokens.css, components.css, theme.css(앱의 것과 같다)를 쓴다. */
+.screen.home { max-width: 760px; padding-top: var(--sp-6); }
+.home > .sub + .panel, .home > .panel + .note { margin-top: var(--sp-3); }
+.home > .note { margin-top: var(--sp-3); }
+.home nav { margin-top: var(--sp-5); }
+.home .fold { margin-top: var(--sp-3); }
+.home .steps { margin-top: var(--sp-2); }
+.home .item.stack { gap: var(--sp-2); padding-block: var(--sp-4); }
+.row { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); }
+.open { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-5); }
+.open > div { flex: 1 1 14rem; min-width: 0; }
+.open svg { width: 200px; height: 200px; border-radius: var(--radius-s); background: #fff; } /* ui-check-ignore QR 바탕은 두 모드에서 흰색 */
+code { user-select: all; }

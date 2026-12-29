@@ -2,6 +2,7 @@
 import { parseLyrics } from './lyrics.ts'
 import { type AppState, deleteSong, losesTimes, moveSong, readSong, saveSong, setTimes, type Song } from './songs.ts'
 import { hasMissing } from './text.ts'
+import type { GlassesView } from './view.ts'
 
 type Host = {
   getState(): AppState
@@ -20,8 +21,8 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, text: string, classNa
   if (className) e.className = className
   return e
 }
-function button(text: string, label: string, key: string, onClick: () => void) {
-  const b = el('button', text)
+function button(text: string, label: string, key: string, onClick: () => void, className = 'btn btn-text') {
+  const b = el('button', text, className)
   b.type = 'button'
   b.ariaLabel = label
   b.dataset.key = key
@@ -108,8 +109,9 @@ export function createPhone(host: Host) {
     $('no-song').hidden = songs.length > 0
     $('songs').replaceChildren(...songs.map((song, i) => {
       const { lines, times } = readSong(song)
-      const choose = button(`${i + 1}. ${song.title}`, `${song.title} 안경에 띄우기`, `choose${song.id}`, () => host.choose(song.id))
-      choose.className = 'choose'
+      const meta = `${song.id === onGlasses ? '안경에 표시 중 · ' : ''}${lines.length}소절 · ${times ? '저절로 넘기기' : '누를 때마다 넘기기'}`
+      const choose = button('', `${song.title}, ${meta}, 안경에 띄우기`, `choose${song.id}`, () => host.choose(song.id), 'pick')
+      choose.append(el('div', `${i + 1}. ${song.title}`), el('div', meta, 'sub num'))
       choose.setAttribute('aria-pressed', String(song.id === onGlasses))
       const up = button('위로', `${song.title} 앞 순서로`, `up${song.id}`, () => void host.commit(moveSong(host.getState(), song.id, -1)))
       const down = button('아래로', `${song.title} 뒤 순서로`, `down${song.id}`, () => void host.commit(moveSong(host.getState(), song.id, 1)))
@@ -121,12 +123,14 @@ export function createPhone(host: Host) {
         void host.commit(deleteSong(host.getState(), song.id))
       })
       remove.dataset.armed = ''
+      if (armed === song.id) remove.className = 'btn btn-danger'
       const tools = el('div', '', 'tools')
       tools.append(
         button('박자 맞추기', `${song.title} 박자 맞추기`, `time${song.id}`, () => openTiming(song)),
         button('고치기', `${song.title} 가사 고치기`, `edit${song.id}`, () => openEditor(song.id)), up, down, remove)
-      const item = el('li', '')
-      item.append(choose, el('p', `${lines.length}소절 · ${times ? '저절로 넘기기' : '누를 때마다 넘기기'}`, 'note'), tools)
+      const item = el('li', '', 'item stack')
+      if (song.id === onGlasses) item.setAttribute('aria-current', 'true')
+      item.append(choose, tools)
       return item
     }))
   }
@@ -186,6 +190,13 @@ export function createPhone(host: Host) {
 
   return {
     render: draw,
+    /** 안경에 나온 것을 그대로 보인다. 곡이 없으면 아래의 안내가 대신한다 */
+    now({ status, body, next, hint }: GlassesView) {
+      $('now').hidden = !host.getState().songs.length
+      setText('now-status', hint.trim() || status)
+      setText('now-body', body)
+      setText('now-next', next.trim())
+    },
     saved(ok: boolean) {
       setText('save-status', ok ? '' : '폰에 저장하지 못했습니다. 앱을 닫으면 방금 바꾼 것이 사라질 수 있습니다.')
     },

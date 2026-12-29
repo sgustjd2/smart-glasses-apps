@@ -35,9 +35,10 @@ export function createPhone(host: Host) {
   const text = $<HTMLInputElement>('add-text')
   const reading = $<HTMLInputElement>('add-reading')
 
-  function button(label: string, name: string, onClick: () => void) {
+  function button(label: string, name: string, onClick: () => void, className = 'btn') {
     const b = document.createElement('button')
     b.type = 'button'
+    b.className = className
     b.textContent = label
     b.ariaLabel = `${name} ${label}`
     b.addEventListener('click', onClick)
@@ -54,24 +55,26 @@ export function createPhone(host: Host) {
 
   function row(phrase: Phrase) {
     const li = document.createElement('li')
+    li.className = 'item'
     const words = document.createElement('div')
+    words.className = 'item-main'
     const korean = document.createElement('p')
     korean.textContent = phrase.ko
     const foreign = document.createElement('p')
-    foreign.className = 'note'
+    foreign.className = 'sub'
     foreign.lang = phrase.lang
     foreign.textContent = phrase.text
     words.append(korean, foreign)
     if (phrase.lang === 'ja') {
       const pron = document.createElement('p')
-      pron.className = 'note'
+      pron.className = 'sub'
       pron.textContent = phrase.pron ?? '발음 모름'
       words.append(pron)
     }
     li.append(
       words,
       button('읽기', phrase.ko, () => host.read(phrase.text, phrase.lang)),
-      button('삭제', phrase.ko, () => remove(phrase.id)),
+      button('삭제', phrase.ko, () => remove(phrase.id), 'btn btn-text'),
     )
     return li
   }
@@ -85,6 +88,7 @@ export function createPhone(host: Host) {
       const summary = document.createElement('summary')
       summary.textContent = `${name} ${phrases.length}`
       const ul = document.createElement('ul')
+      ul.className = 'list'
       ul.append(...phrases.map(row))
       details.append(summary, ul)
       return details
@@ -173,8 +177,9 @@ export function createPhone(host: Host) {
     },
     /** bright는 제목 다음의 밝은 줄 수. 없으면 모두 밝게 */
     mirror(view: string, bright?: number) {
+      // '> '와 '●'는 안경에서 고른 줄, 녹음 중 표시라 폰에는 옮기지 않는다.
       $('now').replaceChildren(...view.split('\n').map((text, i) => Object.assign(document.createElement('div'), {
-        textContent: text, className: bright === undefined || (i >= 1 && i <= bright) ? '' : 'sub',
+        textContent: text.replace(/^\s*(> |● )?/, ''), className: bright === undefined || (i >= 1 && i <= bright) ? '' : 'sub',
       })))
     },
     saved(ok: boolean) {

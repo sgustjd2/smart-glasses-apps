@@ -28,8 +28,8 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, text: string, classNa
   if (className) e.className = className
   return e
 }
-function button(text: string, label: string, onClick: () => void) {
-  const b = el('button', text)
+function button(text: string, label: string, onClick: () => void, className = 'btn btn-text') {
+  const b = el('button', text, className)
   b.type = 'button'
   b.ariaLabel = label
   b.addEventListener('click', onClick)
@@ -93,19 +93,19 @@ export function createPhone(host: Host) {
     $('preview-days').replaceChildren(...plan.days.flatMap((day, n) => {
       const items = plan.items.filter((i) => i.day === n)
       if (!items.length) return []
-      const list = el('ul', '')
+      const list = el('ul', '', 'panel list')
       list.append(...items.map((item) => {
-        const li = el('li', '')
+        const li = el('li', '', 'item stack')
         const line = el('p', '')
         if (item.span) line.append(el('time', spanText(item.span)), ' ')
         line.append(item.title)
         li.append(line)
-        if (item.span && item.span.start >= 1440) li.append(el('p', '자정을 넘긴 다음 날로 읽었습니다.', 'guess'))
-        else if (item.span?.guessed) li.append(el('p', `오전인지 오후인지 없어서 ${clockText(item.span.start)}로 읽었습니다.`, 'guess'))
+        if (item.span && item.span.start >= 1440) li.append(el('p', '자정을 넘긴 다음 날로 읽었습니다.', 'sub warning'))
+        else if (item.span?.guessed) li.append(el('p', `오전인지 오후인지 없어서 ${clockText(item.span.start)}로 읽었습니다.`, 'sub warning'))
         li.append(...item.details.map((d) => el('p', d, 'note')))
         return li
       }))
-      return [el('h3', [`${day.number}일차`, day.date ? `${day.date.y}년 ${dayText(day.date)}` : '날짜 모름', day.label].filter(Boolean).join(' · ')), list]
+      return [el('h3', [`${day.number}일차`, day.date ? `${day.date.y}년 ${dayText(day.date)}` : '날짜 모름', day.label].filter(Boolean).join(' · '), 'section-title'), list]
     }))
     $('skipped').hidden = !plan.skipped.length
     $('skipped-lines').replaceChildren(...plan.skipped.map((line) => el('li', line)))
@@ -117,8 +117,8 @@ export function createPhone(host: Host) {
     shown = key
     $('no-trip').hidden = s.trips.length > 0
     $('trips').replaceChildren(...s.trips.map((t) => {
-      const choose = button(t.name, `${t.name} 고르기`, () => void host.commit(chooseTrip(host.getState(), t.id)))
-      choose.className = 'choose'
+      const choose = button('', `${t.name} 고르기`, () => void host.commit(chooseTrip(host.getState(), t.id)), 'pick')
+      choose.append(el('div', t.name))
       choose.setAttribute('aria-pressed', String(t.id === s.current))
       const remove = button(armed === t.id ? '한 번 더 누르면 삭제' : '삭제', `${t.name} 삭제`, () => {
         if (armed !== t.id) {
@@ -130,9 +130,11 @@ export function createPhone(host: Host) {
         }
       })
       remove.dataset.remove = ''
+      if (armed === t.id) remove.className = 'btn btn-danger'
       const tools = el('div', '', 'tools')
       tools.append(button('고치기', `${t.name} 고치기`, () => openEditor(t.id)), remove)
-      const item = el('li', '')
+      const item = el('li', '', 'item stack')
+      if (t.id === s.current) item.setAttribute('aria-current', 'true')
       item.append(choose, tools)
       return item
     }))
@@ -178,9 +180,15 @@ export function createPhone(host: Host) {
     const key = JSON.stringify(view)
     if (key === nowShown) return
     nowShown = key
-    const row = (text: string, sub: boolean) => Object.assign(document.createElement('div'), { textContent: text, className: sub ? 'sub' : '' })
-    $('now-body').replaceChildren(row(view.hint.trim() || view.status, !view.hintBright),
-      ...view.body.split('\n').map((line, i) => row(line, view.focus !== undefined && view.focus !== i)))
+    const row = (text: string, sub: boolean) => el('div', text, sub ? 'sub' : '')
+    const [first, ...rest] = view.body.split('\n')
+    // 첫 줄이 시각으로 시작하면 시각을 크게 둔다.
+    const time = first.match(/^(\d\d:\d\d)(~\d\d:\d\d)?\s+(.*)$/)
+    const head = row(view.hint.trim() || view.status, !view.hintBright)
+    head.classList.add('when')
+    const main = time ? [el('div', time[1], 'hero-num'), el('div', time[3], 'title')] : [row(first, view.focus !== undefined && view.focus !== 0)]
+    if (time?.[2]) main[0].append(el('small', time[2]))
+    $('now-body').replaceChildren(head, ...main, ...rest.map((line, i) => row(line, view.focus !== undefined && view.focus !== i + 1)))
   }
 
   return {

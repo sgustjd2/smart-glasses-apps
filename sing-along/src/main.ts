@@ -30,7 +30,9 @@ async function start() {
 
   function tick() {
     place = follow(place, cards(), Date.now())
-    glasses?.show(view())
+    const now = view()
+    glasses?.show(now)
+    phone.now(now)
   }
   function render() {
     tick()

@@ -7,68 +7,79 @@
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <p id="loading">불러오는 중입니다. Even 앱에서 열어야 합니다.</p>
-    <main id="app" hidden>
+    <p id="loading" class="loading">불러오는 중입니다. Even 앱에서 열어야 합니다.</p>
+    <main id="app" class="screen" hidden>
       <div id="home">
+        <header class="topbar">
         <h1>버스 도착</h1>
+        <span id="as-of" class="sub num"></span>
+      </header>
         <p id="save-status" class="error" role="status"></p>
-        <section id="now" hidden>
-          <p id="now-status" class="note"></p>
-          <p id="now-body"></p>
-          <p id="now-hint" class="error"></p>
+        <section id="now" class="panel" hidden>
+          <p id="now-status" class="sub"></p>
+          <ul id="now-arrivals" class="list"></ul>
+          <div id="now-body"></div>
+          <p id="now-hint" class="sub warning"></p>
         </section>
 
         <section id="near" hidden>
-          <h2>가까운 정류장</h2>
+          <h2 class="section-title">가까운 정류장</h2>
           <p class="note">안경에 저절로 나옵니다. 누르면 볼 버스를 골라 저장합니다.</p>
-          <ul id="near-stops"></ul>
+          <ul id="near-stops" class="panel list"></ul>
         </section>
 
-        <h2>내 정류장</h2>
+        <h2 class="section-title">내 정류장</h2>
         <p id="no-stop" class="note">저장한 정류장이 없습니다. 저장하면 고른 버스만 나옵니다.</p>
-        <ul id="stops"></ul>
-        <button id="add" class="primary" type="button">정류장 추가</button>
+        <ul id="stops" class="panel list"></ul>
+        <button id="add" class="btn btn-primary btn-block" type="button">정류장 추가</button>
 
-        <p class="note caution">도착 시간은 서울시가 알려 주는 예상이라 실제와 다를 수 있습니다. 폰이 잠기면 새로 받지 못할 수 있으니 받은 시각을 확인하세요.</p>
-        <details>
+        <p class="note warning">도착 시간은 서울시가 알려 주는 예상이라 실제와 다를 수 있습니다. 폰이 잠기면 새로 받지 못할 수 있으니 받은 시각을 확인하세요.</p>
+        <details class="fold">
           <summary>조작법과 안내</summary>
-          <dl>
-            <dt>밀기</dt><dd>다른 정류장 보기</dd>
-            <dt>누르기</dt><dd>바로 새로 고침</dd>
-            <dt>두 번 누르기</dt><dd>종료</dd>
-          </dl>
+          <h2 class="section-title">안경 조작</h2>
+          <dl class="facts">
+          <dt>밀기</dt><dd>다른 정류장 보기</dd>
+          <dt>누르기</dt><dd>바로 새로 고침</dd>
+          <dt>두 번 누르기</dt><dd>종료</dd>
+        </dl>
           <p class="note">안경 다리와 R1 반지의 조작이 같습니다. 30초마다 새로 받고, 15분 동안 조작이 없으면 멈춥니다. 가까운 정류장을 찾을 때만 폰의 위치를 내 컴퓨터를 거쳐 서울 버스 서버로 보내고, 저장하지 않습니다.</p>
         </details>
       </div>
 
       <div id="search" hidden>
+        <header class="topbar">
         <h1>정류장 찾기</h1>
+      </header>
         <form id="search-form">
-          <label for="query">정류장 이름</label>
-          <div class="row">
-            <input id="query" maxlength="30" autocomplete="off" enterkeyhint="search" placeholder="서울역" />
-            <button type="submit">찾기</button>
+          <h2 class="section-title"><label for="query">정류장 이름</label></h2>
+          <div class="input-row">
+            <input id="query" class="input" maxlength="30" autocomplete="off" enterkeyhint="search" placeholder="서울역" />
+            <button type="submit" class="btn btn-primary">찾기</button>
           </div>
         </form>
-        <p id="search-status" class="note" role="status"></p>
-        <ul id="stations"></ul>
-        <button id="search-cancel" class="wide" type="button">취소</button>
+        <p id="search-status" class="note status" role="status"></p>
+        <ul id="stations" class="panel list"></ul>
+        <button id="search-cancel" class="btn btn-block" type="button">취소</button>
       </div>
 
       <div id="editor" hidden>
-        <h1 id="editor-title"></h1>
-        <p id="editor-station"></p>
+        <header class="topbar">
+          <h1 id="editor-title"></h1>
+        </header>
+        <p id="editor-station" class="title"></p>
         <p id="editor-next" class="note"></p>
-        <label for="name">안경에 보일 이름</label>
-        <input id="name" maxlength="20" autocomplete="off" />
-        <h2>볼 버스</h2>
-        <p id="editor-status" class="note" role="status"></p>
-        <button id="retry" type="button" hidden>다시 받기</button>
-        <ul id="buses"></ul>
-        <p id="picked" class="note" role="status"></p>
+        <div class="field">
+          <label class="field-label" for="name">안경에 보일 이름</label>
+          <input id="name" class="input" maxlength="20" autocomplete="off" />
+        </div>
+        <h2 class="section-title">볼 버스</h2>
+        <p id="editor-status" class="note status" role="status"></p>
+        <button id="retry" class="btn" type="button" hidden>다시 받기</button>
+        <ul id="buses" class="panel list"></ul>
+        <p id="picked" class="note status" role="status"></p>
         <p id="editor-error" class="error" role="status"></p>
-        <button id="save" class="primary" type="button" disabled>저장</button>
-        <button id="cancel" class="wide" type="button">취소</button>
+        <button id="save" class="btn btn-primary btn-block" type="button" disabled>저장</button>
+        <button id="cancel" class="btn btn-block" type="button">취소</button>
       </div>
     </main>
     <script type="module" src="/src/main.ts"></script>

@@ -20,7 +20,8 @@ function setLines(id: string, body: string, focus?: number) {
   const key = `${focus}\n${body}`
   if (el.dataset.key === key) return
   el.dataset.key = key
-  el.replaceChildren(...body.split('\n').map((text, i) => Object.assign(document.createElement('div'), { textContent: text, className: focus === undefined || focus === i ? '' : 'sub' })))
+  // '> '는 안경에서 고른 줄 표시라 폰에는 옮기지 않는다.
+  el.replaceChildren(...body.split('\n').map((text, i) => Object.assign(document.createElement('div'), { textContent: text.replace(/^\s*(> )?/, ''), className: focus === undefined || focus === i ? '' : 'sub' })))
 }
 const dateOf = (id: string) => `${Number(id.slice(4, 6))}월 ${Number(id.slice(6, 8))}일 ${id.slice(9, 11)}:${id.slice(11, 13)}`
 
@@ -97,16 +98,24 @@ export function createPhone(host: Host) {
       drawn = key
       $('none').hidden = shown.length > 0
       $('meetings').replaceChildren(...shown.map((m) => {
+        const name = m.title || dateOf(m.id)
+        const title = document.createElement('div')
+        title.textContent = name
+        const note = document.createElement('div')
+        note.className = m.stage === 'failed' ? 'sub danger' : 'sub'
+        note.textContent = m.stage === 'done' ? dateOf(m.id) : `${dateOf(m.id)} · ${stageText(m)}`
+        const words = document.createElement('div')
+        words.className = 'item-main'
+        words.append(title, note)
         const b = document.createElement('button')
         b.type = 'button'
-        b.className = 'choose'
-        b.textContent = m.title || dateOf(m.id)
+        b.className = 'btn'
+        b.textContent = '보기'
+        b.ariaLabel = `${name} 보기`
         b.addEventListener('click', () => open(m.id))
-        const note = document.createElement('p')
-        note.className = m.stage === 'failed' ? 'error' : 'note'
-        note.textContent = m.stage === 'done' ? dateOf(m.id) : `${dateOf(m.id)} · ${stageText(m)}`
         const li = document.createElement('li')
-        li.append(b, note)
+        li.className = 'item'
+        li.append(words, b)
         return li
       }))
     },

@@ -1,34 +1,7 @@
-:root {
-  color-scheme: dark;
-  --surface: #232323;
-  --text: #e5e5e5;
-  --muted: #b0b0b0;
-}
-* { box-sizing: border-box; }
-[hidden] { display: none !important; }
-body {
-  margin: 0 auto;
-  max-width: 560px;
-  padding: 20px 16px 40px;
-  background: var(--surface);
-  color: var(--text);
-  font: 16px/1.5 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  -webkit-text-size-adjust: 100%;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
-body:has(#app:not([hidden])) #loading { display: none; }
-h1 { margin: 0 0 8px; font-size: 22px; }
-h2 { margin: 32px 0 4px; font-size: 17px; }
-p { margin: 0; }
-.note { color: var(--muted); font-size: 14px; }
-.place { margin-top: 12px; font-size: 32px; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.script { margin-top: 12px; white-space: pre-wrap; line-height: 1.8; }
-#next { margin-top: 16px; }
+/* 모양은 tokens.css와 components.css. 여기에는 배치만 쓴다. */
+@import './tokens.css';
+@import './components.css';
 
-details { margin-top: 32px; }
-summary { min-height: 44px; line-height: 44px; color: var(--muted); cursor: pointer; }
-
-.controls { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 8px 0 0; }
-.controls dt { color: var(--muted); }
-.controls dd { margin: 0; }
+#title { margin-top: var(--sp-3); }
+.script { margin-top: var(--sp-2); white-space: pre-wrap; }
+#next:not(:empty) { margin-top: var(--sp-4); padding-top: var(--sp-3); border-top: 1px solid var(--line); }

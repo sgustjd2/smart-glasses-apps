@@ -36,7 +36,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLEl
   node.append(...children)
   return node
 }
-const button = (text: string, onclick: () => void, className = '') => el('button', { type: 'button', textContent: text, onclick, className })
+const button = (text: string, onclick: () => void, className = 'btn') => el('button', { type: 'button', textContent: text, onclick, className })
 
 export async function openImport(root: HTMLElement, host: Host) {
   let key = await host.storage.get(KEY)
@@ -44,7 +44,7 @@ export async function openImport(root: HTMLElement, host: Host) {
 
   function show(title: string, ...children: (Node | string)[]) {
     visit++
-    const heading = el('h2', { textContent: title, tabIndex: -1 })
+    const heading = el('h2', { textContent: title, tabIndex: -1, className: 'title' })
     root.replaceChildren(heading, ...children)
     root.scrollIntoView()
     heading.focus({ preventScroll: true })
@@ -58,11 +58,11 @@ export async function openImport(root: HTMLElement, host: Host) {
     if (result.ok) return done(result.value)
     if (result.error === 'key') return askKey(ERRORS.key)
     show(title, el('p', { role: 'alert', className: 'error', textContent: ERRORS[result.error] }),
-      el('div', { className: 'actions' }, button('다시 시도', retry, 'primary'), button('연결 코드 바꾸기', () => askKey()), button('닫기', host.close)))
+      el('div', { className: 'actions' }, button('다시 시도', retry, 'btn btn-primary'), button('연결 코드 바꾸기', () => askKey()), button('닫기', host.close)))
   }
 
   function askKey(error = '') {
-    const input = el('input', { id: 'import-key', type: 'password', autocomplete: 'off', required: true })
+    const input = el('input', { id: 'import-key', className: 'input', type: 'password', autocomplete: 'off', required: true })
     input.setAttribute('aria-describedby', 'import-key-help')
     const message = el('p', { role: 'alert', className: 'error', textContent: error })
     const form = el('form', {
@@ -76,11 +76,11 @@ export async function openImport(root: HTMLElement, host: Host) {
         else message.textContent = '연결 코드를 저장하지 못했습니다. 다시 시도해 주세요.'
       },
     },
-      el('label', { htmlFor: 'import-key', textContent: '연결 코드' }),
+      el('label', { htmlFor: 'import-key', className: 'field-label', textContent: '연결 코드' }),
       input,
-      el('p', { id: 'import-key-help', className: 'help', textContent: '서버를 설치한 사람이 정한 코드입니다. 노션 비밀번호가 아닙니다. 이 폰에만 저장합니다.' }),
+      el('p', { id: 'import-key-help', className: 'note', textContent: '서버를 설치한 사람이 정한 코드입니다. 노션 비밀번호가 아닙니다. 이 폰에만 저장합니다.' }),
       message,
-      el('div', { className: 'actions' }, el('button', { type: 'submit', className: 'primary', textContent: '연결하기' }), button('닫기', host.close)))
+      el('div', { className: 'actions' }, el('button', { type: 'submit', className: 'btn btn-primary', textContent: '연결하기' }), button('닫기', host.close)))
     show('노션 연결', form)
   }
 
@@ -89,14 +89,17 @@ export async function openImport(root: HTMLElement, host: Host) {
   function showList(lectures: LectureItem[]) {
     const items = lectures.map((item) => {
       const date = item.editedAt && `${new Date(item.editedAt).toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' })} 수정`
-      return el('li', {}, el('button', { type: 'button', className: 'item', onclick: () => void open(item) },
-        el('span', { textContent: item.title || '제목 없는 강의안' }), el('span', { className: 'help', textContent: date || '' })))
+      const name = item.title || '제목 없는 강의안'
+      const pick = button('고르기', () => void open(item))
+      pick.ariaLabel = `${name} 고르기`
+      return el('li', { className: 'item' }, el('div', { className: 'item-main' },
+        el('div', { textContent: name }), el('div', { className: 'sub', textContent: date || '' })), pick)
     })
     show('강의안 고르기',
       items.length
-        ? el('ul', {}, ...items)
+        ? el('ul', { className: 'panel list' }, ...items)
         : el('p', { textContent: '연결된 강의안이 없습니다. 노션에서 강의안을 열고 오른쪽 위 ••• 메뉴의 연결에서 추가해 주세요.' }),
-      el('p', { className: 'help', textContent: '방금 연결한 강의안은 조금 뒤에 나올 수 있습니다.' }),
+      el('p', { className: 'note', textContent: '방금 연결한 강의안은 조금 뒤에 나올 수 있습니다.' }),
       el('div', { className: 'actions' }, button('새로 고침', list), button('연결 코드 바꾸기', () => askKey()), button('닫기', host.close)))
   }
 
@@ -106,7 +109,7 @@ export async function openImport(root: HTMLElement, host: Host) {
   function preview({ title, sections, warnings }: Lecture) {
     const timer = host.target === 'timer'
     const draft = sections.map((s) => ({ ...s }))
-    const total = el('p', { className: 'help' })
+    const total = el('p', { className: 'note' })
     const message = el('p', { role: 'alert', className: 'error' })
     const inputs: HTMLInputElement[] = []
 
@@ -119,7 +122,7 @@ export async function openImport(root: HTMLElement, host: Host) {
     const rows = draft.map((s, i) => {
       const row = el('li', {}, el('strong', { textContent: s.name }))
       if (timer) {
-        const input = el('input', { id: `import-minutes-${i}`, type: 'number', inputMode: 'numeric', min: '1', max: String(MAX_MINUTES), value: String(s.minutes ?? '') })
+        const input = el('input', { id: `import-minutes-${i}`, className: 'input', type: 'number', inputMode: 'numeric', min: '1', max: String(MAX_MINUTES), value: String(s.minutes ?? '') })
         const check = () => input.setAttribute('aria-invalid', String(!isMinutes(s.minutes)))
         input.setAttribute('aria-label', `${s.name} 예정 시간(분)`)
         input.oninput = () => {
@@ -131,11 +134,11 @@ export async function openImport(root: HTMLElement, host: Host) {
         inputs.push(input)
         row.append(el('div', { className: 'minutes' }, input, '분', el('span', { className: 'error', textContent: `1~${MAX_MINUTES} 사이로 넣어 주세요` })))
       } else {
-        row.append(el('p', { className: 'help', textContent: s.minutes === null ? '시간 없음' : `${s.minutes}분` }))
+        row.append(el('p', { className: 'note', textContent: s.minutes === null ? '시간 없음' : `${s.minutes}분` }))
       }
       row.append(s.script
         ? el('details', {}, el('summary', { textContent: `대본 보기 (${s.script.length}자)` }), el('p', { className: 'script', textContent: s.script }))
-        : el('p', { className: 'help', textContent: '대본 없음' }))
+        : el('p', { className: 'note', textContent: '대본 없음' }))
       return row
     })
 
@@ -152,17 +155,17 @@ export async function openImport(root: HTMLElement, host: Host) {
       applyButton.disabled = false
       if (!saved) return void (message.textContent = '폰에 저장하지 못했습니다. 다시 시도해 주세요.')
       show('저장했습니다', el('p', { textContent: `'${title}'을(를) 이 폰에 저장했습니다. 이제 인터넷이 없어도 강의할 수 있습니다.` }),
-        el('p', { className: 'help', textContent: '노션에서 강의안을 고치면 다시 불러와야 합니다.' }), button('닫기', host.close, 'primary'))
+        el('p', { className: 'note', textContent: '노션에서 강의안을 고치면 다시 불러와야 합니다.' }), button('닫기', host.close, 'btn btn-primary'))
     }
-    const applyButton = button(timer ? '타이머에 적용' : '프롬프터에 적용', () => void apply(), 'primary')
+    const applyButton = button(timer ? '타이머에 적용' : '프롬프터에 적용', () => void apply(), 'btn btn-primary')
 
     drawTotal()
     message.textContent = host.blocked() ?? ''
     const replaces = host.replaces()
     show(title,
-      el('p', { className: 'help', textContent: timer ? '타이머는 구간 이름과 시간만 저장합니다. 대본은 강의 프롬프터에서 불러오세요.' : '프롬프터는 구간 이름과 대본을 저장합니다.' }),
-      ...(warnings.length ? [el('section', { className: 'notice' }, el('h3', { textContent: `확인할 점 ${warnings.length}가지` }), el('ul', {}, ...warnings.map((w) => el('li', { textContent: w }))))] : []),
-      ...(draft.length ? [total, el('ol', { className: 'sections' }, ...rows), ...(replaces ? [el('p', { textContent: replaces })] : []), message] : []),
+      el('p', { className: 'note', textContent: timer ? '타이머는 구간 이름과 시간만 저장합니다. 대본은 강의 프롬프터에서 불러오세요.' : '프롬프터는 구간 이름과 대본을 저장합니다.' }),
+      ...(warnings.length ? [el('section', { className: 'panel notice' }, el('h3', { textContent: `확인할 점 ${warnings.length}가지` }), el('ul', {}, ...warnings.map((w) => el('li', { textContent: w }))))] : []),
+      ...(draft.length ? [total, el('ol', { className: 'panel list sections' }, ...rows), ...(replaces ? [el('p', { textContent: replaces })] : []), message] : []),
       el('div', { className: 'actions' }, ...(draft.length ? [applyButton] : []), button('다른 강의안', list)))
   }
 

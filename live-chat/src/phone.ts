@@ -24,8 +24,14 @@ export function createPhone(save: (who: string) => Promise<boolean>) {
     if (key === nowShown) return
     nowShown = key
     const row = (text: string, sub: boolean) => Object.assign(document.createElement('div'), { textContent: text, className: sub ? 'sub' : '' })
+    // 안경의 후원 표시(★)는 폰에서 '후원' 배지로 바꾼다.
+    const chat = (text: string) => {
+      const el = row(text.replace(/^★ /, ''), false)
+      if (text.startsWith('★ ')) el.append(Object.assign(document.createElement('span'), { textContent: '후원', className: 'badge' }))
+      return el
+    }
     $('now-body').replaceChildren(row(view.hint.trim() || view.status, !view.hintBright),
-      ...view.boxes.filter((box) => box.trim()).map((box) => row(box.replaceAll('\n', ' '), false)))
+      ...view.boxes.filter((box) => box.trim()).map((box) => chat(box.replaceAll('\n', ' '))))
   }
 
   return {

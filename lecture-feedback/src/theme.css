@@ -1,0 +1,20 @@
+/* 컴퓨터와 폰 브라우저에서 여는 화면의 밝은 모드. 색 토큰만 덮는다. 이 파일이 있는 곳끼리 내용이 같다. */
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --brand: #1b6a3f;
+    --brand-strong: #14532f;
+    --brand-weak: #dcebe1;
+    --on-brand: #ffffff;
+    --bg: #f3f5f1;
+    --bg-subtle: #ffffff;
+    --bg-raised: #e6eae5;
+    --line: #d3dad4;
+    --line-strong: #75827a;
+    --text: #17201a;
+    --text-sub: #55605a;
+    --text-disabled: #8a948d;
+    --danger: #a3271c;
+    --warning: #7d4e00;
+  }
+}

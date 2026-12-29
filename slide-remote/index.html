@@ -7,22 +7,22 @@
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <p id="loading">불러오는 중입니다. Even 앱에서 열어야 합니다.</p>
-    <main id="app" hidden>
-      <h1>발표 리모컨</h1>
-      <p id="status" role="status"></p>
-      <section id="deck" hidden>
-        <p id="place" class="place"></p>
-        <p id="time"></p>
-        <h2 id="title"></h2>
+    <p id="loading" class="loading">불러오는 중입니다. Even 앱에서 열어야 합니다.</p>
+    <main id="app" class="screen" hidden>
+      <header class="topbar"><h1>발표 리모컨</h1></header>
+      <p id="status" class="note status" role="status"></p>
+      <section id="deck" class="panel" hidden>
+        <p id="place" class="hero-num"></p>
+        <p id="time" class="num"></p>
+        <h2 id="title" class="title"></h2>
         <p id="note" class="script"></p>
         <p id="next" class="note"></p>
       </section>
 
-      <details>
+      <details class="fold">
         <summary>조작법과 안내</summary>
-        <h2>안경 조작</h2>
-        <dl class="controls">
+        <h2 class="section-title">안경 조작</h2>
+        <dl class="facts">
           <dt>아래로 밀기</dt><dd>다음 슬라이드</dd>
           <dt>위로 밀기</dt><dd>이전 슬라이드</dd>
           <dt>누르기</dt><dd>노트 이어 보기. 끝까지 보면 노트 숨기기</dd>

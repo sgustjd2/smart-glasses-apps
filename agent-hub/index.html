@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>에이전트 허브</title>
-    <meta name="theme-color" content="#F3F5F1" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#121713" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f3f5f1" media="(prefers-color-scheme: light)" /> <!-- ui-check-ignore: theme.css의 --bg -->
+    <meta name="theme-color" content="#121314" media="(prefers-color-scheme: dark)" /> <!-- ui-check-ignore: tokens.css의 --bg -->
     <meta name="apple-mobile-web-app-title" content="에이전트" />
     <link rel="manifest" href="/app.webmanifest" />
     <link rel="icon" href="/icon.png" />
@@ -13,26 +13,26 @@
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <header>
+    <header class="bar">
       <h1>에이전트 허브</h1>
-      <p id="connection" role="status">연결하는 중</p>
-      <button id="open-setup" type="button">안경 연결</button>
+      <p id="connection" class="sub" role="status">연결하는 중</p>
+      <button id="open-setup" class="btn" type="button">안경 연결</button>
     </header>
 
     <main id="thread" tabindex="-1">
       <section id="empty" hidden>
         <h2>무엇을 맡길까요?</h2>
-        <p>안경에서 말로 물은 것도 여기에 함께 나옵니다.</p>
-        <ul id="examples">
-          <li><button type="button">오늘 서울 날씨 알려 줘</button></li>
-          <li><button type="button">오늘 AI 소식 세 가지만 찾아 줘</button></li>
-          <li><button type="button">강의를 여는 가벼운 질문 하나 만들어 줘</button></li>
+        <p class="sub">안경에서 말로 물은 것도 여기에 함께 나옵니다.</p>
+        <ul id="examples" class="panel list">
+          <li><button type="button" class="btn btn-text btn-block">오늘 서울 날씨 알려 줘</button></li>
+          <li><button type="button" class="btn btn-text btn-block">오늘 AI 소식 세 가지만 찾아 줘</button></li>
+          <li><button type="button" class="btn btn-text btn-block">강의를 여는 가벼운 질문 하나 만들어 줘</button></li>
         </ul>
       </section>
       <ol id="jobs" aria-label="질문과 답"></ol>
-      <details id="glasses-help" hidden>
+      <details id="glasses-help" class="fold" hidden>
         <summary>안경 조작</summary>
-        <dl>
+        <dl class="facts">
           <dt>밀기</dt><dd>답의 다음 장, 이전 장</dd>
           <dt>누르기</dt><dd>이전 답</dd>
           <dt>두 번 누르기</dt><dd>종료</dd>
@@ -40,44 +40,42 @@
       </details>
     </main>
 
-    <fieldset>
+    <fieldset id="agents-box">
       <legend>누구에게 맡길까요?</legend>
       <div id="agents"></div>
     </fieldset>
 
     <form id="form">
-      <p id="form-status" role="alert"></p>
+      <p id="form-status" class="error" role="alert"></p>
       <div id="composer">
         <label class="hidden-label" for="question">물어볼 것</label>
-        <textarea id="question" rows="1" maxlength="4000" placeholder="물어볼 것"></textarea>
-        <button id="send" type="submit" aria-label="보내기" disabled>
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" /></svg>
-        </button>
+        <textarea id="question" class="input" rows="1" maxlength="4000" placeholder="물어볼 것"></textarea>
+        <button id="send" class="btn btn-primary" type="submit" disabled>보내기</button>
       </div>
     </form>
     <dialog id="setup" aria-labelledby="setup-title">
-      <header>
-        <h2 id="setup-title">안경 연결</h2>
-        <button id="close-setup" type="button">닫기</button>
+      <header class="bar">
+        <h2 id="setup-title" class="title">안경 연결</h2>
+        <button id="close-setup" class="btn btn-text" type="button">닫기</button>
       </header>
       <div id="setup-body">
-        <p id="setup-problem" class="problem" hidden></p>
-        <h3>1. Even 앱에서 열기</h3>
+        <p id="setup-problem" class="error" hidden></p>
+        <h3 class="section-title">1. Even 앱에서 열기</h3>
         <p>Even AI → Settings → Agent configuration → Custom agent</p>
-        <h3>2. 그대로 넣고 저장하기</h3>
-        <ul class="rows" id="fields"></ul>
-        <h3>3. 안경에서 부르기</h3>
+        <h3 class="section-title">2. 그대로 넣고 저장하기</h3>
+        <ul class="panel list" id="fields"></ul>
+        <h3 class="section-title">3. 안경에서 부르기</h3>
         <p>"헤이 이븐"이라고 부른 뒤 이름을 붙여 묻습니다. <span id="first-agent"></span></p>
-        <ul class="rows" id="calls"></ul>
+        <ul class="panel list" id="calls"></ul>
         <p>"새 대화"라고 하면 앞에서 한 말을 잊습니다.</p>
-        <details>
+        <details class="fold">
           <summary>AI마다 따로 등록하기</summary>
           <p>이름을 부르지 않고 안경에서 AI를 바꿔 쓰고 싶을 때 하나씩 등록합니다. 토큰은 모두 같습니다.</p>
-          <ul class="rows" id="each"></ul>
+          <ul class="panel list" id="each"></ul>
         </details>
         <section id="more" hidden>
-          <h3>더 연결할 수 있는 AI</h3>
-          <ul class="rows" id="missing"></ul>
+          <h3 class="section-title">더 연결할 수 있는 AI</h3>
+          <ul class="panel list" id="missing"></ul>
           <p>넣은 뒤 허브를 다시 켜면 목록에 나옵니다.</p>
         </section>
       </div>

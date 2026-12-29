@@ -13,6 +13,8 @@ async function start() {
   const bridge = inTurn(await waitForEvenAppBridge())
   let state = initial
   let askedAt: number | undefined
+  /** 목록을 마지막으로 받은 때. 폰에 기준 시각으로 보인다 */
+  let loadedAt: number | undefined
   let touchedAt = Date.now()
   let glasses: Awaited<ReturnType<typeof createGlasses>> | undefined
 
@@ -24,6 +26,7 @@ async function start() {
       // 먼저 보낸 요청이 늦게 오면 새 목록을 덮어쓰지 않는다.
       if (askedAt !== from) return
       state = loaded(state, tasks)
+      loadedAt = Date.now()
     } catch (e) {
       if (askedAt !== from) return
       state = { ...state, error: (e as Error).message }
@@ -61,7 +64,7 @@ async function start() {
     if (shouldAsk(Date.now(), askedAt, touchedAt, false)) void ask()
     const view = glassesView(state, Date.now(), voice.state)
     glasses?.show(view)
-    phone.render(state.tasks, view)
+    phone.render(state, view, voice.state, loadedAt)
   }
 
   function tap() {

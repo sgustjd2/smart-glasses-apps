@@ -7,27 +7,34 @@
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <p id="loading">불러오는 중입니다. Even 앱에서 열어야 합니다.</p>
-    <main id="app" hidden>
-      <h1>오늘의 단어</h1>
+    <p id="loading" class="loading">불러오는 중입니다. Even 앱에서 열어야 합니다.</p>
+    <main id="app" class="screen" hidden>
+      <header class="topbar"><h1>오늘의 단어</h1></header>
       <p id="save-status" class="error" role="status"></p>
       <p id="trouble" class="error" role="status"></p>
-      <section id="now-box">
-        <p id="count" class="note"></p>
-        <p id="now"></p>
+      <section id="now-box" class="panel">
+        <div class="count-row">
+          <span id="left" class="hero-num"></span>
+          <div>
+            <div>남은 단어</div>
+            <div id="count" class="sub"></div>
+          </div>
+        </div>
+        <div id="now"></div>
       </section>
 
-      <p id="lang-label" class="unit">배울 언어</p>
-      <div id="langs" class="row" role="group" aria-labelledby="lang-label"></div>
+      <h2 id="lang-label" class="section-title">배울 언어</h2>
+      <div id="langs" class="chips" role="group" aria-labelledby="lang-label"></div>
 
-      <h2>배운 단어</h2>
+      <h2 class="section-title">배운 단어</h2>
       <p class="note">단어는 내 컴퓨터의 AI가 만들고 검사하지만 틀릴 수 있습니다. 이상한 단어는 빼세요. 다시 나오지 않습니다.</p>
       <p id="none" class="note">아직 없습니다. 안경에서 단어를 보면 여기에 모입니다.</p>
-      <ul id="words"></ul>
+      <ul id="words" class="panel list"></ul>
 
-      <details>
+      <details class="fold">
         <summary>조작법과 안내</summary>
-        <dl>
+        <h2 class="section-title">안경 조작</h2>
+        <dl class="facts">
           <dt>누르기</dt><dd>뜻 보기, 뜻을 본 뒤에는 외움</dd>
           <dt>아래로 밀기</dt><dd>뜻 보기, 뜻을 본 뒤에는 다시 보기</dd>
           <dt>위로 밀기</dt><dd>방금 한 것 되돌리기</dd>

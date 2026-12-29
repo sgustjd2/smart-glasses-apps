@@ -1,71 +1,23 @@
-:root {
-  color-scheme: dark;
-  --surface: #232323;
-  --field: #323232;
-  --line: #6b6b6b;
-  --text: #e5e5e5;
-  --muted: #b0b0b0;
-}
-* { box-sizing: border-box; }
-[hidden] { display: none !important; }
-body {
-  margin: 0 auto;
-  max-width: 560px;
-  padding: 20px 16px 40px;
-  background: var(--surface);
-  color: var(--text);
-  font: 16px/1.5 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  touch-action: manipulation;
-  -webkit-text-size-adjust: 100%;
-  word-break: keep-all;
-}
-body:has(#app:not([hidden])) #loading { display: none; }
-h1 { margin: 0 0 12px; font-size: 22px; }
-h2 { margin: 32px 0 8px; font-size: 17px; }
-p { margin: 0; }
-.note, label { color: var(--muted); font-size: 14px; }
-label { display: block; margin-bottom: 4px; }
-#now { min-height: 120px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 6px; font-weight: 500; line-height: 1.9; overflow-wrap: anywhere; }
-#now .sub { color: var(--muted); font-weight: 400; }
-button, input, select {
-  width: 100%;
-  min-height: 44px;
-  padding: 8px 12px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--field);
-  color: inherit;
-  font: inherit;
-}
-:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
-dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; }
-dt { font-weight: 600; }
-dd { margin: 0; }
-button, select { cursor: pointer; }
-.primary { background: var(--text); color: var(--surface); font-weight: 600; }
-label { margin-top: 12px; }
-form button, #restore { margin-top: 12px; }
-#sound-status { min-height: 24px; margin-top: 8px; }
-input[type='radio'] { width: 20px; min-height: 20px; margin: 0; accent-color: var(--text); }
-.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.choices label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  margin: 0;
-  color: var(--text);
-  font-size: 16px;
-}
-.choices label { padding: 0 12px; border: 1px solid var(--line); border-radius: 6px; }
-details { border-bottom: 1px solid var(--line); }
-summary { min-height: 44px; padding: 10px 0; cursor: pointer; }
-#app > details { margin-top: 32px; }
-ul { margin: 0; padding: 0 0 8px; list-style: none; }
-li { display: grid; grid-template-columns: 1fr 64px 64px; gap: 8px; align-items: center; padding: 8px 0; }
-li button { padding: 8px 4px; }
-.note + .note, dl + .note { margin-top: 12px; }
+/* 모양은 tokens.css와 components.css. 여기에는 배치만 쓴다. */
+@import './tokens.css';
+@import './components.css';
+
+#sound-test { margin-top: var(--sp-3); }
+#sound-status:not(:empty) { margin-bottom: var(--sp-3); }
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); padding-block: var(--sp-1); }
+#now { min-height: 6rem; }
+#talk-answer { margin-top: var(--sp-3); }
+#talk-read { margin-block: var(--sp-3); }
+#talk-status + .note, #talk-answer + .note, #talk-answer[hidden] + .note { margin-top: var(--sp-3); }
+.note + .note { margin-top: var(--sp-2); }
+.section-title + .note { margin: 0 var(--sp-1) var(--sp-2); }
+/* 문장 묶음: 판 하나를 선으로 나눠 접는다 */
+#phrases summary { min-height: var(--control-m); padding-block: var(--sp-3); font-weight: var(--fw-medium); cursor: pointer; }
+#phrases ul { border-top: 1px solid var(--line); }
+#phrases .item { gap: var(--sp-2); }
+#restore { margin-top: var(--sp-3); }
+#add-preview:not(:empty) { margin-top: var(--sp-2); }
+#add .btn-block { margin-top: var(--sp-3); }
 /* 띄어쓰기 없는 긴 일본어가 화면 밖으로 나가지 않게 한다 */
-li, #add-preview { overflow-wrap: anywhere; }
 [lang='ja'] { word-break: normal; }
-#app > details + .note { margin-top: 16px; }
+.screen > .note.warning:last-child { margin: var(--sp-4) var(--sp-1) 0; }

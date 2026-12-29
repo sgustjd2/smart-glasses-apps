@@ -9,17 +9,17 @@
     <script type="module" src="./qr-page.ts"></script>
   </head>
   <body class="wide">
-    <main id="enter" class="message">
+    <main id="enter" class="screen message">
       <h1>강의실 화면에 QR 띄우기</h1>
       <p>강사 폰에 보이는 코드를 넣으세요.</p>
       <form id="code-form" class="code-form">
         <label for="code">강의방 코드 6자</label>
-        <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" />
+        <input id="code" class="input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" />
         <p id="code-error" class="error" role="alert"></p>
-        <button class="primary" type="submit">QR 띄우기</button>
+        <button class="btn btn-primary btn-block" type="submit">QR 띄우기</button>
       </form>
     </main>
-    <main id="show" class="show" hidden>
+    <main id="show" class="screen show" hidden>
       <div id="qr"></div>
       <div>
         <h1>폰으로 QR을 찍어 주세요</h1>

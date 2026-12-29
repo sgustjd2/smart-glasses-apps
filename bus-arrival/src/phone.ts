@@ -1,8 +1,9 @@
 // 폰 화면. 정류장을 찾아 저장하고, 안경에 볼 버스를 고른다.
 import type { Bus, NearStation, Station } from './bus.ts'
+import type { Big } from './big.ts'
 import { findStations, getArrivals } from './relay.ts'
-import { type AppState, deleteStop, moveStop, type Route, saveStop, type Stop } from './stops.ts'
-import type { GlassesView } from './view.ts'
+import { allStops, type AppState, deleteStop, moveStop, type Route, saveStop, type Stop } from './stops.ts'
+import type { Board, GlassesView } from './view.ts'
 
 type Host = {
   getState(): AppState
@@ -19,7 +20,7 @@ function setLines(id: string, body: string, focus?: number) {
   const key = `${focus}\n${body}`
   if (el.dataset.key === key) return
   el.dataset.key = key
-  el.replaceChildren(...body.split('\n').map((text, i) => Object.assign(document.createElement('div'), { textContent: text, className: focus === undefined || focus === i ? '' : 'sub' })))
+  el.replaceChildren(...(body ? body.split('\n') : []).map((text, i) => Object.assign(document.createElement('div'), { textContent: text, className: focus === undefined || focus === i ? '' : 'sub' })))
 }
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, text: string, className = '') {
   const e = document.createElement(tag)
@@ -27,8 +28,34 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, text: string, classNa
   if (className) e.className = className
   return e
 }
-function button(text: string, label: string, key: string, onClick: () => void) {
-  const b = el('button', text)
+/** 1초마다 불리므로 보이는 것이 바뀔 때만 다시 그린다 */
+function paint(id: string, key: unknown, nodes: () => Node[]) {
+  const el = $(id)
+  const json = JSON.stringify(key)
+  if (el.dataset.key === json) return
+  el.dataset.key = json
+  el.replaceChildren(...nodes())
+}
+/** 눌러서 고르는 줄. 이름과 설명을 나눠 담는다 */
+function pickRow(name: string, meta: string, label: string, key: string, onClick: () => void) {
+  // 화면을 읽어 주는 기능에도 번호와 버스 목록이 들리게 한다.
+  const b = button('', meta ? `${label}, ${meta}` : label, key, onClick, 'pick')
+  b.append(el('div', name), el('div', meta, 'sub num'))
+  return b
+}
+/** 먼저 오는 버스: 왼쪽에 번호와 덧붙일 말, 오른쪽에 큰 남은 시간 */
+function arrival({ title = '', value, notes }: Big) {
+  const left = el('div', '', 'item-main')
+  left.append(el('div', title, 'title'), el('div', notes.join(' · '), 'sub num'))
+  const minutes = value.match(/^(\d+)분$/)
+  const right = el('div', minutes ? minutes[1] : value, minutes ? 'hero-num' : 'title')
+  if (minutes) right.append(el('small', '분'))
+  const item = el('li', '')
+  item.append(left, right)
+  return item
+}
+function button(text: string, label: string, key: string, onClick: () => void, className = 'btn btn-text') {
+  const b = el('button', text, className)
   b.type = 'button'
   b.ariaLabel = label
   b.dataset.key = key
@@ -68,10 +95,8 @@ export function createPhone(host: Host) {
       if (mine !== turn) return
       setText('search-status', stations.length ? `${stations.length}곳을 찾았습니다. 정류장 표지판의 번호와 같은 곳을 고르세요.` : '찾지 못했습니다. 서울 정류장 이름의 일부만 적어 보세요.')
       $('stations').replaceChildren(...stations.map((s) => {
-        const item = el('li', '')
-        const pick = button(`${s.name} (${numberText(s.ars)})`, `${s.name} ${s.ars} 고르기`, s.ars, () => openEditor(null, s, []))
-        pick.className = 'choose'
-        item.append(pick)
+        const item = el('li', '', 'item')
+        item.append(pickRow(s.name, numberText(s.ars), `${s.name} ${s.ars} 고르기`, s.ars, () => openEditor(null, s, [])))
         return item
       }))
     } catch (error) {
@@ -121,9 +146,9 @@ export function createPhone(host: Host) {
       box.type = 'checkbox'
       box.checked = picked.has(id)
       box.addEventListener('change', () => { if (box.checked) picked.set(id, { id, name }); else picked.delete(id); check() })
-      const label = el('label', '')
+      const label = el('label', '', 'check')
       const words = el('span', name)
-      if (note) words.append(' ', el('span', note, 'note'))
+      if (note) words.append(' ', el('span', note, 'sub'))
       label.append(box, words)
       const item = el('li', '')
       item.append(label)
@@ -139,8 +164,7 @@ export function createPhone(host: Host) {
     $('no-stop').hidden = stops.length > 0
     $('stops').replaceChildren(...stops.map((stop: Stop, i) => {
       const { id, name, station, ars, routes } = stop
-      const choose = button(name, `${name} 안경에 띄우기`, `choose${id}`, () => host.choose(id))
-      choose.className = 'choose'
+      const choose = pickRow(name, `${station} (${numberText(ars)}) · ${routes.map((r) => r.name).join(', ')}`, `${name} 안경에 띄우기`, `choose${id}`, () => host.choose(id))
       choose.setAttribute('aria-pressed', String(id === onGlasses))
       const up = button('위로', `${name} 위로`, `up${id}`, () => void host.commit(moveStop(host.getState(), id, -1)))
       const down = button('아래로', `${name} 아래로`, `down${id}`, () => void host.commit(moveStop(host.getState(), id, 1)))
@@ -152,10 +176,12 @@ export function createPhone(host: Host) {
         void host.commit(deleteStop(host.getState(), id))
       })
       remove.dataset.armed = ''
+      if (armed === id) remove.className = 'btn btn-danger'
       const tools = el('div', '', 'tools')
       tools.append(button('고치기', `${name} 고치기`, `edit${id}`, () => openEditor(id, { ars, name: station }, routes, name === station ? '' : name)), up, down, remove)
-      const item = el('li', '')
-      item.append(choose, el('p', `${station} (${numberText(ars)}) · ${routes.map((r) => r.name).join(', ')}`, 'note'), tools)
+      const item = el('li', '', 'item stack')
+      if (id === onGlasses) item.setAttribute('aria-current', 'true')
+      item.append(choose, tools)
       return item
     }))
   }
@@ -164,10 +190,8 @@ export function createPhone(host: Host) {
     const rest = stations.filter((n) => !stops.some((x) => x.ars === n.ars))
     $('near').hidden = !rest.length
     $('near-stops').replaceChildren(...rest.map((n) => {
-      const pick = button(`${n.name} (${numberText(n.ars)}) · ${n.dist}m`, `${n.name} ${n.ars} 저장하기`, `near${n.ars}`, () => openEditor(null, n, []))
-      pick.className = 'choose'
-      const item = el('li', '')
-      item.append(pick)
+      const item = el('li', '', 'item')
+      item.append(pickRow(n.name, `${numberText(n.ars)} · ${n.dist}m`, `${n.name} ${n.ars} 저장하기`, `near${n.ars}`, () => openEditor(null, n, [])))
       return item
     }))
   }
@@ -210,12 +234,20 @@ export function createPhone(host: Host) {
   $('app').hidden = false
 
   return {
-    render(s: AppState, stations: NearStation[], stop: number | null, view: GlassesView) {
+    render(s: AppState, stations: NearStation[], stop: number | null, view: GlassesView, board: Board | null) {
       onGlasses = stop
       near = stations
       $('now').hidden = !s.stops.length && stop === null
-      setText('now-status', view.status)
-      setLines('now-body', view.body, view.focus)
+      const current = board ? allStops(s, stations).find((x) => x.id === stop) : undefined
+      // 길 양쪽의 이름이 같으므로, 저장하지 않은 정류장은 방향을 함께 보여 준다.
+      const toward = current && !current.routes.length && board?.next?.[0] ? ` (다음 ${board.next[0]})` : ''
+      setText('as-of', board ? `${new Date(board!.at).toTimeString().slice(0, 5)} 기준` : '')
+      setText('now-status', current ? current.name + toward : view.status === '버스 도착' ? '' : view.status)
+      // 두 대를 크게 보여 줄 수 없으면 안경과 같은 글을 그대로 보여 준다.
+      const big = view.big
+      $('now-arrivals').hidden = !big
+      paint('now-arrivals', big?.items, () => (big?.items ?? []).map(arrival))
+      setLines('now-body', big ? big.body.trim() : view.body, big ? undefined : view.focus)
       setText('now-hint', view.hint.trim())
       drawList()
     },

@@ -1,69 +1,18 @@
-:root {
-  color-scheme: dark;
-  --surface: #232323;
-  --field: #323232;
-  --line: #6b6b6b;
-  --text: #e5e5e5;
-  --muted: #b0b0b0;
-}
-* { box-sizing: border-box; }
-[hidden] { display: none !important; }
-body {
-  margin: 0 auto;
-  max-width: 560px;
-  padding: 20px 16px 40px;
-  background: var(--surface);
-  color: var(--text);
-  font: 16px/1.5 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  touch-action: manipulation;
-  -webkit-text-size-adjust: 100%;
-  word-break: keep-all;
-}
-body:has(#app:not([hidden])) #loading { display: none; }
-h1 { margin: 0 0 12px; font-size: 22px; }
-h2 { margin: 28px 0 4px; font-size: 17px; }
-p { margin: 0; }
-#now { margin-top: 8px; padding: 14px 16px; border: 1px solid #444; border-radius: 6px; line-height: 1.9; overflow-wrap: anywhere; }
-#now .main { font-size: 22px; font-weight: 600; }
-#now .sub { color: var(--muted); }
-#total, #lock-note, #save-status { color: var(--muted); font-size: 14px; }
-#save-status { min-height: 21px; margin-top: 8px; }
-ol { list-style: none; margin: 8px 0 0; padding: 0; }
-li { padding: 12px 0; border-top: 1px solid #444; }
-input, textarea, button {
-  min-height: 44px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  color: inherit;
-  font: inherit;
-}
-input { width: 100%; padding: 0 12px; background: var(--field); }
-textarea { display: block; width: 100%; margin-top: 8px; padding: 10px 12px; background: var(--field); resize: vertical; }
-input::placeholder { color: var(--muted); }
-input[aria-invalid='true'] { border-color: #ff8a80; }
-input[type='number'] { width: 76px; }
-button { min-width: 44px; padding: 0 12px; background: transparent; }
-button:disabled { opacity: 0.4; }
-:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
-.tools { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
-.tools span { margin-right: auto; }
-#add, #paste-open, #paste-apply, #paste-cancel { width: 100%; }
-#paste-open, #paste-cancel { margin-top: 8px; }
-#reset { margin-top: 12px; }
-dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 8px 0 0; }
-dt { color: var(--muted); }
-dd { margin: 0; }
-h3 { margin: 20px 0 4px; font-size: 16px; }
-pre { margin: 8px 0 0; padding: 10px 12px; background: var(--field); font: inherit; white-space: pre-wrap; }
-#paste-help { margin-top: 12px; }
-#paste-notices { margin: 8px 0 0; padding-left: 20px; color: var(--muted); font-size: 14px; }
-#paste-notices li { padding: 2px 0; border: 0; overflow-wrap: anywhere; }
-#paste-status { min-height: 24px; margin: 8px 0; }
-.name { overflow-wrap: anywhere; }
-.note { margin-top: 4px; color: #ff8a80; font-size: 14px; }
+/* 모양은 tokens.css와 components.css. 여기에는 배치만 쓴다. */
+@import './tokens.css';
+@import './components.css';
 
-/* 읽기 쉽게: 핵심 줄만 굵게, 줄 사이를 띄우고, 긴 설명은 접는다 */
-h2 { margin-top: 32px; }
-details { margin-top: 32px; }
-summary { min-height: 44px; line-height: 44px; color: var(--muted); cursor: pointer; }
-details p { margin-top: 8px; }
+#reset { margin-top: var(--sp-3); }
+#total:not(:empty), #lock-note { margin: 0 var(--sp-1) var(--sp-2); }
+#sections > li, #paste-sections > li { padding-block: var(--sp-3); }
+#add { margin-top: var(--sp-3); }
+/* 구간 한 줄: 이름과 시간, 그 아래에 순서 바꾸기와 삭제 */
+.row-head { display: flex; align-items: center; gap: var(--sp-2); }
+.row-head > .input:first-child { flex: 1; }
+.row-head > .minutes, .tools > .minutes { flex: none; width: 4.5rem; }
+#paste-sections .tools { justify-content: flex-start; }
+#paste-help { margin-top: var(--sp-3); }
+pre { margin: var(--sp-2) 0 0; font: inherit; white-space: pre-wrap; }
+#paste-notices { margin: var(--sp-2) var(--sp-1); padding-left: var(--sp-5); list-style: disc; }
+#paste-sections { margin-top: var(--sp-3); }
+#paste-apply { margin-top: var(--sp-3); }

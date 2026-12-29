@@ -8,11 +8,12 @@ type Host = { getCart(): Cart; commit(cart: Cart): Promise<boolean>; startVoice(
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
 const setText = (id: string, text: string) => { if ($(id).textContent !== text) $(id).textContent = text }
-function button(text: string, label: string, onClick: () => void) {
+function button(text: string, label: string, onClick: () => void, className = 'btn btn-text') {
   const b = document.createElement('button')
   b.type = 'button'
   b.textContent = text
   b.ariaLabel = label
+  b.className = className
   b.addEventListener('click', onClick)
   return b
 }
@@ -22,7 +23,9 @@ function field(label: string, value: string, numeric: boolean) {
   input.value = value
   input.autocomplete = 'off'
   if (numeric) input.inputMode = 'numeric'
-  box.append(label, input)
+  box.className = 'field'
+  input.className = 'input'
+  box.append(Object.assign(document.createElement('span'), { className: 'field-label', textContent: label }), input)
   return { box, input }
 }
 
@@ -59,7 +62,7 @@ export function createPhone(host: Host) {
       editing = null
       const cart = editItem(host.getCart(), item.id, entry)
       void host.commit(entry.name.trim() === item.name ? cart : learnName(cart, entry.name))
-    })
+    }, 'btn')
     const cancel = button('취소', '고치기 취소', () => { editing = null; list(host.getCart()) })
     const tools = document.createElement('div')
     tools.className = 'tools'
@@ -76,15 +79,18 @@ export function createPhone(host: Host) {
     $('items').replaceChildren(...[...cart.items].reverse().map((item) => {
       if (item.id === editing) return editor(item)
       const li = document.createElement('li')
-      const text = document.createElement('p')
-      text.textContent = entryText(item)
+      const line = Object.assign(document.createElement('div'), { className: 'line' })
+      const main = Object.assign(document.createElement('div'), { className: 'item-main' })
+      main.append(Object.assign(document.createElement('div'), { textContent: item.name }))
+      if (item.count > 1) main.append(Object.assign(document.createElement('div'), { className: 'sub num', textContent: `${won(item.price)} x ${item.count}` }))
+      line.append(main, Object.assign(document.createElement('b'), { className: 'num', textContent: won(item.price * item.count) }))
       const tools = document.createElement('div')
       tools.className = 'tools'
       tools.append(
         button('고치기', `${item.name} 고치기`, () => { editing = item.id; list(host.getCart()) }),
         button('빼기', `${item.name} 빼기`, () => void host.commit(removeItem(host.getCart(), item.id))),
       )
-      li.append(text, tools)
+      li.append(line, tools)
       return li
     }))
   }
@@ -125,14 +131,23 @@ export function createPhone(host: Host) {
     const key = JSON.stringify(view)
     if (key === nowShown) return
     nowShown = key
-    const row = (text: string, sub: boolean) => Object.assign(document.createElement('div'), { textContent: text, className: sub ? 'sub' : '' })
+    // '> '는 안경에서 고른 줄 표시라 폰에는 옮기지 않는다.
+    const row = (text: string, sub: boolean) => Object.assign(document.createElement('div'), { textContent: text.replace(/^\s*> /, '').trimStart(), className: sub ? 'sub' : '' })
     $('now-body').replaceChildren(row(view.hint.trim() || view.status, !view.hintBright),
       ...view.body.split('\n').map((line, i) => row(line, view.focus !== undefined && view.focus !== i)))
   }
 
   return {
-    render({ cart }: Flow, view: GlassesView) {
-      setText('total', won(total(cart)))
+    render({ cart, phase }: Flow, view: GlassesView) {
+      const sum = won(total(cart))
+      if ($('total').textContent !== sum) $('total').replaceChildren(sum.slice(0, -1), Object.assign(document.createElement('small'), { textContent: '원' }))
+      // 큰 금액은 숫자 가운데에서 줄이 바뀌지 않게 글자를 줄인다.
+      $('total').classList.toggle('long', sum.length > 9 && sum.length <= 12)
+      $('total').classList.toggle('hero-num', sum.length <= 12)
+      $('total').classList.toggle('title', sum.length > 12)
+      setText('count', cart.items.length ? `${cart.items.length}가지` : '')
+      // 담은 목록은 아래에 있으므로 듣기, 고르기, 알림 때만 안경과 같은 글을 보인다.
+      $('now-body').hidden = phase.at === 'list'
       drawNow(view)
       if (cart.items !== shown) list(cart)
     },

@@ -7,28 +7,37 @@
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <p id="loading">불러오는 중입니다. Even 앱에서 열어야 합니다.</p>
-    <main id="app" hidden>
-      <h1>비 알림</h1>
+    <p id="loading" class="loading">불러오는 중입니다. Even 앱에서 열어야 합니다.</p>
+    <main id="app" class="screen" hidden>
+      <header class="topbar">
+        <h1>비 알림</h1>
+        <div class="topbar-end">
+          <span id="as-of" class="sub num"></span>
+          <button type="button" id="refresh" class="btn btn-text">새로 고침</button>
+        </div>
+      </header>
       <p id="save-status" class="error" role="status"></p>
-      <section id="now">
-        <p id="now-status" class="note"></p>
-        <p id="now-body"></p>
-        <p id="now-hint" class="error"></p>
+      <section id="now" class="panel">
+        <p id="now-status" class="sub"></p>
+        <div id="hero"></div>
+        <div id="now-body"></div>
+        <p id="now-hint" class="sub warning"></p>
       </section>
 
-      <button type="button" id="refresh">새로 고침</button>
+      <section id="hourly" hidden>
+        <h2 class="section-title">시간별</h2>
+        <div class="panel table-wrap">
+          <table class="table num">
+            <thead><tr><th>시각</th><th>기온</th><th>강수 확률</th><th>강수량</th></tr></thead>
+            <tbody id="hours"></tbody>
+          </table>
+        </div>
+      </section>
 
-      <h2>시간별</h2>
-      <table>
-        <thead><tr><th>시각</th><th>기온</th><th>강수 확률</th><th>강수량</th></tr></thead>
-        <tbody id="hours"></tbody>
-      </table>
-
-      <details>
+      <details class="fold">
         <summary>조작법과 안내</summary>
-        <h2>안경 조작</h2>
-        <dl>
+        <h2 class="section-title">안경 조작</h2>
+        <dl class="facts">
           <dt>밀기</dt><dd>요약, 시간별 1, 시간별 2</dd>
           <dt>누르기</dt><dd>바로 새로 고침</dd>
           <dt>두 번 누르기</dt><dd>종료</dd>

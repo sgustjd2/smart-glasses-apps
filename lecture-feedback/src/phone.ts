@@ -21,16 +21,19 @@ export function createPhone(host: Host) {
   /** 되돌릴 수 없는 일은 두 번 눌러야 한다. 다른 곳을 누르면 풀린다 */
   function twoStep(button: HTMLButtonElement, ask: string, run: () => void) {
     const label = button.textContent
+    const danger = button.classList.contains('btn-danger')
     let armed = false
     button.addEventListener('click', () => {
       if (armed) run()
       armed = !armed
       button.textContent = armed ? ask : label
+      button.classList.toggle('btn-danger', danger || armed)
     })
     document.addEventListener('pointerdown', (event) => {
       if (event.target === button || !armed) return
       armed = false
       button.textContent = label
+      button.classList.toggle('btn-danger', danger)
     })
   }
 
@@ -38,20 +41,21 @@ export function createPhone(host: Host) {
     const element = document.createElement('li')
     const text = document.createElement('p')
     const state = document.createElement('p')
-    state.className = 'note'
+    state.className = 'sub'
     const tools = document.createElement('div')
     tools.className = 'tools'
-    const make = (label: string) => {
+    const make = (label: string, className = 'btn') => {
       const b = document.createElement('button')
       b.type = 'button'
+      b.className = className
       b.textContent = label
       tools.append(b)
       return b
     }
     let q: HostQuestion
     const done = make('답변 완료')
-    const hide = make('가리기')
-    const remove = make('삭제')
+    const hide = make('가리기', 'btn btn-text')
+    const remove = make('삭제', 'btn btn-text')
     done.addEventListener('click', () => host.send({ type: 'done', id, value: !q.done }))
     hide.addEventListener('click', () => host.send({ type: 'hide', id, value: !q.hidden }))
     twoStep(remove, '정말 삭제', () => host.send({ type: 'delete', id }))
