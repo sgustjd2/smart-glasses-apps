@@ -40,7 +40,7 @@ const FAILURES: Record<string, string> = {
 const failure = new URLSearchParams(location.search).get('login')
 if (failure !== null) setParams({ login: '' })
 
-const MENU: [string, string][] = [['./', '앱'], ['ranking', '순위'], ['guide', '설치 안내'], ['feedback', '의견'], ['submit', '앱 올리기']]
+const MENU: [string, string][] = [['./', '앱'], ['ranking', '순위'], ['guide', '설치 안내'], ['make', '만들기'], ['feedback', '의견'], ['submit', '앱 올리기']]
 
 /** 상단 메뉴와 아래 링크. 화면마다 같다. */
 function drawMenu() {

@@ -1,0 +1,34 @@
+# main에 올리면 시험하고 빌드해서 GitHub Pages에 올린다.
+# 처음 한 번은 저장소 Settings → Pages → Source를 "GitHub Actions"로 바꾸고 Actions 탭에서 Run workflow를 누른다.
+# 올라간 파일은 누구나 볼 수 있다. API 키나 비밀번호를 코드에 넣지 않는다.
+name: pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+      - id: deploy
+        uses: actions/deploy-pages@v5

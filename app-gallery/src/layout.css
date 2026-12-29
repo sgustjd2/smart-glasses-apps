@@ -367,6 +367,8 @@ footer ul { max-width: 640px; padding-left: 24px; }
   footer .menu a[href='guide'] { --icon: url('/images/icons/download.svg'); }
   footer .menu a[href='feedback'] { --icon: url('/images/icons/message-square.svg'); }
   footer .menu a[href='submit'] { --icon: url('/images/icons/circle-plus.svg'); }
+  /* 아래 탭은 다섯 칸이다. 만들기는 설치 안내와 앱 올리기에서 들어간다. */
+  footer .menu a[href='make'] { display: none; }
 
   /* 첫 화면: 분류는 옆으로 미는 밑줄 탭, 목록은 선으로 나눈 줄 */
   .intro .field { width: 100%; }

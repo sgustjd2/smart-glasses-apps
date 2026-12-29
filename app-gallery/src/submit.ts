@@ -2,7 +2,7 @@ import { connect, loginLink, read, send } from './account.ts'
 import { imageUrl } from './catalog.ts'
 import { detail } from './detail.ts'
 import { $, el, lens } from './dom.ts'
-import { cleanDraft, DraftError, GESTURES, KINDS, needsUrl, toApp, type Crop, type Draft, type DraftInstall } from './draft.ts'
+import { cleanDraft, DraftError, fromFile, GESTURES, KINDS, needsUrl, toApp, unfinished, type Crop, type Draft, type DraftInstall } from './draft.ts'
 import { glassesImage, phoneImage, toBase64 } from './images.ts'
 import { pov } from './view.ts'
 import { INSTALLS } from './installs.ts'
@@ -164,7 +164,10 @@ function showError(message: string, name?: string, extra?: Node) {
 function checkedDraft() {
   clearErrors()
   try {
-    return cleanDraft(collect(), login)
+    const draft = cleanDraft(collect(), login)
+    const left = unfinished(draft)
+    if (left) return showError("'확인 필요'나 YOUR_REPO가 남아 있습니다. 확인해서 고쳐 주세요.", left)
+    return draft
   } catch (error) {
     if (!(error instanceof DraftError)) throw error
     showError(error.message, error.field)
@@ -231,6 +234,42 @@ pick(glassesFile, 'glasses', useGlasses, () => {
 }, drawGlasses)
 pick(phoneFile, 'phone', usePhone, () => (phone = ''), drawPhone)
 
+// AI가 만든 store.json과 안경 화면 그림을 한 번에 넣으면 칸을 채운다.
+const storeFiles = el('input', { type: 'file', accept: '.json,application/json,image/png', multiple: true })
+storeFiles.onchange = async () => {
+  clearErrors()
+  const files = [...(storeFiles.files ?? [])]
+  storeFiles.value = ''
+  const json = files.find((file) => file.name.toLowerCase().endsWith('.json'))
+  const png = files.find((file) => file.type === 'image/png')
+  let draft: Draft | undefined
+  if (json) {
+    try {
+      if (json.size > 100_000) throw new Error()
+      draft = fromFile(JSON.parse(await json.text()), login)
+    } catch {
+      return showError('store.json을 읽지 못했습니다. 파일이 JSON 모양인지 확인해 주세요.', 'store')
+    }
+    const typed = [name, summary, usage, privacy].some((input) => input.value.trim())
+    if (typed && !confirm('적은 글을 store.json 내용으로 바꿀까요?')) return
+    // 준비물과 순서가 없으면 처음 적혀 있는 글을 둔다.
+    for (const install of draft.installs) {
+      if (!install.needs.length) install.needs = STARTERS[install.kind].needs
+      if (!install.steps.length) install.steps = STARTERS[install.kind].steps
+    }
+    const keep = real.checked
+    fill(draft)
+    real.checked = keep
+    localStorage.setItem(key(), JSON.stringify(collect()))
+  }
+  if (png) {
+    const chosen = new DataTransfer()
+    chosen.items.add(png)
+    glassesFile.files = chosen.files
+    glassesFile.dispatchEvent(new Event('change'))
+  } else drawGlasses()
+}
+
 const preview = el('button', { type: 'button', className: 'button second' }, '미리 보기')
 const submit = el('button', { type: 'submit', className: 'button' }, '승인 요청 보내기')
 const previewBox = el('div', { id: 'preview' })
@@ -251,6 +290,11 @@ const form = el(
   'form',
   { noValidate: true },
   el('p', { className: 'small' }, '적은 글은 이 브라우저에 저장됩니다. 그림은 저장되지 않습니다.'),
+  group(
+    '파일로 채우기',
+    field({ label: 'store.json과 안경 화면 그림', field: 'store', hint: '두 파일을 함께 고르면 아래 칸이 채워집니다. 채운 내용은 읽고 확인한 뒤 보내세요.', optional: true }, storeFiles),
+    el('p', {}, el('a', { href: 'make#ai' }, 'store.json 만드는 방법')),
+  ),
   group(
     '앱 소개',
     field({ label: '앱 이름', field: 'name' }, name),
@@ -299,7 +343,7 @@ form.querySelector('.options')!.setAttribute('data-field', 'installs')
 troubles.parentElement!.dataset.field = 'troubles'
 rights.closest('div')!.dataset.field = 'rights'
 
-form.oninput = () => localStorage.setItem(key(), JSON.stringify(collect()))
+form.oninput = (event) => event.target !== storeFiles && localStorage.setItem(key(), JSON.stringify(collect()))
 form.onsubmit = async (event) => {
   event.preventDefault()
   const draft = checkedDraft()

@@ -107,6 +107,45 @@ function install(value: unknown, login: string): DraftInstall {
   return { kind: raw.kind, needs: lines(field, raw.needs, 10), steps: lines(field, raw.steps, 15), url }
 }
 
+const str = (value: unknown) => (typeof value === 'string' ? value : '')
+const strs = (value: unknown) => (Array.isArray(value) ? value.filter((item) => typeof item === 'string') : [])
+const twos = (value: unknown) => (Array.isArray(value) ? value.filter(Array.isArray).map((item): [string, string] => [str(item[0]), str(item[1])]) : [])
+
+/**
+ * store.json을 양식에 넣을 모양으로 바꾼다. 빠지거나 틀린 모양의 칸은 비워 두고, 확인은 cleanDraft가 한다.
+ * "실제 안경에서 확인"은 사람이 직접 표시하는 것이라 파일에서 받지 않는다.
+ */
+export function fromFile(value: unknown, login: string): Draft {
+  const raw = (value && typeof value === 'object' ? value : {}) as Record<string, unknown>
+  const mine = (url: unknown) => str(url).replace(/your_id/gi, () => login.toLowerCase())
+  const installs = (Array.isArray(raw.installs) ? raw.installs : []) as Record<string, unknown>[]
+  return {
+    name: str(raw.name),
+    summary: str(raw.summary),
+    category: (CATEGORIES.includes(raw.category as Category) ? raw.category : '') as Category,
+    version: str(raw.version),
+    source: mine(raw.source),
+    screen: { text: str((raw.screen as { text?: unknown } | undefined)?.text), crop: { x: 0, y: 0, w: 576, h: 288 } },
+    real: false,
+    checked: strs(raw.checked),
+    unchecked: strs(raw.unchecked),
+    caution: str(raw.caution),
+    controls: twos(raw.controls),
+    usage: strs(raw.usage),
+    installs: installs.filter((item) => KINDS.includes(item?.kind as InstallKind)).map((item) => ({ kind: item.kind as InstallKind, url: mine(item.url), needs: strs(item.needs), steps: strs(item.steps) })),
+    troubles: twos(raw.troubles),
+    privacy: strs(raw.privacy),
+    changes: strs(raw.changes),
+  }
+}
+
+/** AI가 남겨 둔 빈자리가 있는 칸. 없으면 undefined */
+// '아직 확인하지 않은 것'에는 확인 필요라고 적는 것이 맞아 보지 않는다.
+export function unfinished({ installs, screen, real: _, unchecked: __, ...rest }: Draft) {
+  const left = (value: unknown) => /확인 필요|YOUR_(ID|REPO)/i.test(JSON.stringify(value))
+  return Object.entries({ ...rest, screen: screen.text }).find(([, value]) => left(value))?.[0] ?? installs.filter(left).map((item) => `install-${item.kind}`)[0]
+}
+
 /** 정해진 항목만 남긴다. 틀린 곳이 있으면 DraftError를 던진다. */
 export function cleanDraft(value: unknown, login: string): Draft {
   const raw = (value ?? {}) as Draft

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>만들기 · Even 앱 모음</title>
+    <link rel="icon" type="image/svg+xml" href="/images/logo.svg" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <script type="module" src="/src/guide.ts"></script>
+  </head>
+  <body>
+    <div class="bar">
+      <a class="brand" href="./">Even 앱 모음</a>
+      <div id="account"></div>
+    </div>
+    <main>
+      <h1>내 안경 앱 만들기</h1>
+      <p>시작 템플릿을 받아 고치고, 주소를 만들어 올립니다. Node.js 24 이상과 GitHub 계정이 필요합니다.</p>
+      <p><a class="button" href="starter.zip" download>시작 템플릿 받기</a></p>
+      <div class="docs">
+        <nav class="toc" aria-label="목차">
+          <a href="#run">시뮬레이터에서 켜기</a>
+          <a href="#ai">내 앱으로 바꾸기</a>
+          <a href="#deploy">QR 주소 만들기</a>
+          <a href="#upload">올리기</a>
+        </nav>
+        <div class="guide">
+        <section id="run">
+          <h2>시뮬레이터에서 켜기</h2>
+          <p>받은 파일을 풀고 그 폴더에서 차례로 실행합니다. 안경이 없어도 됩니다.</p>
+          <ol class="steps">
+            <li>설치: <code>npm ci</code></li>
+            <li>화면 서버 켜기: <code>npm run dev</code></li>
+            <li>다른 터미널에서 시뮬레이터 켜기: <code>npm run simulate</code></li>
+            <li>또 다른 터미널에서 안경 화면 저장: <code>npm run capture</code> (glasses.png)</li>
+          </ol>
+        </section>
+        <section id="ai">
+          <h2>내 앱으로 바꾸기</h2>
+          <p>그 폴더에서 <code>claude</code>(Claude Code), <code>codex</code>(Codex), <code>agy</code>(Antigravity CLI) 중 하나를 켜고 아래 글을 붙여 넣습니다.</p>
+          <div class="prompt">
+            <h3>새 앱 만들기</h3>
+            <details>
+              <summary>붙여 넣을 글 보기</summary>
+              <pre>Even Realities G2 안경에서 돌아가는 Even Hub 앱을 만들어 줘.
+
+만들 것: (예: 버스 도착 시간을 크게 보여 주는 앱)
+
+조건
+- 폴더에 AGENTS.md가 있으면 먼저 읽고 따라 줘.
+- 먼저 Even Hub 공식 문서(https://hub.evenrealities.com/docs)를 읽고 그대로 따라 줘.
+- 화면은 576×288, 검은 바탕에 초록 글자야. 걸으면서 읽을 수 있게 글은 짧게.
+- 조작은 누르기, 두 번 누르기, 위로 밀기, 아래로 밀기만 써 줘.
+- 첫 화면에서 두 번 누르면 shutDownPageContainer(1)로 종료 창을 띄워 줘.
+- Even Hub 시뮬레이터에서 직접 실행해 확인하고, 화면을 576×288 PNG로 저장해 줘.
+- store.json도 이 앱에 맞게 고쳐 줘.
+- 확인하지 못한 것은 확인했다고 하지 말고 따로 알려 줘.</pre>
+            </details>
+          </div>
+          <div class="prompt">
+            <h3>이미 만든 앱의 store.json 만들기</h3>
+            <details>
+              <summary>붙여 넣을 글 보기</summary>
+              <pre>이 프로젝트의 안경 앱을 Even 앱 모음에 올릴 거야. 코드와 README를 읽고 store.json을 아래 모양으로 만들어 줘.
+
+{
+  "name": "30자 이내", "summary": "60자 이내",
+  "category": "강의·회의, 여행·외국어, 장보기·집안일, 외출·모임, 일정·업무, 교통·날씨, 건강·운동, 공부·독서, 놀이·취미, 개발·AI, 접근성·도움, 기타 중 하나",
+  "version": "0.1.0", "source": "https://github.com/내아이디/저장소",
+  "screen": { "text": "안경 화면에 보이는 글 그대로" },
+  "checked": ["확인한 것"], "unchecked": ["확인하지 않은 것"], "caution": "",
+  "controls": [["누르기", "하는 일"], ["두 번 누르기", "종료"]],
+  "usage": ["쓰는 순서, 12줄까지"],
+  "installs": [{ "kind": "qr", "url": "https://내아이디.github.io/저장소/", "needs": ["준비물"], "steps": ["설치 순서"] }],
+  "troubles": [["문제", "해결"]], "privacy": ["무엇을 저장하고 어디로 보내는지, 6줄까지"], "changes": []
+}
+
+- controls의 이름은 누르기, 아래로 밀기, 위로 밀기, 두 번 누르기만 써.
+- kind는 hub, beta, kit, laptop, self, qr 중에서. kit과 laptop의 url은 내 저장소의 releases 주소야.
+- 안경 화면은 시뮬레이터에서 576×288 glasses.png로 저장해 줘.
+- 코드에서 확인되지 않는 것은 지어내지 말고 '확인 필요'라고 적어 줘.
+- 토큰, 비밀번호, 개인정보는 넣지 마. 커밋, push, 릴리스는 하기 전에 나에게 물어봐.</pre>
+            </details>
+          </div>
+        </section>
+        <section id="deploy">
+          <h2>QR 주소 만들기</h2>
+          <p>템플릿에는 GitHub Pages에 자동으로 올리는 설정이 들어 있습니다. 올린 파일은 누구나 볼 수 있으니 API 키나 비밀번호를 넣지 마세요.</p>
+          <ol class="steps">
+            <li>아래 "배포하기" 글을 AI에게 붙여 넣어 공개 저장소를 만들고 main에 올립니다. 무료 계정은 공개 저장소만 Pages를 씁니다.</li>
+            <li>저장소의 Settings → Pages → Source를 "GitHub Actions"로 바꿉니다.</li>
+            <li>Actions 탭에서 pages를 골라 Run workflow를 누릅니다. 그 뒤로는 main에 올릴 때마다 자동으로 배포됩니다.</li>
+            <li>주소는 <code>https://내아이디.github.io/저장소이름/</code>입니다.</li>
+            <li>QR 만들기: <code>npx evenhub qr --url https://내아이디.github.io/저장소이름/</code></li>
+            <li>폰의 Even 앱에서 개발자 모드를 켜고 그 QR을 찍습니다.</li>
+          </ol>
+          <div class="prompt">
+            <h3>배포하기</h3>
+            <details>
+              <summary>붙여 넣을 글 보기</summary>
+              <pre>이 폴더의 앱을 내 GitHub의 공개 저장소에 올려 줘.
+
+- git 저장소가 아니면 git init -b main으로 시작해 줘.
+- 올리기 전에 토큰, 비밀번호, 개인정보가 든 파일이 없는지 확인하고 알려 줘.
+- 저장소 만들기(공개)와 push는 각각 실행하기 전에 나에게 물어봐.
+- 올린 뒤 store.json의 YOUR_REPO를 저장소 이름으로 바꿔 줘.
+- GitHub Pages 설정은 내가 직접 할 테니 어디를 눌러야 하는지 알려 줘.</pre>
+            </details>
+          </div>
+          <p class="small">자동 배포 설정은 아직 실제 GitHub 저장소와 안경에서 확인하지 않았습니다.</p>
+        </section>
+        <section id="upload">
+          <h2>올리기</h2>
+          <ol class="steps">
+            <li><code>store.json</code>의 <code>YOUR_REPO</code>를 내 저장소 이름으로 바꿉니다.</li>
+            <li>로그인하고 GitHub를 한 번 연결합니다.</li>
+            <li><a href="submit">앱 올리기</a>의 "파일로 채우기"에서 <code>store.json</code>과 <code>glasses.png</code>를 함께 고릅니다.</li>
+            <li>채워진 내용을 읽고 "미리 보기"로 확인한 뒤 보냅니다. 관리자가 확인하면 목록에 나옵니다.</li>
+          </ol>
+        </section>
+        </div>
+      </div>
+    </main>
+    <footer class="small">
+      <p>Even Realities와 관계없는 비공식 사이트입니다.</p>
+      <details>
+        <summary>이 사이트가 저장하는 것</summary>
+        <ul>
+          <li>계정을 만들면 닉네임, 알아볼 수 없게 바꾼 비밀번호 값(비밀번호 자체는 받지 않습니다), 패스키를 쓰면 그 공개 키(지문·얼굴 정보는 받지 않습니다), 가입·최근 로그인 시각, 즐겨찾기, 올린 앱, 보낸 신고, 리뷰, 의견을 저장합니다. GitHub를 연결하면 GitHub 번호와 아이디도 저장합니다. 이메일은 초대를 요청할 때만 받고 관리자만 봅니다. 초대를 보냈다고 표시하거나 요청을 취소하면 지웁니다.</li>
+          <li>리뷰는 닉네임과 함께 누구에게나 보입니다. 의견은 보낸 사람과 관리자만 봅니다.</li>
+          <li>앱을 올리면 GitHub 아이디가 만든 사람으로 공개됩니다.</li>
+          <li>받는 링크를 누르면 한 사람을 한 번만 세려고 임의 번호를 쿠키로 둡니다.</li>
+          <li>저장한 것은 "내 활동" 화면에서 모두 지울 수 있습니다. 다만 이용이 정지된 경우에는 닉네임, 정지 사유, 연결했던 GitHub 번호가 남습니다.</li>
+          <li>승인·정지 같은 관리 기록에는 앱 이름이나 닉네임, 아이디가 남습니다.</li>
+        </ul>
+      </details>
+    </footer>
+  </body>
+</html>

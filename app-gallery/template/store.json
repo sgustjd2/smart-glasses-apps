@@ -1,0 +1,24 @@
+{
+  "name": "횟수 세기",
+  "summary": "누른 횟수를 안경에서 봅니다",
+  "category": "기타",
+  "version": "0.1.0",
+  "source": "https://github.com/YOUR_ID/YOUR_REPO",
+  "screen": { "text": "횟수 0\n누르면 1 늘어납니다" },
+  "checked": ["안경 시뮬레이터"],
+  "unchecked": ["실제 안경"],
+  "caution": "",
+  "controls": [["누르기", "1 늘리기"], ["아래로 밀기", "1 줄이기"], ["위로 밀기", "0으로"], ["두 번 누르기", "종료"]],
+  "usage": ["앱을 열면 지난 횟수가 보입니다.", "셀 때마다 누릅니다."],
+  "installs": [
+    {
+      "kind": "qr",
+      "url": "https://YOUR_ID.github.io/YOUR_REPO/",
+      "needs": ["스마트 안경과 연결된 폰 (예: Even Realities G2와 Even 앱)", "Even 앱의 개발자 모드"],
+      "steps": ["폰의 Even 앱에서 Scan QR을 누릅니다.", "아래 QR을 찍습니다."]
+    }
+  ],
+  "troubles": [],
+  "privacy": ["센 횟수만 폰의 Even 앱에 저장하고 밖으로 보내지 않습니다."],
+  "changes": []
+}
