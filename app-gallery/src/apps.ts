@@ -27,7 +27,7 @@ const kit = (needs: string[] = [], after: string[] = [], before: string[] = []):
   note: '내 컴퓨터를 켜 둔 동안 쓸 수 있습니다. 폰을 잠그거나 다른 앱으로 바꾸면 안경 화면이 멈출 수 있습니다. 맥에서 켜지는 것까지만 확인했고, 윈도우와 실제 폰 연결은 확인하지 않았습니다.',
   needs: [GLASSES, '켜 둘 수 있는 컴퓨터와 Node.js 24 이상 (https://nodejs.org)', '컴퓨터와 폰에 같은 계정으로 로그인한 Tailscale (https://tailscale.com/download)', ...needs],
   steps: [
-    '위 링크에서 my-glasses-apps.zip을 받아 압축을 풉니다. 앱 28개가 함께 들어 있습니다.',
+    '위 링크에서 my-glasses-apps.zip을 받아 압축을 풉니다. 앱 29개가 함께 들어 있습니다.',
     'my-glasses-apps 폴더에서 맥은 start-mac.command, 윈도우는 start-windows.cmd를 두 번 누릅니다.',
     '실행이 막히면 맥은 시스템 설정 → 개인정보 보호 및 보안에서 그래도 열기, 윈도우는 추가 정보 → 실행을 누릅니다.',
     ...before,
@@ -37,7 +37,7 @@ const kit = (needs: string[] = [], after: string[] = [], before: string[] = []):
     ...after,
     '쓰는 동안 검은 창을 닫지 말고, 컴퓨터가 잠들지 않게 합니다.',
   ],
-  link: { label: '내 안경 앱 묶음 0.21.0 받는 곳', url: release('home-kit-v0.21.0') },
+  link: { label: '내 안경 앱 묶음 0.22.0 받는 곳', url: release('home-kit-v0.22.0') },
 })
 
 const BETA_TROUBLES: App['troubles'] = [
@@ -535,6 +535,29 @@ export const APPS: App[] = [
       ...KIT_TROUBLES,
     ],
     privacy: ['음악 파일은 폰 밖으로 보내지 않고 저장하지도 않습니다. 듣던 곡의 이름과 위치만 폰의 Even 앱에 저장합니다.', '가사 파일이 없는 곡은 곡 이름을 https://lrclib.net 에 보냅니다.', 'LRCLIB의 가사는 여러 사람이 올린 것이며 저작권은 원저작자에게 있습니다.'],
+  },
+  {
+    ...common('news-headlines'), updated: on('2026-12-29'),
+    name: '오늘 뉴스',
+    summary: '주요 뉴스 제목을 안경에서 한 건씩 봅니다',
+    category: '외출·모임',
+    version: '0.1.0',
+    status: '시뮬레이터에서 확인',
+    checked: [...SIM],
+    unchecked: [...REAL, '윈도우'],
+    caution: 'Google 뉴스의 공개 피드는 개인의 비상업 용도로만 쓸 수 있습니다.',
+    controls: [['아래로 밀기', '다음 기사'], ['위로 밀기', '이전 기사'], ['누르기', '새로 받고 첫 기사로'], ['두 번 누르기', '종료']],
+    usage: [
+      '입력할 것 없이 켜면 주요 뉴스 10건의 제목이 나옵니다.',
+      '제목, 언론사, 시각만 보여 주고 본문은 가져오지 않습니다.',
+      '5분마다 새로 받고, 10분 동안 조작이 없으면 멈춥니다.',
+    ],
+    installs: [kit()],
+    troubles: [
+      ['뉴스를 받지 못했다고 나와요', '컴퓨터의 인터넷 연결을 확인한 뒤 눌러서 새로 받으세요.'],
+      ...KIT_TROUBLES,
+    ],
+    privacy: ['컴퓨터의 서버가 Google 뉴스에 접속합니다. 계정이나 개인 정보는 보내지 않고, 기사 목록은 저장하지 않습니다.'],
   },
   {
     ...common('live-chat'), updated: on('2026-12-25'),

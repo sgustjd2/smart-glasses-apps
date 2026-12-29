@@ -34,6 +34,7 @@ const BY_ID: Record<string, string> = {
   'daily-brief': 'newspaper',
   'daily-recap': 'notebook-pen',
   'music-remote': 'mic-vocal',
+  'news-headlines': 'book-open',
 }
 
 /** 이름 옆의 그림이라 읽어 주지 않는다. 다른 사람이 올린 앱은 모두 안경 모양이다. */

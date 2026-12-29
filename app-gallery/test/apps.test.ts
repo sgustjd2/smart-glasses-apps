@@ -10,9 +10,9 @@ import { rank, scores, search, sortApps } from '../src/search.ts'
 const image = (name: string) => existsSync(new URL(`../public/images/${name}.png`, import.meta.url))
 const ids = (query: string, category = '') => search(APPS, query, category).map((app) => app.id)
 
-test('앱 31개가 있고 id가 겹치지 않는다', () => {
-  assert.equal(APPS.length, 31)
-  assert.equal(new Set(APPS.map((app) => app.id)).size, 31)
+test('앱 32개가 있고 id가 겹치지 않는다', () => {
+  assert.equal(APPS.length, 32)
+  assert.equal(new Set(APPS.map((app) => app.id)).size, 32)
 })
 
 test('앱마다 필요한 글과 그림이 있다', () => {
@@ -47,7 +47,7 @@ test('이름과 사용법에서 찾고 띄어쓰기는 무시한다', () => {
   assert.ok(ids('레시피').includes('cooking-guide'))
   assert.ok(ids('일본어 단어').includes('daily-words'))
   assert.deepEqual(ids('없는앱이름'), [])
-  assert.equal(ids('  ').length, 31)
+  assert.equal(ids('  ').length, 32)
 })
 
 test('분류와 검색을 함께 쓴다', () => {
