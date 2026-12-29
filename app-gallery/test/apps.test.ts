@@ -51,9 +51,9 @@ test('이름과 사용법에서 찾고 띄어쓰기는 무시한다', () => {
 })
 
 test('분류와 검색을 함께 쓴다', () => {
-  assert.equal(ids('', '여행·외국어').length, 4)
+  assert.equal(ids('', '여행·외국어').length, 3)
   assert.deepEqual(ids('버스', '여행·외국어'), [])
-  assert.deepEqual(ids('버스', '외출·모임'), ['bus-arrival'])
+  assert.deepEqual(ids('버스', '교통·날씨'), ['bus-arrival'])
   assert.deepEqual(ids('노트북 필요'), ['lecture-feedback', 'slide-remote'])
 })
 

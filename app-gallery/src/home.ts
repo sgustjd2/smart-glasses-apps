@@ -51,7 +51,14 @@ function choices(box: string, name: string, options: [string, string, number?][]
     segment.append(el('label', {}, radio, el('span', {}, short, rest.length > 0 && el('span', { className: 'rest' }, `·${rest.join('·')}`)), count !== undefined && el('span', { className: 'many' }, String(count))))
     return radio
   })
-  const counted = (numbers: number[]) => segment.querySelectorAll('.many').forEach((node, i) => (node.textContent = String(numbers[i])))
+  // 앱이 없는 분류는 감춘다. 지금 고른 것은 둔다.
+  const counted = (numbers: number[]) => {
+    segment.querySelectorAll('.many').forEach((node, i) => {
+      node.textContent = String(numbers[i])
+      node.parentElement!.hidden = !numbers[i] && !radios[i].checked
+    })
+    place()
+  }
   const reset = () => {
     radios[0].checked = true
     place()

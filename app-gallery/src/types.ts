@@ -1,8 +1,9 @@
 // 앱 하나의 등록 정보. 모두 글자 그대로 보여 준다(HTML이나 마크다운으로 읽지 않는다).
 // 준비물과 순서에 적은 https:// 주소만 누를 수 있는 링크가 된다.
-export type Category = '강의·회의' | '여행·외국어' | '장보기·집안일' | '외출·모임'
+// 저장된 앱이 분류 이름을 글자로 갖고 있어, 있는 이름은 바꾸지 않는다. 좁은 화면에는 가운뎃점 앞만 보인다.
+export const CATEGORIES = ['강의·회의', '여행·외국어', '장보기·집안일', '외출·모임', '일정·업무', '교통·날씨', '건강·운동', '공부·독서', '놀이·취미', '개발·AI', '접근성·도움', '기타'] as const
 
-export const CATEGORIES: Category[] = ['강의·회의', '여행·외국어', '장보기·집안일', '외출·모임']
+export type Category = (typeof CATEGORIES)[number]
 
 export type InstallKind = 'hub' | 'qr' | 'beta' | 'kit' | 'laptop' | 'self'
 

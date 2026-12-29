@@ -3,12 +3,12 @@ import { BUILT_IN, loadShared } from './catalog.ts'
 import { $, el } from './dom.ts'
 import { appIcon } from './icons.ts'
 import { rank, scores, sortApps } from './search.ts'
-import { rated, type State } from './state.ts'
+import type { State } from './state.ts'
 
 const BOARDS = [
   ['downloads', '받기 누른 순', '설치한 수가 아니라 받는 링크를 누른 사람의 수입니다.'],
   ['favorites', '즐겨찾기 순', '로그인한 사람이 즐겨찾기에 넣은 수입니다.'],
-  ['rating', '평점 순', '리뷰의 평균 별점입니다. 리뷰 수를 함께 보세요.'],
+  ['rating', '평점 순', '리뷰의 평균 별점이고, 괄호 안은 리뷰 수입니다.'],
 ] as const
 
 let state: State | null | undefined
@@ -59,7 +59,7 @@ function draw() {
                     el('b', {}, `${rank(apps, counts, key, app)}위`),
                     appIcon(app),
                     el('span', {}, app.name),
-                    el('span', { className: 'small' }, key === 'rating' ? rated(state!.stars[app.id]) : String(counts[app.id][key])),
+                    el('span', { className: 'small' }, key === 'rating' ? `${state!.stars[app.id].average.toFixed(1)} (${state!.stars[app.id].n})` : String(counts[app.id][key])),
                   ),
                 ),
               ),
