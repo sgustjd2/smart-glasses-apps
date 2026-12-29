@@ -27,7 +27,7 @@ const kit = (needs: string[] = [], after: string[] = [], before: string[] = []):
   note: '내 컴퓨터를 켜 둔 동안 쓸 수 있습니다. 폰을 잠그거나 다른 앱으로 바꾸면 안경 화면이 멈출 수 있습니다. 맥에서 켜지는 것까지만 확인했고, 윈도우와 실제 폰 연결은 확인하지 않았습니다.',
   needs: [GLASSES, '켜 둘 수 있는 컴퓨터와 Node.js 24 이상 (https://nodejs.org)', '컴퓨터와 폰에 같은 계정으로 로그인한 Tailscale (https://tailscale.com/download)', ...needs],
   steps: [
-    '위 링크에서 my-glasses-apps.zip을 받아 압축을 풉니다. 앱 31개가 함께 들어 있습니다.',
+    '위 링크에서 my-glasses-apps.zip을 받아 압축을 풉니다. 앱 32개가 함께 들어 있습니다.',
     'my-glasses-apps 폴더에서 맥은 start-mac.command, 윈도우는 start-windows.cmd를 두 번 누릅니다.',
     '실행이 막히면 맥은 시스템 설정 → 개인정보 보호 및 보안에서 그래도 열기, 윈도우는 추가 정보 → 실행을 누릅니다.',
     ...before,
@@ -37,7 +37,7 @@ const kit = (needs: string[] = [], after: string[] = [], before: string[] = []):
     ...after,
     '쓰는 동안 검은 창을 닫지 말고, 컴퓨터가 잠들지 않게 합니다.',
   ],
-  link: { label: '내 안경 앱 묶음 0.27.0 받는 곳', url: release('home-kit-v0.27.0') },
+  link: { label: '내 안경 앱 묶음 0.28.0 받는 곳', url: release('home-kit-v0.28.0') },
 })
 
 const BETA_TROUBLES: App['troubles'] = [
@@ -824,6 +824,29 @@ export const APPS: App[] = [
       ...KIT_TROUBLES,
     ],
     privacy: ['권한과 외부 자료가 없습니다. 고른 운동만 폰에 저장합니다.'],
+  },
+  {
+    ...common('cave-light'), updated: on('2026-12-29'),
+    name: '불빛 동굴',
+    summary: '길을 골라 불빛이 꺼지기 전에 동굴을 빠져나옵니다',
+    category: '놀이·취미',
+    version: '0.1.0',
+    status: '시뮬레이터에서만 확인',
+    checked: SIM,
+    unchecked: [...REAL, '닫았다가 다시 열었을 때 이어지는지'],
+    caution: '걷거나 운전할 때는 하지 마세요.',
+    controls: [['밀기', '왼쪽, 오른쪽 길 고르기'], ['누르기', '고른 길로 들어가기'], ['두 번 누르기', '종료']],
+    usage: [
+      '길 두 개의 단서를 보고 하나를 고릅니다. 8층을 내려가면 성공이고, 불빛이 다하면 다시 합니다.',
+      '물소리 길은 절반은 샘이라 불빛을 3칸 채우고, 아니면 1칸 더 잃습니다. 바람 길은 열에 여섯은 두 층을 내려가고, 아니면 1칸 더 잃습니다. 고요한 길은 아무 일이 없습니다.',
+      '폰 화면의 버튼으로도 할 수 있습니다.',
+    ],
+    installs: [kit()],
+    troubles: [
+      ['눌렀는데 길에 안 들어가요', '1분 동안 조작이 없으면 화면을 치웁니다. 치운 뒤 첫 조작은 화면을 다시 보여 주기만 합니다.'],
+      ...KIT_TROUBLES,
+    ],
+    privacy: ['권한과 외부 자료가 없습니다. 하던 판만 폰에 저장합니다.'],
   },
   {
     ...common('nearby-places'), updated: on('2026-12-28'),

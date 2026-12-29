@@ -60,7 +60,7 @@ export const SCREENS: Record<string, Screen> = {
   },
   caption: {
     text: '18:26 들은 말\n선생님, 이 프롬프트를 회사 문서에도 그대로 써도 되나요? 개인\n정보가 들어 있는 문서라면 어떻게 해야 하는지도 궁금합니다.',
-    crop: { x: 8, y: 13, w: 560, h: 261 },
+    crop: { x: 8, y: 13, w: 560, h: 153 },
   },
   'bus-arrival': {
     text: '1/3 · 회사 앞 (다음 시청) · 10:22 기준\n마을01\n곧 도착\n다음 8분\n1정거장 전\n472\n3분\n다음 10분\n3정거장 전\n3412 · 9분 (다음 21분)\n그 밖에 2대',
@@ -109,6 +109,10 @@ export const SCREENS: Record<string, Screen> = {
   'workout-timer': {
     text: '타바타 · 3/8 세트\n●●◎○○○○○\n운동 17초\n다음: 휴식 10초',
     crop: { x: 14, y: 15, w: 454, h: 201 },
+  },
+  'cave-light': {
+    text: '2층 / 8층 · 불빛 ●●●●○○\n[동굴 입구 두 개: 고요함, 바람]\n> 고요함\n바람\n발이 젖었습니다. 불빛 -1 더',
+    crop: { x: 12, y: 13, w: 519, h: 265 },
   },
   'nearby-places': {
     text: '편의점 1/4 · 직선거리\n[방위 원: 북]\n100m\nCU 한국프레스센터점\n북동 120m · 세븐일레븐\n동 130m · 이마트24 서울시청점',

@@ -31,6 +31,7 @@ const BY_ID: Record<string, string> = {
   'exchange-rate': 'coins',
   'workout-timer': 'dumbbell',
   'nearby-places': 'map-pin',
+  'cave-light': 'map',
   reminders: 'bell',
   'ai-board': 'layout-dashboard',
   'daily-brief': 'newspaper',
