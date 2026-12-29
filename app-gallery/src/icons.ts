@@ -17,6 +17,7 @@ const BY_ID: Record<string, string> = {
   'parcel-track': 'package',
   'home-appliances': 'air-vent',
   'bus-arrival': 'bus',
+  commute: 'train-front',
   'split-bill': 'calculator',
   'sing-along': 'mic-vocal',
   'live-chat': 'message-circle',
