@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>불빛 동굴</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <p id="loading" class="loading">불러오는 중입니다. Even 앱에서 열어야 합니다.</p>
+    <main id="app" class="screen" hidden>
+      <header class="topbar"><h1>불빛 동굴</h1><div class="topbar-end"><span id="light" class="sub num"></span></div></header>
+      <p id="save-status" class="error" role="status"></p>
+
+      <section class="panel" aria-live="polite">
+        <p id="where" class="title"></p>
+        <p id="last" class="sub"></p>
+      </section>
+      <div id="paths" hidden>
+        <button type="button" id="path-0" class="btn"></button>
+        <button type="button" id="path-1" class="btn"></button>
+      </div>
+      <button type="button" id="start" class="btn btn-primary">시작</button>
+
+      <details class="fold">
+        <summary>조작법과 안내</summary>
+        <h2 class="section-title">단서의 뜻</h2>
+        <dl class="facts">
+          <dt>물소리</dt><dd>절반은 샘이라 불빛을 3칸 채우고, 아니면 젖어서 1칸 더 잃습니다</dd>
+          <dt>바람</dt><dd>열에 여섯은 두 층을 내려가고, 아니면 1칸 더 잃습니다</dd>
+          <dt>고요함</dt><dd>아무 일도 없이 한 층을 내려갑니다</dd>
+        </dl>
+        <h2 class="section-title">안경 조작</h2>
+        <dl class="facts">
+          <dt>밀기</dt><dd>왼쪽, 오른쪽 길 고르기</dd>
+          <dt>누르기</dt><dd>고른 길로 들어가기</dd>
+          <dt>두 번 누르기</dt><dd>종료</dd>
+        </dl>
+        <p class="note">길에 들어갈 때마다 불빛이 1칸 줄어듭니다. 하던 판은 폰에 저장됩니다. 1분 동안 조작이 없으면 안경 화면을 치우고, 다음 조작은 다시 보이기만 합니다. 걷거나 운전할 때는 하지 마세요.</p>
+      </details>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
