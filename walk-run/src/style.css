@@ -1,0 +1,5 @@
+/* 모양은 tokens.css와 components.css. 여기에는 배치만 쓴다. */
+@import './tokens.css';
+@import './components.css';
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); margin-top: var(--sp-3); }
+.panel + #toggle { margin-top: var(--sp-3); }

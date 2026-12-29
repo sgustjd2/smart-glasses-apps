@@ -30,6 +30,7 @@ export const APPS: App[] = [
   { id: 'commute', name: '출근길', what: '가까운 지하철과 버스를 한 화면에서 봅니다. 두 도착 앱의 인증키를 같이 씁니다', port: 5565, https: 8475, needs: [], group: '외출·모임' },
   { id: 'caption', name: '질문 자막', what: '누르고 들은 말을 글로 띄웁니다', port: 5575, https: 8476, needs: ['whisper'], group: '강의·회의' },
   { id: 'cave-light', name: '불빛 동굴', what: '길을 골라 동굴을 빠져나오는 짧은 게임', port: 5585, https: 8477, needs: [], group: '외출·모임' },
+  { id: 'walk-run', name: '걷기·달리기', what: '걷거나 달린 거리와 속도를 잽니다', port: 5595, https: 8478, needs: [], group: '외출·모임' },
   { id: 'bike-station', name: '자전거 대여소', what: '가까운 따릉이 대여소의 자전거 수를 봅니다', port: 5445, https: 8464, needs: ['bikekey'], group: '외출·모임' },
   { id: 'rain-alert', name: '비 알림', what: '앞으로 비나 눈이 오는지 봅니다', port: 5455, https: 8465, needs: [], group: '외출·모임' },
   { id: 'exchange-rate', name: '환율 보기', what: '현지 금액이 원화로 얼마인지 봅니다', port: 5465, https: 8466, needs: [], group: '여행·외국어' },

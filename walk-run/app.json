@@ -1,0 +1,17 @@
+{
+  "package_id": "com.hsmin.walkrun",
+  "edition": "202601",
+  "name": "걷기·달리기",
+  "version": "0.1.0",
+  "min_sdk_version": "0.0.16",
+  "entrypoint": "index.html",
+  "permissions": [
+    {
+      "name": "location",
+      "desc": "걷거나 달린 거리를 잽니다. 위치는 폰 밖으로 보내지 않습니다."
+    }
+  ],
+  "supported_languages": [
+    "ko"
+  ]
+}
