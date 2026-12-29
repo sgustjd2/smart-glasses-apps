@@ -6,7 +6,7 @@
 
 1. 컴퓨터에 [Node.js](https://nodejs.org) 24 이상을 설치합니다.
 2. 컴퓨터와 폰에 [Tailscale](https://tailscale.com/download)을 설치하고 **같은 계정으로** 로그인합니다. 폰이 밖에 있어도 내 컴퓨터에 안전하게 연결해 주는 프로그램입니다.
-3. [시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/home-kit-v0.22.0)에서 `my-glasses-apps.zip`을 받아 압축을 풉니다. `my-glasses-apps` 폴더에서 맥은 `start-mac.command`, 윈도우는 `start-windows.cmd`를 두 번 누릅니다. 폴더 안의 파일은 따로 옮기지 마세요.
+3. [시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/home-kit-v0.23.0)에서 `my-glasses-apps.zip`을 받아 압축을 풉니다. `my-glasses-apps` 폴더에서 맥은 `start-mac.command`, 윈도우는 `start-windows.cmd`를 두 번 누릅니다. 폴더 안의 파일은 따로 옮기지 마세요.
 4. 브라우저에 안내 화면이 열립니다. 쓸 앱의 **폰에서 쓰기**를 누릅니다.
 5. 폰의 Even 앱에서 개발자 모드를 켜고 화면의 QR을 찍습니다.
 
@@ -23,7 +23,7 @@
 | 택배 위치, 더치페이 계산 | 아이폰 단축어. 앱의 폰 화면에 만드는 순서가 나옵니다 |
 | 내 말 통역의 대화하기 | Apple 칩이 들어간 맥, uv, Ollama와 모델 하나. 저장 문장은 없어도 됩니다 |
 | 미리 알림의 말로 적기 | Apple 칩이 들어간 맥, uv. 보기와 완료는 맥만 있으면 됩니다 |
-| 오늘 브리핑 | 없습니다. 일정은 '다음 일정'에 캘린더를 연결하면, 할 일은 맥이면, AI 작업은 Claude Code가 있으면 나옵니다. 맥에서는 처음 열 때 미리 알림 접근을 물을 수 있습니다 |
+| 오늘 브리핑 | 없습니다. 일정은 '다음 일정'에 캘린더를 연결하면, 할 일은 맥이면, AI 작업은 Claude Code가 있으면 나옵니다. 맥에서는 처음 열 때 미리 알림 접근을 물을 수 있습니다. 뉴스 한 줄은 Google 뉴스 피드입니다(개인의 비상업 용도) |
 | 하루 정리 | 없습니다. 일정은 '다음 일정'에 캘린더를 연결하면, 할 일은 맥이면, 회의와 쓴 돈은 '회의 정리'와 '더치페이 계산'을 쓰면 나옵니다. Ollama가 있으면 요약 한두 줄이 붙습니다 |
 | 음악 리모컨 | 없습니다. 폰에 저장해 둔 음악 파일을 앱에서 고릅니다. 가사 파일이 없는 곡은 곡 이름을 LRCLIB에 보내 가사를 찾습니다 |
 | 오늘 뉴스 | 없습니다. 인터넷만 있으면 됩니다. Google 뉴스의 공개 피드를 읽으며 개인의 비상업 용도로만 허용됩니다 |

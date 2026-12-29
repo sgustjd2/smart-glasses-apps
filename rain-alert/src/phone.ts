@@ -1,4 +1,5 @@
 // 폰 화면. 안경과 같은 요약과 앞으로의 시간별 예보를 보여 준다.
+import { advice, dustLine, worstOf } from './air.ts'
 import { ahead, type Board, type GlassesView, summary, WET_MM } from './view.ts'
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
@@ -45,11 +46,14 @@ export function createPhone(refresh: () => void) {
       const from = first && first.end - HOUR > now ? new Date(first.end - HOUR) : undefined
       // 안경에서 시간별 장을 넘겨도 폰 위쪽에는 늘 요약을 둔다. 시간별은 아래 표에 있다.
       const day = from && from.getDate() !== new Date(now).getDate() ? '내일' : ''
-      paint('hero', s && [s, temp, from?.getTime(), day], () => (!s ? [] : [
+      paint('hero', s && [s, temp, from?.getTime(), day, board!.forecast.air], () => (!s ? [] : [
         ...(from
           ? [...(day ? [make('p', 'sub', day)] : []), make('p', 'hero-num', `${from.getHours()}`, make('small', '', '시')), make('p', 'title', `쯤부터 ${first!.snow ? '눈' : '비'}`)]
           : [make('p', 'title head', s.head)]),
-        make('p', 'sub', [`지금 ${temp}도`, s.chance === null ? '' : `강수 확률 최대 ${s.chance}%`, s.umbrella ? '우산 챙기세요' : ''].filter(Boolean).join(' · ')),
+        make('p', 'sub', [`지금 ${temp}도`, s.chance === null ? '' : `강수 확률 최대 ${s.chance}%`].filter(Boolean).join(' · ')),
+        ...(board!.forecast.air ? [make('p', 'sub', dustLine(board!.forecast.air))] : []),
+        // 챙길 것은 따로 한 줄에 둔다.
+        ...(advice(s.umbrella, board!.forecast.air) ? [make('p', 'sub', advice(s.umbrella, board!.forecast.air))] : []),
       ]))
       setLines('now-body', s ? '' : view.body, view.focus)
       setText('now-hint', view.hintBright ? view.hint : '')
@@ -60,7 +64,7 @@ export function createPhone(refresh: () => void) {
       $('hourly').hidden = !hours.length
       $('hours').replaceChildren(...hours.map((h) => {
         const tr = document.createElement('tr')
-        const cells = [`${new Date(h.end - HOUR).getHours()}시`, `${Math.round(h.temp)}도`, h.chance === null ? '-' : `${h.chance}%`, h.mm >= WET_MM ? `${h.snow ? '눈' : '비'} ${h.mm.toFixed(1)}mm` : '-']
+        const cells = [`${new Date(h.end - HOUR).getHours()}시`, `${Math.round(h.temp)}도`, h.chance === null ? '-' : `${h.chance}%`, h.mm >= WET_MM ? `${h.snow ? '눈' : '비'} ${h.mm.toFixed(1)}mm` : '-', h.air ? worstOf(h.air) : '-']
         tr.append(...cells.map((text) => Object.assign(document.createElement('td'), { textContent: text })))
         return tr
       }))

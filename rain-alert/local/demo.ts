@@ -14,4 +14,13 @@ export const demoForecast = (now: number) => {
   }
 }
 
-export const demoFetch = async () => new Response(JSON.stringify(demoForecast(Date.now())))
+export const demoAir = (now: number) => {
+  const top = Math.floor(now / 3_600_000) * 3600
+  const hours = Array.from({ length: 14 }, (_, i) => i)
+  return {
+    current: { pm10: 95, pm2_5: 28 },
+    hourly: { time: hours.map((i) => top + i * 3600), pm10: hours.map((i) => 95 - i * 6), pm2_5: hours.map((i) => 28 - i * 2) },
+  }
+}
+
+export const demoFetch = async (url: string) => new Response(JSON.stringify(url.includes('air-quality') ? demoAir(Date.now()) : demoForecast(Date.now())))

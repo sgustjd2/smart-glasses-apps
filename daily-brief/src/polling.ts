@@ -3,6 +3,7 @@
 /** 일정, 할 일, AI 작업 */
 export const POLL_MS = 60_000
 export const WEATHER_MS = 10 * 60_000
+export const NEWS_MS = 5 * 60_000
 /** 누르기로 새로 받는 가장 짧은 간격 */
 export const TAP_GAP_MS = 5000
 /** 조작이 없으면 이만큼 지나 멈춘다 */

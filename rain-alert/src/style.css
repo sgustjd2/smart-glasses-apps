@@ -3,4 +3,6 @@
 @import './components.css';
 
 .head { white-space: pre-line; }
+/* 시각과 등급이 글자마다 끊기지 않게 */
+#hourly th, #hourly td { white-space: nowrap; }
 #now-hint:not(:empty) { margin-top: var(--sp-2); }

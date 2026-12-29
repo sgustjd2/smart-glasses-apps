@@ -6,7 +6,7 @@ import { demoForecast } from '../../rain-alert/local/demo.ts'
 import { readForecast } from '../../rain-alert/local/relay.ts'
 import { type Brief, emptyBrief, eventLine, glassesView, jobLine, taskLine } from '../src/brief.ts'
 import { createApp, type Sources } from '../local/server.ts'
-import { getEvents, getTasks } from '../src/relay.ts'
+import { getEvents, getNews, getTasks } from '../src/relay.ts'
 
 const NOW = new Date(2026, 11, 29, 13, 8).getTime()
 const at = (day: number, h: number, m = 0) => new Date(2026, 11, day, h, m).getTime()
@@ -45,7 +45,7 @@ test('안 쓰는 것은 빼고, 확인하지 못한 것은 없다고 하지 않�
 })
 
 test('화면: 모두 없어도 비지 않고, 이전 내용은 알린다', () => {
-  const off: Brief = { weather: {}, events: { off: true }, tasks: { off: true }, jobs: { off: true } }
+  const off: Brief = { weather: {}, events: { off: true }, tasks: { off: true }, jobs: { off: true }, news: {} }
   assert.equal(glassesView(off, NOW, false).body, "'다음 일정' 앱에 캘린더를 연결하면\n일정이 나옵니다")
   assert.match(glassesView(emptyBrief(), NOW, false).body, /확인 중/)
   const stale = glassesView({ ...off, tasks: { value: [task('우유', null)], at: NOW, error: 'offline' }, jobs: {}, events: {} }, NOW, false)
@@ -75,7 +75,7 @@ test('서버: 읽기만 열고, 한 곳이 실패해도 나머지는 답한다',
   const server = createApp({
     forecast: async (r) => { calls.push(new URL(r.url).pathname); return new Response('{}') },
     events: () => { throw new Error('깨진 주소 파일') },
-    tasks: ok('tasks'), jobs: ok('jobs'),
+    tasks: ok('tasks'), jobs: ok('jobs'), news: () => ({ at: 0, old: false, items: [] }),
   })
   await new Promise<void>((done) => server.listen(0, '127.0.0.1', done))
   t.after(() => server.close())
@@ -88,8 +88,31 @@ test('서버: 읽기만 열고, 한 곳이 실패해도 나머지는 답한다',
   assert.equal(await call('/api/tasks'), 200)
   assert.equal(await call('/api/jobs'), 200)
   assert.equal(await call('/relay/forecast?lat=1&lon=2'), 200)
+  assert.equal(await call('/api/news'), 200)
   for (const [path, method] of [['/api/add', 'POST'], ['/api/complete', 'POST'], ['/api/calendar', 'PUT'], ['/api/calendar', 'DELETE'], ['/api/tasks', 'POST'], ['/api/hear', 'POST'], ['/api/nothing', 'GET']]) assert.equal(await call(path, method), 404)
   assert.equal(await call('/api/tasks', 'GET', { host: 'evil.example' }), 403)
   assert.equal(await call('/api/tasks', 'GET', { origin: 'https://evil.example' }), 403)
   assert.deepEqual(calls, ['tasks GET /api/tasks', 'jobs GET /api/jobs', '/forecast'])
+})
+
+test('뉴스는 첫 제목 한 줄, 못 받으면 빼고, 먼지는 나쁠 때만 적는다', async (t) => {
+  const news = { value: [{ id: 'a', title: '아주 긴 뉴스 제목 '.repeat(10), press: '가상일보', at: NOW }], at: NOW }
+  const off: Brief = { weather: {}, events: { off: true }, tasks: { off: true }, jobs: { off: true }, news }
+  const view = glassesView(off, NOW, false)
+  assert.match(view.body, /^뉴스 · 아주 긴 뉴스 제목.*…$/)
+  assert.equal(view.phone!.news, news.value[0].title)
+  assert.equal(glassesView({ ...off, news: { ...news, error: 'offline' } }, NOW, false).phone!.news, '')
+  const event1 = { value: [event('강의', at(29, 14), at(29, 16))], at: NOW }
+  const boxes = glassesView({ ...off, events: event1 }, NOW, false).layout!.boxes
+  assert.ok(boxes.length <= 8 && boxes.every((b) => b.y + b.h <= 288))
+  assert.ok(boxes.at(-1)!.text.startsWith('뉴스 · '))
+  const forecast = readForecast(JSON.stringify(demoForecast(NOW)))
+  const status = (air: { pm10: number; pm25: number }) => glassesView({ ...off, weather: { value: { ...forecast, air }, at: NOW } }, NOW, false).status
+  assert.match(status({ pm10: 100, pm25: 10 }), /· 먼지 나쁨$/)
+  assert.doesNotMatch(status({ pm10: 40, pm25: 10 }), /먼지/)
+  let reply = () => Response.json({ at: NOW, old: true, items: news.value })
+  t.mock.method(globalThis, 'fetch', async () => reply())
+  assert.equal((await getNews({})).value, undefined)
+  reply = () => Response.json({ at: NOW, old: false, items: news.value })
+  assert.equal((await getNews({})).value!.length, 1)
 })

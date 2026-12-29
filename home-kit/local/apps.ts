@@ -34,7 +34,7 @@ export const APPS: App[] = [
   { id: 'nearby-places', name: '주변 찾기', what: '가까운 편의점, 화장실, 카페, 약국을 찾습니다', port: 5485, https: 8468, needs: [], group: '외출·모임' },
   { id: 'reminders', name: '미리 알림', what: '맥의 미리 알림에 남은 할 일을 보고 완료합니다', port: 5495, https: 8469, needs: ['mac'], group: '장보기·집안일' },
   { id: 'ai-board', name: 'AI 작업 현황', what: '내 컴퓨터의 Claude Code 작업이 답을 기다리는지 봅니다', port: 5515, https: 8470, needs: ['claude'], group: '강의·회의' },
-  { id: 'daily-brief', name: '오늘 브리핑', what: '날씨, 다음 일정, 할 일, AI 작업을 한 화면에서 봅니다', port: 5525, https: 8471, needs: [], group: '외출·모임' },
+  { id: 'daily-brief', name: '오늘 브리핑', what: '날씨, 일정, 할 일, AI 작업, 뉴스 한 줄을 한 화면에서 봅니다', port: 5525, https: 8471, needs: [], group: '외출·모임' },
   { id: 'daily-recap', name: '하루 정리', what: '오늘 지난 일정, 끝낸 일, 회의, 쓴 돈을 모아 봅니다', port: 5535, https: 8472, needs: [], group: '외출·모임' },
   { id: 'music-remote', name: '음악 리모컨', what: '폰의 음악 파일을 틀고 안경과 반지로 넘깁니다', port: 5545, https: 8473, needs: [], group: '외출·모임' },
   { id: 'news-headlines', name: '오늘 뉴스', what: '주요 뉴스 제목을 안경에서 한 건씩 봅니다', port: 5555, https: 8474, needs: [], group: '외출·모임' },

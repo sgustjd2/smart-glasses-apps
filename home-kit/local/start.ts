@@ -78,7 +78,7 @@ let events: ReturnType<typeof nextApi> | undefined
 const calendar = () => (events ??= nextApi(createSource({ file: join(DATA, 'calendar-url.txt'), fixed: process.env.CALENDAR_ICS_URL })))
 const make: Record<string, (dir: string) => Server> = {
   'ai-board': (dir) => { watch(board); return boardApp(agents, dir) },
-  'daily-brief': (dir) => briefApp({ forecast: rainRelay(), events: (req, res) => calendar()(req, res), tasks: reminders, jobs: agents }, dir),
+  'daily-brief': (dir) => briefApp({ forecast: rainRelay(), events: (req, res) => calendar()(req, res), tasks: reminders, jobs: agents, news: newsFeed() }, dir),
   'daily-recap': (dir) => recapApp(recapReader({ data: DATA, calendarUrl: process.env.CALENDAR_ICS_URL }), dir),
   'news-headlines': (dir) => newsApp(newsFeed(), dir),
   'rain-alert': (dir) => rainApp(rainRelay(), dir),

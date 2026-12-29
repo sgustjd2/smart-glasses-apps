@@ -1,7 +1,9 @@
-// 네 곳에서 받은 것을 안경에 띄울 글로 만든다.
+// 다섯 곳에서 받은 것을 안경에 띄울 글로 만든다.
 import { getTextWidth } from '@evenrealities/pretext'
 import type { Box, Layout, Pic } from './scene.ts'
 import { type CalendarEvent, nextOf, upcoming } from '../../next-event/src/events.ts'
+import { needsMask, worstOf } from '../../rain-alert/src/air.ts'
+import type { Headline } from '../../news-headlines/src/news.ts'
 import type { Job } from '../../ai-board/src/jobs.ts'
 import type { Forecast } from '../../rain-alert/src/forecast.ts'
 import { OLD_MS, summary } from '../../rain-alert/src/view.ts'
@@ -10,12 +12,12 @@ import { oneLine } from './text.ts'
 
 /** off 쓰지 않는 것이라 줄을 뺀다. error 확인하지 못한 까닭이고, value가 있으면 이전 값이다 */
 export type Part<T> = { value?: T; at?: number; off?: boolean; error?: string }
-export type Brief = { weather: Part<Forecast>; events: Part<CalendarEvent[]>; tasks: Part<Task[]>; jobs: Part<Job[]> }
+export type Brief = { weather: Part<Forecast>; events: Part<CalendarEvent[]>; tasks: Part<Task[]>; jobs: Part<Job[]>; news: Part<Headline[]> }
 export type GlassesView = { status: string; body: string; hint: string; hintBright: boolean; focus?: number; paragraph?: boolean; labels?: string[]; layout?: Layout; phone?: Summary }
 /** 폰 화면이 안경과 같은 내용을 나눠 그릴 때 쓰는 값 */
-export type Summary = { asOf: string; weather: string; next?: { big: string; when: string; title: string } }
+export type Summary = { asOf: string; weather: string; next?: { big: string; when: string; title: string }; news: string }
 
-export const emptyBrief = (): Brief => ({ weather: {}, events: {}, tasks: {}, jobs: {} })
+export const emptyBrief = (): Brief => ({ weather: {}, events: {}, tasks: {}, jobs: {}, news: {} })
 
 const WEEKDAY = '일월화수목금토'
 const startOfDay = (t: number) => new Date(t).setHours(0, 0, 0, 0)
@@ -36,7 +38,9 @@ function weatherText({ value, at, error }: Part<Forecast>, now: number): string 
   const s = summary(value, now)
   // 비 소식이 없으면 기온만 둔다.
   const rain = s.umbrella ? s.head.split('\n')[0] : ''
-  return [`${Math.round(value.temp)}도`, rain, now - (at ?? now) >= OLD_MS ? '이전 예보' : ''].filter(Boolean).join(' · ')
+  // 먼지는 비처럼 챙길 것이 있을 때만 적는다.
+  const dust = needsMask(value.air) ? `먼지 ${worstOf(value.air!)}` : ''
+  return [`${Math.round(value.temp)}도`, rain, dust, now - (at ?? now) >= OLD_MS ? '이전 예보' : ''].filter(Boolean).join(' · ')
 }
 
 function pickEvent(events: CalendarEvent[], now: number): CalendarEvent | undefined {
@@ -74,6 +78,10 @@ export function jobLine({ value, off, error }: Part<Job[]>): string {
   return busy ? `AI 작업 중 ${busy}` : 'AI 답 기다리는 작업 없음'
 }
 
+/** 첫 기사의 제목. 받지 못했으면 줄을 뺀다. 오래된 제목을 새것처럼 보이지 않게 이전 값도 쓰지 않는다 */
+export const headline = ({ value, error }: Part<Headline[]>) => (error ? '' : value?.[0]?.title ?? '')
+const newsLine = (part: Part<Headline[]>) => (headline(part) ? `뉴스 · ${headline(part)}` : '')
+
 /** 상자 폭에 맞게 자른다 */
 const fitIn = (text: string, width: number) => {
   const line = oneLine(text)
@@ -107,7 +115,7 @@ function cardText(line: string, label: string): string {
   return `${label}\n${fitIn(rest, 260)}`
 }
 
-/** 위에 큰 다음 일정, 아래에 할 일과 AI 테두리 상자 */
+/** 위에 큰 다음 일정, 가운데에 할 일과 AI 테두리 상자, 맨 아래에 뉴스 한 줄 */
 function sceneOf(brief: Brief, e: CalendarEvent, title: string, bright: boolean, now: number): Layout {
   const cards = [['할 일', taskLine(brief.tasks, now)], ['AI', jobLine(brief.jobs)]].filter(([, line]) => line)
   return {
@@ -116,6 +124,7 @@ function sceneOf(brief: Brief, e: CalendarEvent, title: string, bright: boolean,
       { x: 8, y: 4, w: 560, h: 35, text: fitIn(title, 548), color: bright ? 4 : 2 },
       { x: 280, y: 64, w: 292, h: 62, text: `${fitIn(whenText(e, now), 280)}\n${fitIn(e.title, 280)}` },
       ...cards.map(([label, line], i): Box => ({ x: 8 + i * 284, y: 168, w: cards.length > 1 ? 276 : 560, h: 72, text: cardText(line, label), border: 1 })),
+      ...(headline(brief.news) ? [{ x: 8, y: 250, w: 560, h: 35, text: fitIn(newsLine(brief.news), 548), color: 2 }] : []),
     ],
     pics: [timePic(e, now)],
   }
@@ -123,7 +132,7 @@ function sceneOf(brief: Brief, e: CalendarEvent, title: string, bright: boolean,
 
 export function glassesView(brief: Brief, now: number, paused: boolean): GlassesView {
   const date = new Date(now)
-  const rows = [['일정', eventLine(brief.events, now)], ['할 일', taskLine(brief.tasks, now)], ['AI', jobLine(brief.jobs)]].filter(([, line]) => line)
+  const rows = [['일정', eventLine(brief.events, now)], ['할 일', taskLine(brief.tasks, now)], ['AI', jobLine(brief.jobs)], ['뉴스', newsLine(brief.news)]].filter(([, line]) => line)
   const lines = rows.map(([, line]) => line)
   const locals = [brief.events, brief.tasks, brief.jobs]
   const stale = locals.some((p) => p.error && p.value)
@@ -139,6 +148,6 @@ export function glassesView(brief: Brief, now: number, paused: boolean): Glasses
         : ' '
   const next = !brief.events.off && brief.events.value ? pickEvent(brief.events.value, now) : undefined
   const layout = next && sceneOf(brief, next, hint.trim() || status, offline || !!stale, now)
-  const phone: Summary = { asOf: when, weather, next: next && { big: bigText(next, now), when: whenText(next, now), title: next.title } }
+  const phone: Summary = { asOf: when, weather, next: next && { big: bigText(next, now), when: whenText(next, now), title: next.title }, news: headline(brief.news) }
   return { phone, layout, status: oneLine(status), body: lines.map(oneLine).join('\n') || "'다음 일정' 앱에 캘린더를 연결하면\n일정이 나옵니다", labels: rows.map(([label]) => label), focus: rows.length ? 0 : undefined, hint: oneLine(hint) || ' ', hintBright: offline || stale }
 }

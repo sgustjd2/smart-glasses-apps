@@ -3,8 +3,8 @@ import { emptyBrief, type Brief, glassesView } from './brief.ts'
 import { createGlasses } from './glasses.ts'
 import { actionOf, createInputFilter } from './input.ts'
 import { createPhone } from './phone.ts'
-import { isPaused, POLL_MS, shouldAsk, WEATHER_MS } from './polling.ts'
-import { getEvents, getJobs, getTasks, getWeather } from './relay.ts'
+import { isPaused, NEWS_MS, POLL_MS, shouldAsk, WEATHER_MS } from './polling.ts'
+import { getEvents, getJobs, getNews, getTasks, getWeather } from './relay.ts'
 import { inTurn } from './turn.ts'
 
 const LOCATE_MS = 8000
@@ -30,6 +30,7 @@ async function start() {
     events: [POLL_MS, () => getEvents(brief.events, fresh)],
     tasks: [POLL_MS, () => getTasks(brief.tasks)],
     jobs: [POLL_MS, () => getJobs(brief.jobs)],
+    news: [NEWS_MS, () => getNews(brief.news)],
     // 받지 못했으면 1분 뒤에 다시 해 본다.
     weather: [WEATHER_MS, weather],
   }

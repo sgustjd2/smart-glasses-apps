@@ -1,4 +1,5 @@
 // 안경에 띄울 글을 만든다. 첫 장은 요약, 그 뒤는 시간별이다.
+import { advice, dustLine, worstOf } from './air.ts'
 import type { Forecast, Hour } from './forecast.ts'
 import type { Layout, Pic } from './scene.ts'
 import { oneLine } from './text.ts'
@@ -45,7 +46,7 @@ export function summary(f: Forecast, now: number): { head: string; chance: numbe
 }
 
 const hourLine = (h: Hour, now: number) =>
-  [`${hourOf(h.end - HOUR, now)}`, `${Math.round(h.temp)}도`, h.chance === null ? '' : `${h.chance}%`, h.mm >= WET_MM ? `${h.snow ? '눈' : '비'} ${h.mm.toFixed(1)}mm` : ''].filter(Boolean).join(' · ')
+  [`${hourOf(h.end - HOUR, now)}`, `${Math.round(h.temp)}도`, h.chance === null ? '' : `${h.chance}%`, h.mm >= WET_MM ? `${h.snow ? '눈' : '비'} ${h.mm.toFixed(1)}mm` : '', h.air ? `먼지 ${worstOf(h.air)}` : ''].filter(Boolean).join(' · ')
 
 type Sky = 'rain' | 'snow' | 'cloud' | 'sun'
 /** 왼쪽에 아이콘, 오른쪽에 언제부터인지 크게 */
@@ -101,9 +102,12 @@ function sceneOf(f: Forecast, now: number, title: string, bright: boolean): Layo
   } else if (s.umbrella) pic = skyPic('cloud', '비 소식은 없지만', '올 수도', '있습니다')
   else {
     pic = skyPic('sun', `${hours.length}시간 동안`, '비 없음', '')
-    note = '비 소식 없음'
+    // 그림에 이미 적혀 있어, 먼지 줄이 있으면 뺀다.
+    note = f.air ? '' : '비 소식 없음'
   }
-  const detail = [note, `지금 ${Math.round(f.temp)}도`, s.chance === null ? '' : `확률 최대 ${s.chance}%`, s.umbrella ? '우산 챙기세요' : ''].filter(Boolean)
+  const sky = [`지금 ${Math.round(f.temp)}도`, s.chance === null ? '' : `확률 최대 ${s.chance}%`].filter(Boolean)
+  // 상자는 네 줄까지라, 먼지 줄이 있으면 기온과 확률을 한 줄에 둔다.
+  const detail = [note, ...(f.air ? [sky.join(' · '), dustLine(f.air)] : sky), advice(s.umbrella, f.air)].filter(Boolean)
   const graph = graphPic(hours)
   return {
     key: 'rain|0',
@@ -133,8 +137,8 @@ export function glassesView({ board, page, now, error, paused, locating }: Input
   else {
     const s = summary(board.forecast, now)
     const detail = [`지금 ${Math.round(board.forecast.temp)}도`, s.chance === null ? '' : `강수 확률 최대 ${s.chance}%`].filter(Boolean).join(' · ')
-    // 지금 올 때는 요약이 두 줄이라 우산 안내가 빠진다.
-    body = [s.head, detail, s.umbrella ? '우산 챙기세요' : ''].filter(Boolean).join('\n').split('\n').slice(0, 3).map(oneLine).join('\n')
+    const air = board.forecast.air
+    body = [s.head, detail, air ? dustLine(air) : '', advice(s.umbrella, air)].filter(Boolean).join('\n').split('\n').slice(0, air ? 5 : 3).map(oneLine).join('\n')
   }
   const status = `${page ? `시간별 ${page}/${PAGES - 1}` : '비 알림'} · ${clock(board.at)} 기준`
   const layout = page ? undefined : sceneOf(board.forecast, now, hint.trim() || status, old)

@@ -26,7 +26,7 @@ export function createPhone(refresh: () => void) {
 
   return {
     render(view: GlassesView) {
-      const { asOf, weather, next } = view.phone!
+      const { asOf, weather, next, news } = view.phone!
       setText('as-of', asOf)
       $('now').hidden = !next
       paint('now', next, () => (!next ? [] : [
@@ -38,8 +38,10 @@ export function createPhone(refresh: () => void) {
       // 이름표가 없으면 본문은 한 문장의 안내라 나누지 않는다.
       const lines = view.labels?.length ? view.body.split('\n') : [view.body.replace('\n', ' ')]
       const rows = lines.map((line, i) => [view.labels?.[i] ?? '', line.replace(/^(할 일|AI) /, '')])
-        .filter(([label]) => !(next && label === '일정'))
+        .filter(([label]) => !(next && label === '일정') && label !== '뉴스')
       if (weather) rows.push(['날씨', weather])
+      // 폰에서는 제목을 자르지 않고 다 보여 준다.
+      if (news) rows.push(['뉴스', news])
       paint('now-body', rows, () => rows.map(([label, text]) => make('li', 'item', make('div', 'item-main', ...(label ? [make('div', 'sub', label)] : []), make('div', '', text)))))
       setText('now-hint', view.hint.trim())
     },

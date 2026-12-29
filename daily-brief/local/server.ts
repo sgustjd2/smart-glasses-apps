@@ -1,4 +1,4 @@
-// 앱 화면과, 다른 네 앱의 '읽기'만 모아서 주는 서버. 완료·적기·캘린더 연결은 여기로는 할 수 없다.
+// 앱 화면과, 다른 다섯 앱의 '읽기'만 모아서 주는 서버. 완료·적기·캘린더 연결은 여기로는 할 수 없다.
 import { readFile } from 'node:fs/promises'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import { homedir } from 'node:os'
@@ -8,6 +8,9 @@ import { demoRun as demoAgents } from '../../ai-board/local/demo.ts'
 import { createApi as nextApi, isOurs } from '../../next-event/local/api.ts'
 import { demoIcs } from '../../next-event/local/demo.ts'
 import { createSource } from '../../next-event/local/source.ts'
+import { demoNews } from '../../news-headlines/local/demo.ts'
+import { createFeed } from '../../news-headlines/local/feed.ts'
+import type { News } from '../../news-headlines/src/news.ts'
 import { demoFetch } from '../../rain-alert/local/demo.ts'
 import { createRelay } from '../../rain-alert/local/relay.ts'
 import { createApi as remindersApi } from '../../reminders/local/api.ts'
@@ -17,7 +20,7 @@ const DIST = join(import.meta.dirname, '..', 'dist')
 const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css' }
 
 type Handler = (req: IncomingMessage, res: ServerResponse) => unknown
-export type Sources = { forecast: ReturnType<typeof createRelay>; events: Handler; tasks: Handler; jobs: Handler }
+export type Sources = { forecast: ReturnType<typeof createRelay>; events: Handler; tasks: Handler; jobs: Handler; news: () => News | Promise<News> }
 
 export function createApp(sources: Sources, dist = DIST) {
   return createServer(async (req, res) => {
@@ -30,6 +33,10 @@ export function createApp(sources: Sources, dist = DIST) {
         if (path === '/api/events') return await sources.events(req, res)
         if (path === '/api/tasks') return await sources.tasks(req, res)
         if (path === '/api/jobs') return await sources.jobs(req, res)
+        if (path === '/api/news') {
+          const body = JSON.stringify(await sources.news())
+          return res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }).end(body)
+        }
         if (path !== '/relay/forecast') return res.writeHead(404).end()
         const answer = await sources.forecast(new Request(`http://relay${url.slice(6)}`))
         res.writeHead(answer.status, Object.fromEntries(answer.headers))
@@ -68,5 +75,6 @@ if (import.meta.main) {
     events,
     tasks: demo ? remindersApi(demoReminders(), Date.now, demoSpeech) : remindersApi(),
     jobs: boardApi(board),
+    news: demo ? () => demoNews() : createFeed(),
   }).listen(port, '127.0.0.1', () => console.log(`오늘 브리핑 서버가 켜졌습니다: http://localhost:${port}${demo ? ' (가상 데이터)' : ''}`))
 }
