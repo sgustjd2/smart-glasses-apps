@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>오늘 뉴스</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <main class="screen">
+      <header class="topbar">
+        <h1>오늘 뉴스</h1>
+        <div class="topbar-end">
+          <button type="button" id="refresh" class="btn btn-text">새로 고침</button>
+        </div>
+      </header>
+      <p id="status" class="sub num"></p>
+      <p id="empty" class="sub"></p>
+      <ul id="list" class="panel list"></ul>
+
+      <details class="fold">
+        <summary>조작법과 안내</summary>
+        <h2 class="section-title">안경 조작</h2>
+        <dl class="facts">
+          <dt>밀기</dt><dd>다음, 이전 기사</dd>
+          <dt>누르기</dt><dd>새로 받고 첫 기사로</dd>
+          <dt>두 번 누르기</dt><dd>종료</dd>
+        </dl>
+        <p class="note">제목, 언론사, 시각만 보여 주고 본문은 가져오지 않습니다. 5분마다 새로 받고, 10분 동안 조작이 없으면 멈춥니다.</p>
+      </details>
+      <p class="note">뉴스 자료: Google 뉴스 피드. 개인의 비상업 용도로만 쓸 수 있습니다.</p>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
