@@ -1,12 +1,12 @@
 # 내 안경 앱
 
-안경 앱 29개를 **각자 자기 컴퓨터에서** 켜는 폴더입니다. 만든 사람의 컴퓨터에는 연결하지 않습니다. 기록은 내 컴퓨터와 내 폰에만 남습니다.
+안경 앱 30개를 **각자 자기 컴퓨터에서** 켜는 폴더입니다. 만든 사람의 컴퓨터에는 연결하지 않습니다. 기록은 내 컴퓨터와 내 폰에만 남습니다.
 
 ## 처음 한 번
 
 1. 컴퓨터에 [Node.js](https://nodejs.org) 24 이상을 설치합니다.
 2. 컴퓨터와 폰에 [Tailscale](https://tailscale.com/download)을 설치하고 **같은 계정으로** 로그인합니다. 폰이 밖에 있어도 내 컴퓨터에 안전하게 연결해 주는 프로그램입니다.
-3. [시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/home-kit-v0.24.0)에서 `my-glasses-apps.zip`을 받아 압축을 풉니다. `my-glasses-apps` 폴더에서 맥은 `start-mac.command`, 윈도우는 `start-windows.cmd`를 두 번 누릅니다. 폴더 안의 파일은 따로 옮기지 마세요.
+3. [시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/home-kit-v0.25.0)에서 `my-glasses-apps.zip`을 받아 압축을 풉니다. `my-glasses-apps` 폴더에서 맥은 `start-mac.command`, 윈도우는 `start-windows.cmd`를 두 번 누릅니다. 폴더 안의 파일은 따로 옮기지 마세요.
 4. 브라우저에 안내 화면이 열립니다. 쓸 앱의 **폰에서 쓰기**를 누릅니다.
 5. 폰의 Even 앱에서 개발자 모드를 켜고 화면의 QR을 찍습니다.
 
@@ -30,6 +30,7 @@
 | 다음 일정 | 쓰는 캘린더의 비공개 iCal 주소. 앱의 폰 화면에서 넣습니다. [찾는 방법](../next-event/README.md) |
 | 버스 도착 | [공공데이터포털](https://www.data.go.kr/data/15000303/openapi.do)에서 각자 받은 무료 인증키 |
 | 지하철 도착 | [서울 열린데이터광장](https://data.seoul.go.kr)에서 각자 받은 무료 **실시간 지하철 인증키** |
+| 출근길 | '버스 도착'이나 '지하철 도착'에 인증키를 넣으면 같이 씁니다. 하나만 넣으면 그쪽만 나옵니다 |
 | 자전거 대여소 | [서울 열린데이터광장](https://data.seoul.go.kr)에서 각자 받은 무료 **일반 인증키** (종류별로 확인하지는 않음) |
 | 방송 채팅 | 구글에서 각자 받은 무료 유튜브 API 키. [받는 방법](../live-chat/README.md#1-키-받기) |
 
@@ -46,7 +47,7 @@
 
 ## 개발자: 폴더 만들기
 
-앱 29개 폴더에서 각각 `npm install`을 한 뒤 실행합니다.
+앱 30개 폴더에서 각각 `npm install`을 한 뒤 실행합니다.
 
 ```bash
 cd home-kit

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>출근길</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <p id="loading" class="loading">불러오는 중입니다. Even 앱에서 열어야 합니다.</p>
+    <main id="app" class="screen" hidden>
+      <header class="topbar"><h1>출근길</h1></header>
+      <p id="save-status" class="error" role="status"></p>
+      <p id="empty" class="note" role="status" hidden></p>
+
+      <section id="subway" hidden>
+        <div class="head"><h2 class="section-title">지하철 · <span id="subway-title"></span></h2><span id="subway-at" class="sub num"></span></div>
+        <ul id="subway-list" class="panel list"></ul>
+        <p id="subway-note" class="note" role="status"></p>
+        <ul id="subway-lines" class="chips"></ul>
+        <ul id="subway-stations" class="chips"></ul>
+      </section>
+
+      <section id="bus" hidden>
+        <div class="head"><h2 class="section-title">버스 · <span id="bus-title"></span></h2><span id="bus-at" class="sub num"></span></div>
+        <ul id="bus-list" class="panel list"></ul>
+        <p id="bus-note" class="note" role="status"></p>
+        <ul id="bus-stops" class="chips"></ul>
+      </section>
+
+      <details class="fold">
+        <summary>조작법과 안내</summary>
+        <h2 class="section-title">안경 조작</h2>
+        <dl class="facts">
+          <dt>밀기</dt><dd>지하철과 버스를 하나씩 크게 보기</dd>
+          <dt>누르기</dt><dd>새로 고침</dd>
+          <dt>두 번 누르기</dt><dd>종료</dd>
+        </dl>
+        <p class="note">위에서 고른 역·노선·정류장은 다음에도 가까우면 먼저 나옵니다. 30초마다 새로 받고, 15분 동안 조작이 없으면 멈춥니다. 도착 시간은 서울시가 알려 주는 예상이라 실제와 다를 수 있습니다. 위치는 가까운 곳을 찾을 때 내 컴퓨터를 거쳐 교통 정보 서버에 보내며 저장하지 않습니다.</p>
+      </details>
+      <p class="note">자료: 서울특별시 공공데이터.</p>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

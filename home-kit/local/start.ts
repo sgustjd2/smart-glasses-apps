@@ -7,6 +7,7 @@ import { extname, join, normalize, sep } from 'node:path'
 import { createApi as boardApi, createBoard, watch } from '../../ai-board/local/api.ts'
 import { createApp as boardApp } from '../../ai-board/local/server.ts'
 import { createRelay } from '../../bus-arrival/local/relay.ts'
+import { createApp as commuteApp, type Keys } from '../../commute/local/server.ts'
 import { createApp as newsApp } from '../../news-headlines/local/server.ts'
 import { createFeed as newsFeed } from '../../news-headlines/local/feed.ts'
 import { createApp as recapApp, createReader as recapReader } from '../../daily-recap/local/server.ts'
@@ -76,7 +77,12 @@ const board = createBoard()
 const agents = boardApi(board)
 let events: ReturnType<typeof nextApi> | undefined
 const calendar = () => (events ??= nextApi(createSource({ file: join(DATA, 'calendar-url.txt'), fixed: process.env.CALENDAR_ICS_URL })))
+// '출근길'은 두 도착 앱의 키를 같이 쓰고, 받은 정보도 나눠 써서 하루 요청 한도를 아낀다.
+const busRelay = createRelay()
+const trainRelay = subwayRelay()
+const commuteKeys: Keys = {}
 const make: Record<string, (dir: string) => Server> = {
+  'commute': (dir) => commuteApp({ subway: trainRelay, bus: busRelay }, commuteKeys, dir),
   'ai-board': (dir) => { watch(board); return boardApp(agents, dir) },
   'daily-brief': (dir) => briefApp({ forecast: rainRelay(), events: (req, res) => calendar()(req, res), tasks: reminders, jobs: agents, news: newsFeed() }, dir),
   'daily-recap': (dir) => recapApp(recapReader({ data: DATA, calendarUrl: process.env.CALENDAR_ICS_URL }), dir),
@@ -103,8 +109,8 @@ async function open(row: Row, build: (dir: string) => Server) {
 }
 /** 키를 넣어야 켜지는 앱. 키는 저장하지 않는다 */
 const makeWithKey: Record<string, (dir: string, key: string) => Server> = {
-  'bus-arrival': (dir, key) => busApp(createRelay(), key, dir),
-  'subway-arrival': (dir, key) => subwayApp(subwayRelay(), key, dir),
+  'bus-arrival': (dir, key) => busApp(busRelay, key, dir),
+  'subway-arrival': (dir, key) => subwayApp(trainRelay, key, dir),
   'bike-station': (dir, key) => bikeApp(bikeRelay(), key, dir),
   'live-chat': (dir, key) => chatApp(createYoutube(key), dir),
 }
@@ -112,6 +118,8 @@ async function setKey(app: App, key: string) {
   const row = rows.find((r) => r.app.id === app.id)!
   if (!key || row.keyed || !makeWithKey[app.id]) return
   row.keyed = true
+  if (app.id === 'bus-arrival') commuteKeys.bus = key
+  if (app.id === 'subway-arrival') commuteKeys.subway = key
   await open(row, (dir) => makeWithKey[app.id](dir, key))
 }
 

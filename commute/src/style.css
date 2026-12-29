@@ -1,0 +1,6 @@
+/* 모양은 tokens.css와 components.css. 여기에는 배치만 쓴다. */
+@import './tokens.css';
+@import './components.css';
+
+.head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); }
+.chips:not(:empty) { margin-top: var(--sp-2); }

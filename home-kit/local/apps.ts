@@ -27,6 +27,7 @@ export const APPS: App[] = [
   { id: 'speaking-coach', name: '말하기 코치', what: '말이 빨라지거나 오래 쉬지 않으면 알립니다', port: 5410, https: 8460, needs: [], group: '강의·회의' },
   { id: 'next-event', name: '다음 일정', what: '내 캘린더의 다음 일정과 남은 시간을 봅니다', port: 5425, https: 8462, needs: [], group: '강의·회의' },
   { id: 'subway-arrival', name: '지하철 도착', what: '가까운 지하철역의 다음 열차를 봅니다', port: 5435, https: 8463, needs: ['subwaykey'], group: '외출·모임' },
+  { id: 'commute', name: '출근길', what: '가까운 지하철과 버스를 한 화면에서 봅니다. 두 도착 앱의 인증키를 같이 씁니다', port: 5565, https: 8475, needs: [], group: '외출·모임' },
   { id: 'bike-station', name: '자전거 대여소', what: '가까운 따릉이 대여소의 자전거 수를 봅니다', port: 5445, https: 8464, needs: ['bikekey'], group: '외출·모임' },
   { id: 'rain-alert', name: '비 알림', what: '앞으로 비나 눈이 오는지 봅니다', port: 5455, https: 8465, needs: [], group: '외출·모임' },
   { id: 'exchange-rate', name: '환율 보기', what: '현지 금액이 원화로 얼마인지 봅니다', port: 5465, https: 8466, needs: [], group: '여행·외국어' },
