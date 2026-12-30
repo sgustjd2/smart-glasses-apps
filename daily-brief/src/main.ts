@@ -1,5 +1,5 @@
 import { AppLocationAccuracy, waitForEvenAppBridge } from '@evenrealities/even_hub_sdk'
-import { emptyBrief, type Brief, glassesView, momentKey, todayTasks } from './brief.ts'
+import { emptyBrief, type Brief, glassesView, momentKey, todayTasks, withBattery } from './brief.ts'
 import { createGlasses } from './glasses.ts'
 import { actionOf, createInputFilter } from './input.ts'
 import { createPhone } from './phone.ts'
@@ -21,7 +21,9 @@ async function start() {
   const asked: Partial<Record<keyof Brief, number>> = {}
   const running = new Set<keyof Brief>()
 
-  const view = () => glassesView(brief, Date.now(), isPaused(Date.now(), touchedAt), page)
+  let battery: number | undefined
+
+  const view = () => withBattery(glassesView(brief, Date.now(), isPaused(Date.now(), touchedAt), page), battery)
 
   /** 위치를 확인하고 그곳의 예보를 받는다. 위치는 어디에도 저장하지 않는다 */
   async function weather() {
@@ -60,6 +62,15 @@ async function start() {
   }
 
   const phone = createPhone(() => { touchedAt = Date.now(); render(true) })
+  /** 안경이 알려 주지 않으면 배터리 자리를 두지 않는다 */
+  function charge(level: number | undefined) {
+    if (typeof level !== 'number' || !(level >= 0 && level <= 100)) return
+    battery = Math.round(level)
+    render()
+  }
+  bridge.onDeviceStatusChanged((status) => charge(status.batteryLevel))
+  void bridge.getDeviceInfo().then((info) => charge(info?.status?.batteryLevel)).catch(() => {})
+
   const accept = createInputFilter()
   bridge.onEvenHubEvent((event) => {
     const now = Date.now()

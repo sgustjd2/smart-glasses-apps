@@ -3,7 +3,7 @@ import type { EvenAppBridge } from '@evenrealities/even_hub_sdk'
 import { getTextWidth } from '@evenrealities/pretext'
 import { boxHeight, BODY_LINES, BRIGHT, DIM, LINE_WIDTH, ROW_PITCH, ROW_X, SCREEN_HEIGHT, SCREEN_WIDTH } from './device.ts'
 import { createScene, type Box, type Layout } from './scene.ts'
-import type { GlassesView } from './brief.ts'
+import { batteryCorner, type GlassesView } from './brief.ts'
 
 /** 아래에서부터 쌓는다 */
 const rowY = (row: number) => SCREEN_HEIGHT - boxHeight(1) - 27 - (BODY_LINES - row) * ROW_PITCH
@@ -18,6 +18,6 @@ export function textLayout(v: GlassesView): Layout {
   return { key: 'rows', boxes: [title, ...Array.from({ length: BODY_LINES }, (_, i) => row(rowY(i + 1), lines[i] || ' ', v.focus === undefined || v.focus === i ? BRIGHT : DIM))] }
 }
 
-export const toLayout = (v: GlassesView, noPics: boolean): Layout => (v.layout && !(noPics && v.layout.pics?.length) ? v.layout : textLayout(v))
+export const toLayout = (v: GlassesView, noPics: boolean): Layout => batteryCorner(v.layout && !(noPics && v.layout.pics?.length) ? v.layout : textLayout(v), v.battery)
 
 export const createGlasses = (bridge: EvenAppBridge, view: GlassesView) => createScene(bridge, view, toLayout)

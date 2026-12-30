@@ -13,7 +13,7 @@ import { oneLine } from './text.ts'
 /** off 쓰지 않는 것이라 줄을 뺀다. error 확인하지 못한 까닭이고, value가 있으면 이전 값이다 */
 export type Part<T> = { value?: T; at?: number; off?: boolean; error?: string }
 export type Brief = { weather: Part<Forecast>; events: Part<CalendarEvent[]>; tasks: Part<Task[]>; jobs: Part<Job[]>; news: Part<Headline[]> }
-export type GlassesView = { status: string; body: string; hint: string; hintBright: boolean; focus?: number; paragraph?: boolean; labels?: string[]; layout?: Layout; phone?: Summary }
+export type GlassesView = { status: string; body: string; hint: string; hintBright: boolean; focus?: number; paragraph?: boolean; labels?: string[]; layout?: Layout; phone?: Summary; battery?: number }
 /** 폰 화면이 안경과 같은 내용을 나눠 그릴 때 쓰는 값 */
 export type Summary = { asOf: string; next?: { big: string; when: string; title: string; note?: string }; rows: [string, string][] }
 
@@ -179,6 +179,20 @@ function taskScene(tasks: Task[], page: number, title: string, bright: boolean, 
 export const momentKey = (events: Part<CalendarEvent[]>, now: number) => {
   const m = momentOf(events, now)
   return m.mode === 'normal' ? m.mode : `${m.mode}|${m.event.id}|${m.event.start}`
+}
+
+/** 안경 배터리를 아는 때에만 붙인다. 폰에는 받은 시각 옆에 적는다 */
+export function withBattery(v: GlassesView, battery: number | undefined): GlassesView {
+  if (battery === undefined) return v
+  return { ...v, battery, phone: v.phone && { ...v.phone, asOf: `${v.phone.asOf} · 안경 ${battery}%` } }
+}
+
+/** 오른쪽 위에 배터리 자리를 둔다. 겹치는 윗줄은 좁혀서 다시 자른다 */
+export function batteryCorner(layout: Layout, battery: number | undefined): Layout {
+  if (battery === undefined) return layout
+  const left = 440
+  const boxes = layout.boxes.map((b) => (b.y < 39 && b.x + b.w > left - 8 ? { ...b, w: left - 8 - b.x, text: fitIn(b.text, left - 20 - b.x) || ' ' } : b))
+  return { ...layout, boxes: [...boxes, { x: left, y: 4, w: 136, h: 35, text: `배터리 ${battery}%`, color: 2 }] }
 }
 
 /** page 0은 상황에 맞는 화면, 1부터는 할 일 한 건씩 */

@@ -4,7 +4,7 @@ import type { AddressInfo } from 'node:net'
 import { test } from 'node:test'
 import { demoForecast } from '../../rain-alert/local/demo.ts'
 import { readForecast } from '../../rain-alert/local/relay.ts'
-import { type Brief, emptyBrief, eventLine, glassesView, jobLine, momentKey, momentOf, taskLine } from '../src/brief.ts'
+import { batteryCorner, withBattery, type Brief, emptyBrief, eventLine, glassesView, jobLine, momentKey, momentOf, taskLine } from '../src/brief.ts'
 import { createApp, type Sources } from '../local/server.ts'
 import { getEvents, getNews, getTasks } from '../src/relay.ts'
 
@@ -163,4 +163,17 @@ test('일정 중에는 멈춤이라 하지 않고, 상황이 바뀌면 키가 �
   const keys = [at(29, 10), at(29, 12, 30), NOW].map((now) => momentKey(events, now))
   assert.deepEqual(new Set(keys).size, 3)
   assert.match(glassesView({ ...brief, events: { off: true } }, NOW, false).phone!.rows[0][1], /캘린더를 연결하면/)
+})
+
+test('배터리는 알 때만 오른쪽 위에 붙이고, 겹치는 윗줄은 좁힌다', () => {
+  const brief: Brief = { weather: {}, events: { value: [event('강의', at(29, 15), at(29, 16))], at: NOW }, tasks: { off: true }, jobs: { off: true }, news: {} }
+  const view = glassesView(brief, NOW, false)
+  assert.equal(withBattery(view, undefined), view)
+  assert.equal(batteryCorner(view.layout!, undefined), view.layout)
+  const low = withBattery(view, 86)
+  assert.equal(low.phone!.asOf, '13:08 기준 · 안경 86%')
+  const layout = batteryCorner(low.layout!, low.battery)
+  assert.equal(layout.boxes.at(-1)!.text, '배터리 86%')
+  assert.ok(layout.boxes[0].x + layout.boxes[0].w <= layout.boxes.at(-1)!.x)
+  assert.ok(layout.boxes.length <= 8)
 })
