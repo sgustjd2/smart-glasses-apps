@@ -27,7 +27,7 @@ const kit = (needs: string[] = [], after: string[] = [], before: string[] = []):
   note: '내 컴퓨터를 켜 둔 동안 쓸 수 있습니다. 폰을 잠그거나 다른 앱으로 바꾸면 안경 화면이 멈출 수 있습니다. 맥에서 켜지는 것까지만 확인했고, 윈도우와 실제 폰 연결은 확인하지 않았습니다.',
   needs: [GLASSES, '켜 둘 수 있는 컴퓨터와 Node.js 24 이상 (https://nodejs.org)', '컴퓨터와 폰에 같은 계정으로 로그인한 Tailscale (https://tailscale.com/download)', ...needs],
   steps: [
-    '위 링크에서 my-glasses-apps.zip을 받아 압축을 풉니다. 앱 33개가 함께 들어 있습니다.',
+    '위 링크에서 my-glasses-apps.zip을 받아 압축을 풉니다. 앱 34개가 함께 들어 있습니다.',
     'my-glasses-apps 폴더에서 맥은 start-mac.command, 윈도우는 start-windows.cmd를 두 번 누릅니다.',
     '실행이 막히면 맥은 시스템 설정 → 개인정보 보호 및 보안에서 그래도 열기, 윈도우는 추가 정보 → 실행을 누릅니다.',
     ...before,
@@ -37,7 +37,7 @@ const kit = (needs: string[] = [], after: string[] = [], before: string[] = []):
     ...after,
     '쓰는 동안 검은 창을 닫지 말고, 컴퓨터가 잠들지 않게 합니다.',
   ],
-  link: { label: '내 안경 앱 묶음 0.29.0 받는 곳', url: release('home-kit-v0.29.0') },
+  link: { label: '내 안경 앱 묶음 0.30.0 받는 곳', url: release('home-kit-v0.30.0') },
 })
 
 const BETA_TROUBLES: App['troubles'] = [
@@ -824,6 +824,30 @@ export const APPS: App[] = [
       ...KIT_TROUBLES,
     ],
     privacy: ['권한과 외부 자료가 없습니다. 고른 운동만 폰에 저장합니다.'],
+  },
+  {
+    ...common('moment-mark'), updated: on('2027-01-01'),
+    name: '순간 표시',
+    summary: '반지를 눌러 중요한 순간의 시각을 남깁니다',
+    category: '강의·회의',
+    version: '0.1.0',
+    status: '시뮬레이터에서만 확인',
+    checked: SIM,
+    unchecked: [...REAL, '폰을 잠갔을 때도 남는지', '아이폰에서 목록 복사가 되는지'],
+    caution: '폰을 잠그면 누른 것이 남지 않을 수 있습니다. 꼭 남겨야 하는 것은 따로 적으세요.',
+    controls: [['누르기', '고른 종류의 시각 남기기'], ['밀기', '질문, 중요, 고칠 것, 지우기 바꾸기'], ['두 번 누르기', '종료']],
+    usage: [
+      '강의나 회의를 시작할 때 앱을 열고, 남기고 싶은 순간에 누릅니다. 화면이 비어 있어도 남습니다.',
+      '밀어서 "질문", "중요", "고칠 것"을 바꿉니다. "지우기"를 고르고 누르면 마지막 것이 지워집니다.',
+      '10초 동안 조작이 없으면 안경 화면을 비웁니다.',
+      '끝난 뒤 폰에서 시각 목록을 보고 목록 복사를 누릅니다.',
+    ],
+    installs: [kit()],
+    troubles: [
+      ['밀고 나서 바로 눌렀더니 안 남아요', '민 뒤 1.5초 동안은 남기지 않고 "잠시 뒤 다시 누르세요"를 띄웁니다.'],
+      ...KIT_TROUBLES,
+    ],
+    privacy: ['남긴 시각과 종류만 폰의 Even 앱에 저장합니다. 500개를 넘으면 오래된 것부터 버립니다.', '앱이 밖으로 보내는 것은 없습니다. 마이크와 위치를 쓰지 않습니다.'],
   },
   {
     ...common('walk-run'), updated: on('2026-12-29'),

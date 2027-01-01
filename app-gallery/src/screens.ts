@@ -110,6 +110,10 @@ export const SCREENS: Record<string, Screen> = {
     text: '타바타 · 3/8 세트\n●●◎○○○○○\n운동 17초\n다음: 휴식 10초',
     crop: { x: 14, y: 15, w: 454, h: 201 },
   },
+  'moment-mark': {
+    text: '16:56 질문 남김\n누르면 남김 · 질문\n질문 3 · 중요 1 · 고칠 것 0',
+    crop: { x: 12, y: 162, w: 207, h: 111 },
+  },
   'walk-run': {
     text: '2.39 km\n18:32\n8\'02"/km',
     crop: { x: 12, y: 156, w: 269, h: 110 },

@@ -33,6 +33,7 @@ const BY_ID: Record<string, string> = {
   'nearby-places': 'map-pin',
   'cave-light': 'map',
   'walk-run': 'gauge',
+  'moment-mark': 'list-checks',
   reminders: 'bell',
   'ai-board': 'layout-dashboard',
   'daily-brief': 'newspaper',
