@@ -37,7 +37,7 @@ const kit = (needs: string[] = [], after: string[] = [], before: string[] = []):
     ...after,
     '쓰는 동안 검은 창을 닫지 말고, 컴퓨터가 잠들지 않게 합니다.',
   ],
-  link: { label: '내 안경 앱 묶음 0.30.0 받는 곳', url: release('home-kit-v0.30.0') },
+  link: { label: '내 안경 앱 묶음 0.31.0 받는 곳', url: release('home-kit-v0.31.0') },
 })
 
 const BETA_TROUBLES: App['troubles'] = [
