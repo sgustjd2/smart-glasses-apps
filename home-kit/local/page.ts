@@ -55,6 +55,7 @@ export function page(rows: Row[], net: Net, needs: Partial<Record<Need, string>>
 <p class="sub">앱은 모두 이 컴퓨터에서 돌고, 내 Tailscale에 로그인한 기기에서만 열립니다. 만든 사람의 컴퓨터에는 연결하지 않습니다.</p>
 ${message ? `<p class="panel warning" role="alert">${escape(message)}</p>` : ''}
 ${net.problem ? `<h2 class="section-title">처음 한 번</h2><section class="panel"><p class="warning">${escape(net.problem)}</p>${SETUP}</section>` : `<p class="note">이 컴퓨터는 준비됐습니다.</p><details class="fold"><summary>처음 설정 방법</summary>${SETUP}</details>`}
+<details class="fold"><summary>R1 반지 쓰기</summary><p class="note">모든 앱에서 누르기, 위아래 밀기, 두 번 누르기를 안경 다리 대신 반지로 할 수 있습니다. 조작이 잘 안 되면 반지를 검지에 끼워 터치패드가 엄지 쪽을 향하게 하고, Even 앱의 내 기기에서 착용 손을 맞추세요. 실제 반지로는 확인하지 않았습니다.</p></details>
 ${using.length ? `<h2 class="section-title">지금 쓰는 앱</h2>${list(using)}` : ''}
 <nav class="chips" aria-label="분류">${groups.map((g) => `<a class="btn chip" href="#${g}">${g} ${count(g)}</a>`).join('')}</nav>
 ${groups.map((g) => `<h2 class="section-title" id="${g}">${g}</h2>${list(rest.filter((r) => r.app.group === g))}`).join('')}</main></html>`
