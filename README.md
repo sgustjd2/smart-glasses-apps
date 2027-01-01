@@ -63,7 +63,7 @@ Even Realities 스마트 안경에서 쓰는 앱을 한곳에서 관리합니다
 
 발표 리모컨도 노트북에서 켭니다. [발표 리모컨 시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/slide-remote-v0.2.0)을 받아 [사용법](slide-remote/README.md#처음-한-번)을 따라 하세요. 노트북에 Node.js가 필요합니다.
 
-오늘의 단어, 회의 정리, 택배 위치, 더치페이 계산, 버스 도착, 방송 채팅, 전시관 안내, 말하기 코치, 다음 일정, 지하철 도착, 자전거 대여소, 비 알림, 환율 보기, 운동 타이머, 걷기·달리기, 주변 찾기, 미리 알림(맥 전용), AI 작업 현황, 오늘 브리핑, 하루 정리, 음악 리모컨, 오늘 뉴스는 각자 자기 컴퓨터에서 켭니다. [내 안경 앱 시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/home-kit-v0.29.0)을 받아 [사용법](home-kit/README.md)을 따라 하세요. 위의 강의 타이머 같은 앱 8개도 함께 들어 있습니다. 컴퓨터에 Node.js와 Tailscale이 필요합니다.
+오늘의 단어, 회의 정리, 택배 위치, 더치페이 계산, 버스 도착, 방송 채팅, 전시관 안내, 말하기 코치, 다음 일정, 지하철 도착, 자전거 대여소, 비 알림, 환율 보기, 운동 타이머, 걷기·달리기, 순간 표시, 주변 찾기, 미리 알림(맥 전용), AI 작업 현황, 오늘 브리핑, 하루 정리, 음악 리모컨, 오늘 뉴스는 각자 자기 컴퓨터에서 켭니다. [내 안경 앱 시험판](https://github.com/sgustjd2/smart-glasses-apps/releases/tag/home-kit-v0.30.0)을 받아 [사용법](home-kit/README.md)을 따라 하세요. 위의 강의 타이머 같은 앱 8개도 함께 들어 있습니다. 컴퓨터에 Node.js와 Tailscale이 필요합니다.
 
 ### 개발자
 
