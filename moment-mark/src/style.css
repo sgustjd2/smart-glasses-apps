@@ -1,0 +1,8 @@
+/* 모양은 tokens.css와 components.css. 여기에는 배치만 쓴다. */
+@import './tokens.css';
+@import './components.css';
+.marks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); margin-top: var(--sp-3); }
+.mark { flex-direction: column; padding: var(--sp-3) var(--sp-1); }
+#list { margin-block: var(--sp-3); }
+/* 글이 바뀌어도 두 버튼의 자리가 그대로여야 두 번째 누르기가 옆 버튼에 가지 않는다 */
+#after .tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>순간 표시</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <p id="loading" class="loading">불러오는 중입니다. Even 앱에서 열어야 합니다.</p>
+    <main id="app" class="screen" hidden>
+      <header class="topbar"><h1>순간 표시</h1></header>
+      <p class="sub">반지를 누르면 시각이 남습니다. 폰에서 눌러도 됩니다.</p>
+      <div class="marks">
+        <button type="button" id="mark-0" class="btn mark"><span id="count-0" class="title num">0</span>질문</button>
+        <button type="button" id="mark-1" class="btn mark"><span id="count-1" class="title num">0</span>중요</button>
+        <button type="button" id="mark-2" class="btn mark"><span id="count-2" class="title num">0</span>고칠 것</button>
+      </div>
+
+      <p id="empty" class="note">아직 남긴 것이 없습니다.</p>
+      <ol id="list" class="panel list"></ol>
+      <div id="after" hidden>
+        <button type="button" id="copy" class="btn btn-primary btn-block">목록 복사</button>
+        <textarea id="plain" class="input" rows="5" readonly hidden aria-label="복사할 목록"></textarea>
+        <div class="tools">
+          <button type="button" id="undo" class="btn btn-text">마지막 지우기</button>
+          <button type="button" id="clear" class="btn btn-text">모두 지우기</button>
+        </div>
+      </div>
+      <p id="message" class="note status" role="status"></p>
+
+      <details class="fold">
+        <summary>조작법과 안내</summary>
+        <h2 class="section-title">반지와 안경 조작</h2>
+        <dl class="facts">
+          <dt>누르기</dt><dd>고른 종류의 시각을 남깁니다. 화면이 비어 있어도 남습니다</dd>
+          <dt>밀기</dt><dd>질문, 중요, 고칠 것, 지우기를 바꿉니다</dd>
+          <dt>두 번 누르기</dt><dd>종료</dd>
+        </dl>
+        <p class="note">10초 동안 조작이 없으면 안경 화면을 비웁니다. 기록은 폰에만 남고 500개까지입니다.</p>
+        <p class="note">QR로 열었으면 폰을 잠갔을 때 누른 것이 남지 않을 수 있습니다.</p>
+      </details>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

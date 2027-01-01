@@ -68,8 +68,18 @@ async function start() {
     battery = Math.round(level)
     render()
   }
-  bridge.onDeviceStatusChanged((status) => charge(status.batteryLevel))
-  void bridge.getDeviceInfo().then((info) => charge(info?.status?.batteryLevel)).catch(() => {})
+  // 반지의 상태도 같은 곳으로 올 수 있어 안경의 일련번호와 같은 것만 받는다.
+  let glassesSn: string | undefined
+  const askGlasses = () => void bridge.getDeviceInfo().then((info) => {
+    if (!info || info.isRing()) return
+    glassesSn = info.sn
+    charge(info.status?.batteryLevel)
+  }).catch(() => {})
+  bridge.onDeviceStatusChanged((status) => {
+    if (glassesSn === undefined) askGlasses()
+    else if (status.sn === glassesSn) charge(status.batteryLevel)
+  })
+  askGlasses()
 
   const accept = createInputFilter()
   bridge.onEvenHubEvent((event) => {
